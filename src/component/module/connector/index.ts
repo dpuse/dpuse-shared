@@ -297,6 +297,7 @@ export type StoreStateId = 'heldElsewhere' | 'ready' | 'unavailable';
 
 // ── Preview Object
 export interface PreviewObjectOptions extends EngineConnectorActionOptions {
+    canReuseBytes: boolean; // The same object is being read again with another choice, such as a different encoding, so bytes held from its last fetch can be read in place of a new fetch. False for a first read or a retry, which must see the object as it is now.
     chunkSize: number | undefined;
     dataFormatId: DataFormatId | undefined; // A format the user chose, read in place of the one detected.
     encodingId: string | undefined; // An encoding the user chose, decoded in place of the one detected.

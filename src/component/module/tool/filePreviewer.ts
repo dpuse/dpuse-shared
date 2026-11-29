@@ -11,8 +11,9 @@ import type { DataFormatId, DataFormatSourceId, EncodingSourceId } from '@/compo
 // result to 'buildPreviewObjectResult'.
 export interface FilePreviewerInterface {
     // 'encodingId' is an encoding the user chose. It is used to decode the text, but detection still runs and is reported
-    // unchanged.
-    previewFile: (url: string, signal: AbortSignal, chunkSize?: number, mimeType?: string, encodingId?: string) => Promise<FilePreviewResult>;
+    // unchanged. 'canReuseBytes' is for reading the same file again with another choice: the bytes the tool holds from the
+    // file's last fetch are read in place of a new fetch. Without it the file is always fetched.
+    previewFile: (url: string, signal: AbortSignal, chunkSize?: number, mimeType?: string, encodingId?: string, canReuseBytes?: boolean) => Promise<FilePreviewResult>;
 }
 
 export interface FilePreviewResult {

@@ -1,5 +1,5 @@
 {
-  "version": "1.0.258",
+  "version": "1.0.259",
   "name": "@dpuse/dpuse-shared",
   "dependencies": {
     "@dpuse/dpuse-development": {
@@ -1678,13 +1678,13 @@
       }
     },
     "fallow": {
-      "version": "3.50.0",
-      "resolved": "https://registry.npmjs.org/fallow/-/fallow-3.50.0.tgz",
+      "version": "3.51.0",
+      "resolved": "https://registry.npmjs.org/fallow/-/fallow-3.51.0.tgz",
       "overridden": false,
       "dependencies": {
         "@fallow-cli/darwin-arm64": {
-          "version": "3.50.0",
-          "resolved": "https://registry.npmjs.org/@fallow-cli/darwin-arm64/-/darwin-arm64-3.50.0.tgz",
+          "version": "3.51.0",
+          "resolved": "https://registry.npmjs.org/@fallow-cli/darwin-arm64/-/darwin-arm64-3.51.0.tgz",
           "overridden": false
         },
         "@fallow-cli/darwin-x64": {},
