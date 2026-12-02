@@ -3,7 +3,7 @@ import type { InferOutput } from 'valibot';
 
 // ── DPUse Framework
 import { AppError } from '@/errors';
-import type { DataFormatId } from '@/component/dataView';
+import { type DataFormatId, MAX_KEPT_ISSUE_COUNT, type SampleIssue } from '@/component/dataView';
 import type { DecoderInterface, TextDecoderLike } from './decoder';
 import { ENCODING_TYPE_CONFIG_MAP, isEncodingTypeId, resolveDecoderId } from '@/encoding';
 import type { parserConfigSchema, toolConfigSchema } from './toolConfig.schema';
@@ -37,6 +37,8 @@ export { type DelimitedPreview, parseDelimitedPreview, type ParsePreviewWithDeli
 const LOAD_URL_PREFIX = 'https://engine-eu.dpuse.app/tools';
 
 const DECODER_TOOL_ID = 'iconv-lite-decoder';
+
+const REPLACEMENT_CHARACTER = '\u{FFFD}';
 
 const DEFAULT_PARSER_TOOL_IDS: Partial<Record<DataFormatId, string>> = { dtv: 'dpuse-tool-rust-csv-core-parser' }; // The tool used for a format with several, when the user has not chosen one.
 
@@ -74,6 +76,28 @@ export async function constructTextDecoder(encodingId: string, toolConfigs: Tool
     if (encodingTypeConfig?.textDecoderId != null || encodingTypeConfig?.iconvLiteDecoderId == null) return new TextDecoder(resolveDecoderId(encodingId));
     const decoderTool = await loadTool<DecoderInterface>(toolConfigs, DECODER_TOOL_ID);
     return decoderTool.constructDecoder(encodingId);
+}
+
+// Collects the issues of a whole read of an item for its parser's summary: every issue is counted, and the first
+// 'MAX_KEPT_ISSUE_COUNT' are kept, so an item with a problem on every line does not fill memory.
+export function constructIssueCollector(): { addIssue: (issue: SampleIssue) => void; summariseIssues: () => { issueCount: number; issues: SampleIssue[] } } {
+    const issues: SampleIssue[] = [];
+    let issueCount = 0;
+    return {
+        addIssue: (issue): void => {
+            issueCount++;
+            if (issues.length < MAX_KEPT_ISSUE_COUNT) issues.push(issue);
+        },
+        summariseIssues: () => ({ issueCount, issues })
+    };
+}
+
+// How many '\uFFFD' characters the text holds, which a decoder puts in place of bytes its encoding cannot read. Parsers
+// count them in each piece of text they decode, so every parser reports unreadable characters the same way.
+export function countReplacementCharacters(text: string): number {
+    let count = 0;
+    for (let index = text.indexOf(REPLACEMENT_CHARACTER); index !== -1; index = text.indexOf(REPLACEMENT_CHARACTER, index + 1)) count++;
+    return count;
 }
 
 // Loads a tool's module and constructs the tool with the tool configs, as the engine constructs a connector, so a tool

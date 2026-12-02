@@ -54,14 +54,20 @@ export interface ParseStreamOptions {
     valueDelimiterId: ValueDelimiterId;
 }
 
-// What a parser counted while reading a whole item, for an audit to report. A header record counts as a record.
+// What a parser counted while reading a whole item, for an audit or a load to report. A header record counts as a
+// record. A record the parser cannot read is skipped and reported as an issue, so one bad record does not stop the read.
+// A format that cannot be read past a problem, such as a JSON document with a syntax error, stops there, reports the
+// issue and is not complete.
 export interface ParseStreamSummary extends RetrieveRecordsSummary {
     byteCount: number; // Bytes read.
     commentLineCount: number; // Lines that are wholly a comment.
     emptyLineCount: number; // Lines with nothing on them.
-    isComplete?: boolean | undefined; // Set by a structured parser that stopped early at 'byteLimit' or 'stopSignal'. Delimited text leaves the caller to tell.
+    isComplete?: boolean | undefined; // Set by a structured parser that stopped early at 'byteLimit', 'stopSignal' or a problem it cannot read past. Delimited text leaves the caller to tell.
+    issueCount: number; // Records the parser could not read.
+    issues: SampleIssue[]; // The first 'MAX_KEPT_ISSUE_COUNT' of them, in the order found.
     lineCount: number; // Lines read.
     nonUniformRecordCount: number; // Records with a different number of values from the first record.
+    replacementCharacterCount: number | undefined; // '\uFFFD' characters decoding put in place of bytes the encoding cannot read. Undefined when the parser does not count them.
 }
 
 // ── Structure ─ How an item is built, read from its start. A preview reads only the start, so its index covers only what

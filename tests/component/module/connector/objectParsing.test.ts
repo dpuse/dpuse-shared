@@ -336,6 +336,17 @@ describe('objectParsing', () => {
             expect(contentAuditConfig).toMatchObject({ commentLineCount: 0, emptyLineCount: 1, invalidFieldLengthCount: 1, lineCount: 4 });
         });
 
+        it("reports the preview's issues and unreadable characters in the first audit, keeping the first 100 issues and counting them all", async () => {
+            const issues = Array.from({ length: 120 }, (_value, index) => ({ id: 'CSV_QUOTE_NOT_CLOSED', lineNumber: index + 1, severityId: 'error' }));
+            tools.byName['rust-csv-core-parser'] = { parsePreview: vi.fn().mockResolvedValue({ issues, parsedRecords: RECORDS, recordDelimiterId: '\n', valueDelimiterId: ',' }) };
+
+            const { contentAuditConfig, sampleConfig } = await buildPreviewObjectResult(buildPreviewInput(buildFilePreview({ replacementCharacterCount: 7 })));
+
+            expect(contentAuditConfig).toMatchObject({ issueCount: 120, replacementCharacterCount: 7 });
+            expect(contentAuditConfig.issues).toEqual(issues.slice(0, 100));
+            expect(sampleConfig.issues).toHaveLength(120); // The sample keeps every one, because each can be shown on its line.
+        });
+
         it('passes on whether the preview holds the whole item', async () => {
             const parsePreview = vi.fn().mockResolvedValue({ issues: [], parsedRecords: RECORDS, recordDelimiterId: '\n', valueDelimiterId: ',' });
             tools.byName['rust-csv-core-parser'] = { parsePreview };
@@ -352,7 +363,7 @@ describe('objectParsing', () => {
             const result = await buildPreviewObjectResult(buildPreviewInput(filePreview));
 
             expect(result).toMatchObject({
-                contentAuditConfig: { byteCount: 0, isComplete: true, recordCount: 0 },
+                contentAuditConfig: { byteCount: 0, isComplete: true, issueCount: 1, issues: [{ id: 'empty', severityId: 'info' }], recordCount: 0 },
                 sampleConfig: { issues: [{ id: 'empty', severityId: 'info' }], parsedRecords: [], size: 0 },
                 readingConfig: { dataFormatId: 'dtv', hasHeaders: false, recordDelimiterId: '\n', valueDelimiterId: ',' }
             });
@@ -435,7 +446,17 @@ describe('objectParsing', () => {
 
     describe('retrieveRecordsWithParser', () => {
         const RETRIEVE_OPTIONS = { chunkSize: 500, dataFormatId: 'dtv', encodingId: 'utf-8', parserId: 'dpuse-tool-rust-csv-core-parser', path: '/a.csv', valueDelimiterId: ';' };
-        const SUMMARY = { byteCount: 1, commentLineCount: 0, emptyLineCount: 0, lineCount: 1, nonUniformRecordCount: 0, recordCount: 1 };
+        const SUMMARY = {
+            byteCount: 1,
+            commentLineCount: 0,
+            emptyLineCount: 0,
+            issueCount: 0,
+            issues: [],
+            lineCount: 1,
+            nonUniformRecordCount: 0,
+            recordCount: 1,
+            replacementCharacterCount: 0
+        };
 
         it('streams the item through the tool that read its preview, then returns its summary', async () => {
             const chunks: ParsedRecordsChunk[] = [
@@ -456,7 +477,15 @@ describe('objectParsing', () => {
             }
 
             expect(receivedChunks).toEqual(chunks.map((chunk) => ({ ...chunk, byteCount: 0 }))); // This parser reads none of the stream.
-            expect(result.value).toEqual({ parseDuration: expect.any(Number) as number, recordCount: 1, sourceWaitDuration: expect.any(Number) as number }); // The parser's other counts are for an audit.
+            // The parser's counts of lines and bytes are for an audit. What it could not read is passed on, for a load to report.
+            expect(result.value).toEqual({
+                issueCount: 0,
+                issues: [],
+                parseDuration: expect.any(Number) as number,
+                recordCount: 1,
+                replacementCharacterCount: 0,
+                sourceWaitDuration: expect.any(Number) as number
+            });
             expect(parseStream).toHaveBeenCalledWith(expect.any(ReadableStream), { abortSignal: signal, chunkSize: 500, dataFormatId: 'dtv', encodingId: 'utf-8', valueDelimiterId: ';' });
         });
 
@@ -558,7 +587,17 @@ describe('objectParsing', () => {
     });
 
     describe('auditObjectContentWithParser', () => {
-        const SUMMARY = { byteCount: 9, commentLineCount: 1, emptyLineCount: 2, lineCount: 5, nonUniformRecordCount: 3, recordCount: 4 };
+        const SUMMARY = {
+            byteCount: 9,
+            commentLineCount: 1,
+            emptyLineCount: 2,
+            issueCount: 0,
+            issues: [],
+            lineCount: 5,
+            nonUniformRecordCount: 3,
+            recordCount: 4,
+            replacementCharacterCount: 0
+        };
 
         function runAudit(
             hasHeaders: boolean | undefined,
@@ -605,6 +644,27 @@ describe('objectParsing', () => {
             return { audit, columnAuditor, onProgress, parsedText: (): string => new TextDecoder().decode(new Uint8Array(parsedBytes)) };
         }
 
+        it('reports the issues and unreadable characters its parser found in all it read', async () => {
+            const issue = { id: 'CSV_QUOTE_NOT_CLOSED', lineNumber: 250_113, severityId: 'error' };
+            const summary = { ...SUMMARY, issueCount: 12, issues: [issue], replacementCharacterCount: 37 } as unknown as ParseStreamSummary;
+            tools.byName['rust-csv-core-parser'] = { parseStream: vi.fn(() => buildParsing(summary)) };
+
+            const { contentAuditConfig } = await auditObjectContentWithParser({
+                constructColumnAuditor: vi.fn().mockReturnValue({ auditRecords: vi.fn(), completeAudit: vi.fn().mockReturnValue({ columnConfigs: [], hasHeaders: false }) }),
+                onProgress: vi.fn(),
+                options: { chunkSize: undefined, dataFormatId: 'dtv', encodingId: 'utf-8', hasHeaders: false, parserId: undefined, path: '/a.csv', valueDelimiterId: ',' } as never,
+                signal: new AbortController().signal,
+                stream: new ReadableStream<Uint8Array>({
+                    start: (controller) => {
+                        controller.close();
+                    }
+                }),
+                toolConfigs: TOOL_CONFIGS
+            });
+
+            expect(contentAuditConfig).toMatchObject({ issueCount: 12, issues: [issue], replacementCharacterCount: 37 });
+        });
+
         it("audits each chunk's records, reports progress, and describes the columns and counts", async () => {
             const { audit, columnAuditor, onProgress } = runAudit(true);
 
@@ -618,8 +678,11 @@ describe('objectParsing', () => {
                 emptyLineCount: 2,
                 invalidFieldLengthCount: 3,
                 isComplete: true,
+                issueCount: 0,
+                issues: [],
                 lineCount: 5,
-                recordCount: 3
+                recordCount: 3,
+                replacementCharacterCount: 0
             });
             expect(columnAuditor.auditRecords).toHaveBeenCalledTimes(2);
             expect(onProgress.mock.calls).toEqual([
@@ -894,7 +957,19 @@ describe('objectParsing', () => {
 
         it('hands the auditor the columns the source states', async () => {
             tools.byName['rust-csv-core-parser'] = {
-                parseStream: vi.fn(() => buildParsing({ byteCount: 0, commentLineCount: 0, emptyLineCount: 0, lineCount: 0, nonUniformRecordCount: 0, recordCount: 0 }))
+                parseStream: vi.fn(() =>
+                    buildParsing({
+                        byteCount: 0,
+                        commentLineCount: 0,
+                        emptyLineCount: 0,
+                        issueCount: 0,
+                        issues: [],
+                        lineCount: 0,
+                        nonUniformRecordCount: 0,
+                        recordCount: 0,
+                        replacementCharacterCount: 0
+                    })
+                )
             };
             const constructColumnAuditor = vi.fn().mockReturnValue({ auditRecords: vi.fn(), completeAudit: () => ({ columnConfigs: [], hasHeaders: true }) });
             const declaredColumnConfigs = [{ dataSubtypeId: 'date' as const, dataTypeId: 'temporal' as const, label: undefined, name: 'hireDate' }];
@@ -991,7 +1066,18 @@ describe('objectParsing', () => {
 
         it('hands the parser the limit, the stop signal and the part, rather than cutting the stream itself', async () => {
             const parseStream = vi.fn(() =>
-                buildParsing({ byteCount: 7, commentLineCount: 0, emptyLineCount: 0, isComplete: false, lineCount: 1, nonUniformRecordCount: 0, recordCount: 3 })
+                buildParsing({
+                    byteCount: 7,
+                    commentLineCount: 0,
+                    emptyLineCount: 0,
+                    isComplete: false,
+                    issueCount: 0,
+                    issues: [],
+                    lineCount: 1,
+                    nonUniformRecordCount: 0,
+                    recordCount: 3,
+                    replacementCharacterCount: 0
+                })
             );
             tools.byName['streamparser-json-parser'] = { parseStream };
             const options = buildStructuredAuditOptions();
@@ -1014,7 +1100,19 @@ describe('objectParsing', () => {
         });
 
         it('retrieves the records of the part read as the table', async () => {
-            const parseStream = vi.fn(() => buildParsing({ byteCount: 0, commentLineCount: 0, emptyLineCount: 0, lineCount: 0, nonUniformRecordCount: 0, recordCount: 1 }));
+            const parseStream = vi.fn(() =>
+                buildParsing({
+                    byteCount: 0,
+                    commentLineCount: 0,
+                    emptyLineCount: 0,
+                    issueCount: 0,
+                    issues: [],
+                    lineCount: 0,
+                    nonUniformRecordCount: 0,
+                    recordCount: 1,
+                    replacementCharacterCount: 0
+                })
+            );
             tools.byName['streamparser-json-parser'] = { parseStream };
             const { stream } = buildStream('[]');
             const options = {

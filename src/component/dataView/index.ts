@@ -124,6 +124,10 @@ export interface SampleIssue {
 
 export type SampleIssueSeverityId = 'error' | 'info' | 'warning'; // Only an error stops the item being read as data.
 
+// The most issues a whole read of an item keeps, so an item with a problem on every line does not fill memory. Every
+// issue is still counted.
+export const MAX_KEPT_ISSUE_COUNT = 100;
+
 // A record's values as written, spaces kept. A value with nothing written, such as ',,', is null, and an empty quoted
 // value, '""', is an empty string. Quotes are not kept otherwise, because nothing else depends on them.
 export type ParsedRecord = (string | null)[];
@@ -138,6 +142,9 @@ export interface ContentAuditConfig {
     commentLineCount: number | undefined;
     emptyLineCount: number | undefined;
     invalidFieldLengthCount: number | undefined; // Records with a different number of values from the first record.
+    issueCount: number | undefined; // Records the parser could not read, in all the audit read. Undefined when no parser read the item, such as a table.
+    issues: SampleIssue[]; // The first 'MAX_KEPT_ISSUE_COUNT' of them, in the order found, each with the line it is on.
+    replacementCharacterCount: number | undefined; // '\uFFFD' characters decoding put in place of bytes the encoding cannot read, in all the audit read. Undefined when no text was decoded.
     duration: number; // In milliseconds.
     isComplete: boolean; // Whether the audit reached the end of the item.
     lineCount: number | undefined;

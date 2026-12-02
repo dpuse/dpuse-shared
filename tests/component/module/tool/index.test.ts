@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { AppError } from '@/errors';
-import { constructTextDecoder, listParserToolConfigs, loadTool, resolveParserToolConfig } from '@/component/module/tool';
+import type { SampleIssue } from '@/component/dataView';
+import { constructIssueCollector, constructTextDecoder, countReplacementCharacters, listParserToolConfigs, loadTool, resolveParserToolConfig } from '@/component/module/tool';
 import type { ParserConfig, TextDecoderLike, ToolConfig } from '@/component/module/tool';
 
 // Only 'id', 'version' and 'parser' are read; the rest satisfies the shared module config shape.
@@ -66,6 +67,32 @@ describe('constructTextDecoder', () => {
     it('hands an encoding neither can read, or a name the table does not know, to TextDecoder, which rejects it', async () => {
         await expect(constructTextDecoder('cp273', toolConfigs)).rejects.toThrow(RangeError);
         await expect(constructTextDecoder('not-an-encoding', toolConfigs)).rejects.toThrow(RangeError);
+    });
+});
+
+describe('constructIssueCollector', () => {
+    it('counts every issue and keeps the first 100, in the order found', () => {
+        const { addIssue, summariseIssues } = constructIssueCollector();
+
+        for (let lineNumber = 1; lineNumber <= 130; lineNumber++) addIssue({ id: 'CSV_QUOTE_NOT_CLOSED', lineNumber, severityId: 'error' } as SampleIssue);
+        const { issueCount, issues } = summariseIssues();
+
+        expect(issueCount).toBe(130);
+        expect(issues.map((issue) => issue.lineNumber)).toEqual(Array.from({ length: 100 }, (_value, index) => index + 1));
+    });
+
+    it('reports none for a read with no issues', () => {
+        expect(constructIssueCollector().summariseIssues()).toEqual({ issueCount: 0, issues: [] });
+    });
+});
+
+describe('countReplacementCharacters', () => {
+    it('counts the characters a decoder put in place of bytes it cannot read', () => {
+        const text = new TextDecoder().decode(new Uint8Array([0x63, 0x61, 0x66, 0xe9, 0x2c, 0xe9, 0xe9])); // 'café,éé' in Windows-1252, read as UTF-8.
+
+        expect(countReplacementCharacters(text)).toBe(3);
+        expect(countReplacementCharacters('café')).toBe(0);
+        expect(countReplacementCharacters('')).toBe(0);
     });
 });
 

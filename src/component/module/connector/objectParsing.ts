@@ -4,12 +4,12 @@ import { resolveDecoderId } from '@/encoding';
 import type { RetrieveRecordsSummary } from '@/component/module/connector';
 import type { AuditObjectContentOptions, AuditObjectContentResult, ConnectorUtilities, IndexObjectStructureOptions } from '@/component/module/connector';
 import type { ContentAuditConfig, DataFormatId, DeclaredColumnConfig, DeclaredReadingConfig, ParsedRecord } from '@/component/dataView';
-import { DATA_FORMAT_CONFIGS, VALUE_DELIMITER_CONFIGS } from '@/component/dataView';
+import { DATA_FORMAT_CONFIGS, MAX_KEPT_ISSUE_COUNT, VALUE_DELIMITER_CONFIGS } from '@/component/dataView';
 import type { FilePreviewResult, ListStructureEntriesResult, ParsePreviewResult, ParserInterface, ParseStreamSummary, StructuredParserInterface } from '@/component/module/tool';
 import type { ListObjectStructureEntriesOptions, ParsedRecordsChunk, ParseSampleRecordsOptions } from '@/component/module/connector';
 import { listParserToolConfigs, loadTool, resolveParserToolConfig, TOOL_NAME_PREFIX } from '@/component/module/tool';
 import type { PreviewObjectResult, RetrieveRecordsOptions } from '@/component/module/connector';
-import type { ReadingChoiceConfig, RecordDelimiterId, ValueDelimiterId } from '@/component/dataView';
+import type { ReadingChoiceConfig, RecordDelimiterId, SampleIssue, ValueDelimiterId } from '@/component/dataView';
 import type { StructureIndex, StructurePath, ToolConfig } from '@/component/module/tool';
 
 // ── Types ────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -72,22 +72,32 @@ export async function buildPreviewObjectResult(input: {
     // An empty file is a table with no rows. An issue says so, because it is not an error but the user should know why
     // there is nothing to show.
     if (size === 0) {
+        const issues: SampleIssue[] = [
+            {
+                endLineNumber: undefined,
+                fieldNumber: undefined,
+                id: 'empty',
+                lineNumber: undefined,
+                message: 'The file is empty.',
+                recordNumber: undefined,
+                severityId: 'info',
+                value: undefined
+            }
+        ];
         return {
-            contentAuditConfig: constructFirstAuditConfig({ asAt, columns: [], isComplete: true, recordCount: 0, size, startedAt }),
+            contentAuditConfig: constructFirstAuditConfig({
+                asAt,
+                columns: [],
+                isComplete: true,
+                issues,
+                recordCount: 0,
+                replacementCharacterCount: filePreview.replacementCharacterCount,
+                size,
+                startedAt
+            }),
             sampleConfig: {
                 ...sampleDecoding,
-                issues: [
-                    {
-                        endLineNumber: undefined,
-                        fieldNumber: undefined,
-                        id: 'empty',
-                        lineNumber: undefined,
-                        message: 'The file is empty.',
-                        recordNumber: undefined,
-                        severityId: 'info',
-                        value: undefined
-                    }
-                ],
+                issues,
                 dataFormatId: 'dtv',
                 hasHeaders: false,
                 parsedRecords: [],
@@ -174,6 +184,7 @@ export async function buildPreviewObjectResult(input: {
               )
             : sampleInference;
     const columnAuditDuration = performance.now() - columnAuditStartedAt;
+    const sampleIssues = sampleParse?.parsePreviewResult.issues ?? []; // Records the parser could not read. The text is still returned, so the user can see them.
 
     return {
         contentAuditConfig: constructFirstAuditConfig({
@@ -181,10 +192,12 @@ export async function buildPreviewObjectResult(input: {
             columnAuditDuration,
             columns: sampleInference?.columnConfigs ?? [],
             isComplete,
+            issues: sampleIssues,
             // Only delimited text is counted in lines. A nested format's parser counts none.
             lineCounts: sampleParse != null && sampleDataFormatId === 'dtv' && text != null ? countPreviewLines(text, sampleRecords, isComplete) : undefined,
             parseDuration: parseTiming.duration,
             recordCount: Math.max(0, sampleRecords.length - (sampleInference?.hasHeaders === true ? 1 : 0)), // A header record names the columns and is not data.
+            replacementCharacterCount: filePreview.replacementCharacterCount,
             size,
             startedAt
         }),
@@ -192,7 +205,7 @@ export async function buildPreviewObjectResult(input: {
             ...sampleDecoding,
             dataFormatId: sampleDataFormatId ?? 'unknown',
             hasHeaders: sampleInference?.hasHeaders,
-            issues: sampleParse?.parsePreviewResult.issues ?? [], // Records the parser could not read. The text is still returned, so the user can see them.
+            issues: sampleIssues,
             parsedRecords: sampleRecords,
             parserId: sampleParse?.parserId,
             recordDelimiterId: sampleParse?.parsePreviewResult.recordDelimiterId,
@@ -290,8 +303,10 @@ export async function* retrieveRecordsWithParser(input: {
         }
         isParsingDone = true;
         const sourceWaitDuration = timedSource.waitDuration();
-        // The parser's counts of lines and bytes are for an audit, so they are not passed on.
-        return { recordCount: parsed.value.recordCount, sourceWaitDuration, parseDuration: Math.max(0, parserReads.duration() - sourceWaitDuration) };
+        // The parser's counts of lines and bytes are for an audit, so they are not passed on. What it could not read is,
+        // because a load reports it as errors against the data view's definition.
+        const { issueCount, issues, recordCount, replacementCharacterCount } = parsed.value;
+        return { issueCount, issues, recordCount, replacementCharacterCount, sourceWaitDuration, parseDuration: Math.max(0, parserReads.duration() - sourceWaitDuration) };
     } finally {
         if (!isParsingDone) await parsing.return?.(); // A receiver that stops early, or a failure, also stops the parser's read.
     }
@@ -363,8 +378,11 @@ export async function auditObjectContentWithParser(input: {
         emptyLineCount: summary.emptyLineCount,
         invalidFieldLengthCount: summary.nonUniformRecordCount,
         isComplete,
+        issueCount: summary.issueCount,
+        issues: summary.issues,
         lineCount: summary.lineCount,
         recordCount: Math.max(0, summary.recordCount - (hasHeaders ? 1 : 0)), // A header record names the columns and is not data.
+        replacementCharacterCount: summary.replacementCharacterCount,
         sourceWaitDuration,
         parseDuration: Math.max(0, parserReads.duration() - sourceWaitDuration),
         columnAuditDuration
@@ -421,20 +439,23 @@ function establishFileReading(options: { dataFormatId: DataFormatId; encodingId:
 }
 
 // The first audit of an item, from the records its preview parsed. The bytes were fetched before it started, so it has no
-// wait to report. The parser's text mode does not count lines, so the caller counts them from the preview's text where
-// the format has lines, and they are unknown where it has none.
+// wait to report. Its issues and unreadable characters are the preview's, so every audit reports them the same way. The
+// parser's text mode does not count lines, so the caller counts them from the preview's text where the format has lines,
+// and they are unknown where it has none.
 function constructFirstAuditConfig(input: {
     asAt: number;
     columnAuditDuration?: number | undefined;
     columns: ContentAuditConfig['columns'];
     isComplete: boolean;
+    issues: SampleIssue[];
     lineCounts?: PreviewLineCounts | undefined;
     parseDuration?: number | undefined;
     recordCount: number;
+    replacementCharacterCount: number | undefined;
     size: number;
     startedAt: number;
 }): ContentAuditConfig {
-    const { asAt, columnAuditDuration, columns, isComplete, lineCounts, parseDuration, recordCount, size, startedAt } = input;
+    const { asAt, columnAuditDuration, columns, isComplete, issues, lineCounts, parseDuration, recordCount, replacementCharacterCount, size, startedAt } = input;
     return {
         asAt,
         byteCount: size,
@@ -444,8 +465,11 @@ function constructFirstAuditConfig(input: {
         emptyLineCount: lineCounts?.emptyLineCount,
         invalidFieldLengthCount: lineCounts?.invalidFieldLengthCount,
         isComplete,
+        issueCount: issues.length,
+        issues: issues.slice(0, MAX_KEPT_ISSUE_COUNT),
         lineCount: lineCounts?.lineCount,
         recordCount,
+        replacementCharacterCount,
         sourceWaitDuration: undefined,
         parseDuration,
         columnAuditDuration

@@ -16,6 +16,7 @@ import type {
     PreviewSampleConfig,
     ReadingConfig,
     SampleConfig,
+    SampleIssue,
     ValueDelimiterId
 } from '@/component/dataView';
 import type { ConnectionConfig, ConnectionDescriptionConfig, ConnectionNodeConfig, ObjectColumnConfig } from '@/component/connection';
@@ -389,8 +390,12 @@ export interface RetrieveRecordsOptions extends EngineConnectorActionOptions {
     valueDelimiterId: ValueDelimiterId | undefined; // Only a file has one.
 }
 // What every connector can say about a retrieval. A parser's counts of lines and bytes are in 'ParseStreamSummary'.
+// What a parser could not read is passed on, because a load reports it as errors against the data view's definition.
 export interface RetrieveRecordsSummary {
+    issueCount?: number | undefined; // Records the parser could not read, which were not retrieved. Undefined when the connector does not parse.
+    issues?: SampleIssue[] | undefined; // The first 'MAX_KEPT_ISSUE_COUNT' of them, in the order found. Undefined when the connector does not parse.
     recordCount: number; // Records retrieved.
+    replacementCharacterCount?: number | undefined; // '\uFFFD' characters decoding put in place of bytes the encoding cannot read. Undefined when the connector does not parse.
     sourceWaitDuration?: number | undefined; // In milliseconds, the time spent waiting for the item's bytes, such as while it downloads. Undefined when the connector does not time it.
     parseDuration?: number | undefined; // In milliseconds, the parser's time, without the wait for bytes. Undefined when the connector does not parse, or does not time it.
 }
