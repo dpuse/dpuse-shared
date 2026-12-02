@@ -241,9 +241,15 @@ export interface EngineLoadObjectRecordsOptions extends LoadObjectRecordsOptions
     sourceOptions: RetrieveRecordsOptions; // Read the item the same way the audit did.
 }
 
+// A load reads an item against a definition that is already fixed, so what does not fit it is an error to report: a
+// record the parser could not read, which is not loaded, a value that does not fit its column's type, and a character
+// decoding could not read.
 export interface EngineLoadObjectRecordsResult extends LoadObjectRecordsResult {
     columnsHaveChanged: boolean; // The item's header record no longer matches 'headerValues'. Nothing was loaded, and any earlier load is kept.
     invalidValueCounts: number[]; // Per column, in the order of 'columnConfigs', the values that did not fit its type and so loaded as null.
+    issueCount: number | undefined; // Records the source's parser could not read, which were not loaded. Undefined when the source does not parse, such as a database.
+    issues: SampleIssue[]; // The first 'MAX_KEPT_ISSUE_COUNT' of them, in the order found, each with the line it is on.
+    replacementCharacterCount: number | undefined; // '\uFFFD' characters decoding put in place of bytes the encoding cannot read. Undefined when the source decodes no text.
     timing?: LoadTiming | undefined; // Undefined when nothing was loaded.
 }
 

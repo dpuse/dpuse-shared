@@ -21,7 +21,7 @@
 
 | Metric | Value |
 |:-------|------:|
-| Total LOC | 4449 |
+| Total LOC | 4455 |
 | Avg Cyclomatic | 3.1 |
 | P90 Cyclomatic | 6 |
 | Cyclomatic units | Functions: 182, module scopes: 2, templates: 0 |
@@ -79,26 +79,26 @@
 
 | File | Score | Commits | Churn | Density | Fan-in | Trend |
 |:-----|:------|:--------|:------|:--------|:-------|:------|
-| `src/component/module/connector/objectParsing.ts` | 40.5 | 35 | 1401 | 0.25 | 1 | cooling |
-| `src/component/module/tool/index.ts` | 17.3 | 21 | 162 | 0.22 | 7 | accelerating |
-| `src/component/module/tool/delimitedText.ts` | 11.1 | 8 | 185 | 0.30 | 1 | cooling |
-| `src/component/module/connector/index.ts` | 11.1 | 71 | 978 | 0.04 | 5 | accelerating |
-| `src/errors/index.ts` | 10.4 | 11 | 280 | 0.30 | 7 | accelerating |
-| `src/utilities/index.ts` | 8.6 | 11 | 496 | 0.25 | 1 | accelerating |
-| `src/locale/index.ts` | 6.3 | 8 | 118 | 0.36 | 5 | cooling |
-| `scripts/documentEncodings.ts` | 6.1 | 7 | 91 | 0.21 | 0 | stable |
-| `src/component/module/connector/webLock.ts` | 4.4 | 3 | 70 | 0.31 | 1 | accelerating |
+| `src/component/module/connector/objectParsing.ts` | 41.1 | 36 | 1467 | 0.25 | 1 | cooling |
+| `src/component/module/tool/index.ts` | 18.1 | 22 | 188 | 0.22 | 7 | accelerating |
+| `src/component/module/connector/index.ts` | 11.1 | 72 | 983 | 0.04 | 5 | accelerating |
+| `src/component/module/tool/delimitedText.ts` | 10.9 | 8 | 185 | 0.30 | 1 | cooling |
+| `src/errors/index.ts` | 10.2 | 11 | 280 | 0.30 | 7 | accelerating |
+| `src/utilities/index.ts` | 8.4 | 11 | 496 | 0.25 | 1 | accelerating |
+| `src/locale/index.ts` | 6.2 | 8 | 118 | 0.36 | 5 | cooling |
+| `scripts/documentEncodings.ts` | 6.0 | 7 | 91 | 0.21 | 0 | stable |
+| `src/component/module/connector/webLock.ts` | 4.3 | 3 | 70 | 0.31 | 1 | accelerating |
 | `scripts/checkBrowserDecoding.ts` | 3.4 | 4 | 171 | 0.23 | 0 | cooling |
 | `src/encoding/index.ts` | 2.9 | 11 | 898 | 0.07 | 7 | accelerating |
 | `src/component/index.ts` | 2.5 | 10 | 119 | 0.09 | 14 | stable |
-| `src/component/dataView/index.ts` | 2.2 | 52 | 1590 | 0.01 | 10 | accelerating |
-| `vite.config.ts` | 1.1 | 20 | 137 | 0.02 | 0 | stable |
-| `src/component/module/engine/index.ts` | 1.0 | 11 | 107 | 0.03 | 2 | stable |
+| `src/component/dataView/index.ts` | 2.2 | 53 | 1597 | 0.01 | 10 | accelerating |
 | `src/component/module/presenter/index.ts` | 1.0 | 11 | 100 | 0.03 | 1 | stable |
+| `vite.config.ts` | 1.0 | 20 | 137 | 0.02 | 0 | stable |
+| `src/component/module/engine/index.ts` | 0.9 | 11 | 107 | 0.03 | 2 | stable |
 
 *7 files excluded (< 3 commits)*
 
-### Hidden Change Coupling (11 pairs, since 12 months)
+### Hidden Change Coupling (10 pairs, since 12 months)
 
 | File A | File B | Degree | Shared | Commits A | Commits B | Strong |
 |:-------|:-------|:-------|:-------|:----------|:----------|:-------|
@@ -112,7 +112,6 @@
 | `src/index.ts` | `vite.config.ts` | 35% | 17 | 44 | 52 |  |
 | `src/component/module/connector/connectorConfig.schema.ts` | `src/component/module/index.ts` | 35% | 6 | 26 | 8 |  |
 | `src/component/module/moduleConfig.schema.ts` | `src/component/module/presenter/index.ts` | 32% | 5 | 13 | 18 |  |
-| `src/component/eventQuery/index.ts` | `src/component/module/tool/index.ts` | 30% | 5 | 10 | 23 |  |
 
 *Files that change together in the commit history with no import between them.*
 
