@@ -21,7 +21,7 @@
 
 | Metric | Value |
 |:-------|------:|
-| Total LOC | 4483 |
+| Total LOC | 4507 |
 | Avg Cyclomatic | 3.1 |
 | P90 Cyclomatic | 6 |
 | Cyclomatic units | Functions: 184, module scopes: 2, templates: 0 |
@@ -37,7 +37,7 @@
 
 | File | Function | Severity | Cyclomatic | Cognitive | CRAP | Lines |
 |:-----|:---------|:---------|:-----------|:----------|:-----|:------|
-| `src/component/module/connector/objectParsing.ts:50` | `buildPreviewObjectResult` | critical | 52 **!** | 26 **!** | 52.0 **!** | 186 |
+| `src/component/module/connector/objectParsing.ts:50` | `buildPreviewObjectResult` | critical | 52 **!** | 26 **!** | 52.0 **!** | 192 |
 | `src/component/module/tool/delimitedText.ts:58` | `determineValueDelimiter` | moderate | 15 | 17 **!** | - | 44 |
 | `scripts/documentEncodings.ts:17` | `rows` | moderate | 6 | 5 | 42.0 **!** | 2 |
 
@@ -79,19 +79,19 @@
 
 | File | Score | Commits | Churn | Density | Fan-in | Trend |
 |:-----|:------|:--------|:------|:--------|:-------|:------|
-| `src/component/module/connector/objectParsing.ts` | 40.0 | 37 | 1468 | 0.24 | 1 | cooling |
-| `src/component/module/tool/index.ts` | 17.8 | 22 | 188 | 0.22 | 7 | accelerating |
-| `src/component/module/connector/index.ts` | 11.1 | 73 | 989 | 0.04 | 5 | accelerating |
-| `src/component/module/tool/delimitedText.ts` | 10.7 | 8 | 185 | 0.30 | 1 | cooling |
-| `src/errors/index.ts` | 10.0 | 11 | 280 | 0.30 | 7 | accelerating |
-| `src/utilities/index.ts` | 8.3 | 11 | 496 | 0.25 | 1 | accelerating |
-| `src/locale/index.ts` | 6.1 | 8 | 118 | 0.36 | 5 | cooling |
-| `scripts/documentEncodings.ts` | 5.9 | 7 | 91 | 0.21 | 0 | stable |
-| `src/component/module/connector/webLock.ts` | 4.2 | 3 | 70 | 0.31 | 1 | accelerating |
-| `scripts/checkBrowserDecoding.ts` | 3.3 | 4 | 171 | 0.23 | 0 | cooling |
+| `src/component/module/connector/objectParsing.ts` | 40.5 | 38 | 1528 | 0.24 | 1 | cooling |
+| `src/component/module/tool/index.ts` | 17.5 | 22 | 188 | 0.22 | 7 | accelerating |
+| `src/component/module/connector/index.ts` | 11.1 | 74 | 1000 | 0.04 | 5 | accelerating |
+| `src/component/module/tool/delimitedText.ts` | 10.5 | 8 | 185 | 0.30 | 1 | cooling |
+| `src/errors/index.ts` | 9.8 | 11 | 280 | 0.30 | 7 | accelerating |
+| `src/utilities/index.ts` | 8.1 | 11 | 496 | 0.25 | 1 | accelerating |
+| `src/locale/index.ts` | 6.0 | 8 | 118 | 0.36 | 5 | cooling |
+| `scripts/documentEncodings.ts` | 5.7 | 7 | 91 | 0.21 | 0 | stable |
+| `src/component/module/connector/webLock.ts` | 4.1 | 3 | 70 | 0.31 | 1 | accelerating |
+| `scripts/checkBrowserDecoding.ts` | 3.2 | 4 | 171 | 0.23 | 0 | cooling |
 | `src/encoding/index.ts` | 2.8 | 11 | 898 | 0.07 | 7 | accelerating |
 | `src/component/index.ts` | 2.4 | 10 | 119 | 0.09 | 14 | stable |
-| `src/component/dataView/index.ts` | 2.2 | 54 | 1598 | 0.01 | 10 | accelerating |
+| `src/component/dataView/index.ts` | 2.2 | 55 | 1599 | 0.01 | 10 | accelerating |
 | `vite.config.ts` | 1.0 | 20 | 137 | 0.02 | 0 | stable |
 | `src/component/module/engine/index.ts` | 0.9 | 11 | 107 | 0.03 | 2 | stable |
 | `src/component/module/presenter/index.ts` | 0.9 | 11 | 100 | 0.03 | 1 | stable |

@@ -149,7 +149,7 @@ export interface ContentAuditConfig {
     lineCount: number | undefined;
     recordCount: number; // Data records only, without the header record.
     startDuration?: number | undefined; // The part of 'duration' spent getting ready to read, such as loading the parser. Undefined when the audit did not time it.
-    sourceWaitDuration: number | undefined; // The part of 'duration' spent waiting for the item's bytes, such as while it downloads. Undefined when the bytes were fetched before the audit started.
+    sourceWaitDuration: number | undefined; // The part of 'duration' spent waiting for the item's bytes, such as while it downloads. Undefined when the audit did not time it.
     parseDuration?: number | undefined; // The part of 'duration' the parser spent reading records, without the wait for bytes. Undefined when the audit did not time it.
     columnAuditDuration?: number | undefined; // The part of 'duration' spent auditing the parsed records' values. Undefined when the audit did not time it.
 }

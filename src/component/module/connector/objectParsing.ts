@@ -54,10 +54,13 @@ export async function buildPreviewObjectResult(input: {
     filePreview: FilePreviewResult;
     inferDataTypes: ConnectorUtilities['inferDataTypes'];
     readingChoiceConfig: ReadingChoiceConfig | undefined; // The previewer has already decoded the text with the chosen encoding.
+    sourceWaitDuration: number; // The connector's wait for data before the preview, such as fetching the item's resource. The previewer's own fetch is added to it.
+    startDuration: number; // The connector's time getting ready before the preview, such as loading the file previewer. Loading the parsers is added to it.
     startedAt: number; // From 'performance.now()', before the item was fetched.
     toolConfigs: ToolConfig[];
 }): Promise<PreviewObjectResult> {
     const { asAt, declaredColumnConfigs, declaredReadingConfig, filePreview, inferDataTypes, readingChoiceConfig, startedAt, toolConfigs } = input;
+    const sourceWaitDuration = input.sourceWaitDuration + filePreview.fetchDuration;
     const { isComplete, text } = filePreview;
     const isDeclared = declaredReadingConfig != null;
     const size = filePreview.bytes.length;
@@ -92,6 +95,8 @@ export async function buildPreviewObjectResult(input: {
                 recordCount: 0,
                 replacementCharacterCount: filePreview.replacementCharacterCount,
                 size,
+                sourceWaitDuration,
+                startDuration: input.startDuration,
                 startedAt
             }),
             sampleConfig: {
@@ -202,7 +207,8 @@ export async function buildPreviewObjectResult(input: {
             recordCount: Math.max(0, sampleRecords.length - (sampleInference?.hasHeaders === true ? 1 : 0)), // A header record names the columns and is not data.
             replacementCharacterCount: filePreview.replacementCharacterCount,
             size,
-            startDuration: startTiming.duration,
+            sourceWaitDuration,
+            startDuration: input.startDuration + startTiming.duration,
             startedAt
         }),
         sampleConfig: {
@@ -276,14 +282,16 @@ export async function parseSampleRecords(input: { isComplete: boolean; sampleCon
 }
 
 // Reads every record of an item, with the tool that read its preview. The caller supplies the stream and owns the abort
-// signal, because only the connector knows how to reach its items.
+// signal, because only the connector knows how to reach its items. The caller's wait for the item's request to answer,
+// before it had the stream, counts as waiting for the item's bytes.
 export async function* retrieveRecordsWithParser(input: {
     options: RetrieveRecordsOptions;
+    requestWaitDuration: number;
     signal: AbortSignal;
     stream: ReadableStream<Uint8Array>;
     toolConfigs: ToolConfig[];
 }): AsyncGenerator<ParsedRecordsChunk, RetrieveRecordsSummary, undefined> {
-    const { options, signal, stream, toolConfigs } = input;
+    const { options, requestWaitDuration, signal, stream, toolConfigs } = input;
     const startedAt = performance.now();
     const { encodingId, valueDelimiterId } = establishFileReading(options);
     const { parser } = await loadParser(toolConfigs, options.dataFormatId, options.parserId);
@@ -319,7 +327,7 @@ export async function* retrieveRecordsWithParser(input: {
             recordCount,
             replacementCharacterCount,
             startDuration,
-            sourceWaitDuration,
+            sourceWaitDuration: requestWaitDuration + sourceWaitDuration,
             parseDuration: Math.max(0, parserReads.duration() - sourceWaitDuration)
         };
     } finally {
@@ -455,8 +463,8 @@ function establishFileReading(options: { dataFormatId: DataFormatId; encodingId:
     return { encodingId: options.encodingId, valueDelimiterId };
 }
 
-// The first audit of an item, from the records its preview parsed. The bytes were fetched before it started, so it has no
-// wait to report. Its issues and unreadable characters are the preview's, so every audit reports them the same way. The
+// The first audit of an item, from the records its preview parsed. Its wait is the connector's and the previewer's fetch
+// of the item. Its issues and unreadable characters are the preview's, so every audit reports them the same way. The
 // parser's text mode does not count lines, so the caller counts them from the preview's text where the format has lines,
 // and they are unknown where it has none.
 function constructFirstAuditConfig(input: {
@@ -470,10 +478,25 @@ function constructFirstAuditConfig(input: {
     recordCount: number;
     replacementCharacterCount: number | undefined;
     size: number;
-    startDuration?: number | undefined;
+    sourceWaitDuration: number;
+    startDuration: number;
     startedAt: number;
 }): ContentAuditConfig {
-    const { asAt, columnAuditDuration, columns, isComplete, issues, lineCounts, parseDuration, recordCount, replacementCharacterCount, size, startDuration, startedAt } = input;
+    const {
+        asAt,
+        columnAuditDuration,
+        columns,
+        isComplete,
+        issues,
+        lineCounts,
+        parseDuration,
+        recordCount,
+        replacementCharacterCount,
+        size,
+        sourceWaitDuration,
+        startDuration,
+        startedAt
+    } = input;
     return {
         asAt,
         byteCount: size,
@@ -489,7 +512,7 @@ function constructFirstAuditConfig(input: {
         recordCount,
         replacementCharacterCount,
         startDuration,
-        sourceWaitDuration: undefined,
+        sourceWaitDuration,
         parseDuration,
         columnAuditDuration
     };

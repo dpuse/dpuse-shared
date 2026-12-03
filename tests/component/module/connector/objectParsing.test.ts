@@ -66,6 +66,7 @@ function buildFilePreview(overrides: Partial<FilePreviewResult> = {}): FilePrevi
         encodingConfidenceLevel: 100,
         encodingId: 'utf-8',
         encodingSourceId: 'utf8Validation',
+        fetchDuration: 0,
         fileTypeConfig: undefined,
         isComplete: true,
         replacementCharacterCount: 0,
@@ -110,7 +111,16 @@ const inferDataTypes = vi.fn(() => INFERENCE_SUMMARY);
 
 function buildPreviewInput(filePreview: FilePreviewResult, choices: Partial<ReadingChoiceConfig> = {}, toolConfigs = TOOL_CONFIGS): Parameters<typeof buildPreviewObjectResult>[0] {
     const readingChoiceConfig = { dataFormatId: undefined, encodingId: undefined, hasHeaders: undefined, parserId: undefined, valueDelimiterId: undefined, ...choices };
-    return { asAt: 1000, filePreview, inferDataTypes: inferDataTypes as never, readingChoiceConfig, startedAt: performance.now(), toolConfigs };
+    return {
+        asAt: 1000,
+        filePreview,
+        inferDataTypes: inferDataTypes as never,
+        readingChoiceConfig,
+        sourceWaitDuration: 0,
+        startDuration: 0,
+        startedAt: performance.now(),
+        toolConfigs
+    };
 }
 
 function buildStructureIndex(overrides: Partial<StructureIndex> = {}): StructureIndex {
@@ -432,7 +442,7 @@ describe('objectParsing', () => {
             expect(result.readingConfig.isDeclared).toBe(false);
         });
 
-        it('times loading the parser, the parser and the column audit apart in the first audit', async () => {
+        it('times getting ready, waiting for the item, the parser and the column audit apart in the first audit', async () => {
             vi.useFakeTimers();
             delayToolLoad();
             tools.byName['rust-csv-core-parser'] = {
@@ -446,10 +456,12 @@ describe('objectParsing', () => {
                 return INFERENCE_SUMMARY;
             });
 
-            const { contentAuditConfig } = await buildPreviewObjectResult(buildPreviewInput(buildFilePreview()));
+            const previewInput = buildPreviewInput(buildFilePreview({ fetchDuration: 20 })); // The previewer fetched the item for 20 ms.
+            const { contentAuditConfig } = await buildPreviewObjectResult({ ...previewInput, sourceWaitDuration: 15, startDuration: 10 }); // The connector waited 15 ms for the item's resource and took 10 ms to load the previewer.
             vi.useRealTimers();
 
-            expect(contentAuditConfig.startDuration).toBeCloseTo(40, 0);
+            expect(contentAuditConfig.startDuration).toBeCloseTo(50, 0); // The previewer's load, then the parser's.
+            expect(contentAuditConfig.sourceWaitDuration).toBe(35);
             expect(contentAuditConfig.parseDuration).toBeCloseTo(30, 0);
             expect(contentAuditConfig.columnAuditDuration).toBeCloseTo(50, 0);
         });
@@ -479,7 +491,7 @@ describe('objectParsing', () => {
             const stream = new ReadableStream<Uint8Array>();
             const signal = new AbortController().signal;
 
-            const retrieval = retrieveRecordsWithParser({ options: RETRIEVE_OPTIONS as never, signal, stream, toolConfigs: TOOL_CONFIGS });
+            const retrieval = retrieveRecordsWithParser({ options: RETRIEVE_OPTIONS as never, requestWaitDuration: 0, signal, stream, toolConfigs: TOOL_CONFIGS });
             const receivedChunks: ParsedRecordsChunk[] = [];
             let result = await retrieval.next();
             while (result.done !== true) {
@@ -522,7 +534,13 @@ describe('objectParsing', () => {
             }
             tools.byName['rust-csv-core-parser'] = { parseStream };
 
-            const retrieval = retrieveRecordsWithParser({ options: RETRIEVE_OPTIONS as never, signal: new AbortController().signal, stream, toolConfigs: TOOL_CONFIGS });
+            const retrieval = retrieveRecordsWithParser({
+                options: RETRIEVE_OPTIONS as never,
+                requestWaitDuration: 0,
+                signal: new AbortController().signal,
+                stream,
+                toolConfigs: TOOL_CONFIGS
+            });
             const byteCounts: (number | undefined)[] = [];
             let result = await retrieval.next();
             while (result.done !== true) {
@@ -533,7 +551,7 @@ describe('objectParsing', () => {
             expect(byteCounts).toEqual([3, 8]);
         });
 
-        it("times loading the parser and the parser apart from the wait for the item and the receiver's time", async () => {
+        it("times loading the parser and the parser apart from the wait for the item, its request included, and the receiver's time", async () => {
             vi.useFakeTimers();
             delayToolLoad();
             const stream = new ReadableStream<Uint8Array>({
@@ -554,7 +572,13 @@ describe('objectParsing', () => {
                 })
             };
 
-            const retrieval = retrieveRecordsWithParser({ options: RETRIEVE_OPTIONS as never, signal: new AbortController().signal, stream, toolConfigs: TOOL_CONFIGS });
+            const retrieval = retrieveRecordsWithParser({
+                options: RETRIEVE_OPTIONS as never,
+                requestWaitDuration: 25,
+                signal: new AbortController().signal,
+                stream,
+                toolConfigs: TOOL_CONFIGS
+            });
             const firstChunk = retrieval.next();
             await vi.advanceTimersByTimeAsync(100);
             await firstChunk;
@@ -565,12 +589,13 @@ describe('objectParsing', () => {
             expect(result.value).toMatchObject({ recordCount: 1 });
             expect((result.value as RetrieveRecordsSummary).startDuration).toBeCloseTo(40, 0);
             expect((result.value as RetrieveRecordsSummary).parseDuration).toBeCloseTo(30, 0);
-            expect((result.value as RetrieveRecordsSummary).sourceWaitDuration).toBeGreaterThanOrEqual(100);
+            expect((result.value as RetrieveRecordsSummary).sourceWaitDuration).toBeGreaterThanOrEqual(125); // The 25 ms the request took to answer, then the item's 100 ms.
         });
 
         it('fails for an item with no encoding or value delimiter, because only a file has them', async () => {
             const retrieval = retrieveRecordsWithParser({
                 options: { ...RETRIEVE_OPTIONS, encodingId: undefined } as never,
+                requestWaitDuration: 0,
                 signal: new AbortController().signal,
                 stream: new ReadableStream(),
                 toolConfigs: TOOL_CONFIGS
@@ -589,6 +614,7 @@ describe('objectParsing', () => {
 
             const retrieval = retrieveRecordsWithParser({
                 options: RETRIEVE_OPTIONS as never,
+                requestWaitDuration: 0,
                 signal: new AbortController().signal,
                 stream: new ReadableStream(),
                 toolConfigs: TOOL_CONFIGS
@@ -1142,7 +1168,7 @@ describe('objectParsing', () => {
                 valueDelimiterId: undefined
             };
 
-            const retrieval = retrieveRecordsWithParser({ options, signal: new AbortController().signal, stream, toolConfigs: STRUCTURED_TOOL_CONFIGS });
+            const retrieval = retrieveRecordsWithParser({ options, requestWaitDuration: 0, signal: new AbortController().signal, stream, toolConfigs: STRUCTURED_TOOL_CONFIGS });
             await retrieval.next();
 
             expect(parseStream).toHaveBeenCalledWith(expect.any(ReadableStream), expect.objectContaining({ structurePath: ['rows'], valueDelimiterId: '' }));

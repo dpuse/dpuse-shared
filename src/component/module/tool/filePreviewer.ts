@@ -26,6 +26,7 @@ export interface FilePreviewResult {
     encodingSourceId: EncodingSourceId | undefined; // Undefined when no text was decoded, such as from an empty or binary file.
     encodingCandidates: EncodingDetectionConfig[] | undefined; // Every encoding detected, best first. Empty when the text is all ASCII. Undefined for XML and binary files.
     replacementCharacterCount: number | undefined; // How many '\uFFFD' characters decoding put in place of bytes the decoded encoding cannot read. Undefined when no text was decoded.
+    fetchDuration: number; // In milliseconds, the time spent fetching the file's bytes. 0 when the bytes held from the last fetch were read again.
     fileTypeConfig: FileTypeResult | undefined;
     isComplete: boolean; // Whether the preview holds the whole file rather than only its start.
     text: string | undefined;
