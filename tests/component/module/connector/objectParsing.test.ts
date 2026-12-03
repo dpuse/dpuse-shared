@@ -679,6 +679,7 @@ describe('objectParsing', () => {
                     valueDelimiterId: ',',
                     ...auditOptions
                 } as never,
+                requestWaitDuration: 0,
                 signal: new AbortController().signal,
                 stream,
                 toolConfigs: TOOL_CONFIGS
@@ -695,6 +696,7 @@ describe('objectParsing', () => {
                 constructColumnAuditor: vi.fn().mockReturnValue({ auditRecords: vi.fn(), completeAudit: vi.fn().mockReturnValue({ columnConfigs: [], hasHeaders: false }) }),
                 onProgress: vi.fn(),
                 options: { chunkSize: undefined, dataFormatId: 'dtv', encodingId: 'utf-8', hasHeaders: false, parserId: undefined, path: '/a.csv', valueDelimiterId: ',' } as never,
+                requestWaitDuration: 0,
                 signal: new AbortController().signal,
                 stream: new ReadableStream<Uint8Array>({
                     start: (controller) => {
@@ -882,6 +884,7 @@ describe('objectParsing', () => {
                 constructColumnAuditor: vi.fn().mockReturnValue({ auditRecords: vi.fn(), completeAudit: vi.fn().mockReturnValue({ columnConfigs: [], hasHeaders: false }) }),
                 onProgress,
                 options: { chunkSize: undefined, dataFormatId: 'dtv', encodingId: 'utf-8', hasHeaders: false, parserId: undefined, path: '/a.csv', valueDelimiterId: ',' } as never,
+                requestWaitDuration: 0,
                 signal: new AbortController().signal,
                 stream,
                 toolConfigs: TOOL_CONFIGS
@@ -929,6 +932,7 @@ describe('objectParsing', () => {
                     path: '/a.csv',
                     valueDelimiterId: ','
                 } as never,
+                requestWaitDuration: 0,
                 signal: new AbortController().signal,
                 stream,
                 toolConfigs: TOOL_CONFIGS
@@ -956,7 +960,7 @@ describe('objectParsing', () => {
             expect(auditConfig.sourceWaitDuration).toBeGreaterThanOrEqual(100);
         });
 
-        it('times loading the parser, the parser and the column audit apart, without the wait for the item', async () => {
+        it('times loading the parser, the wait for the item, the parser and the column audit apart', async () => {
             vi.useFakeTimers();
             delayToolLoad();
             const stream = new ReadableStream<Uint8Array>({
@@ -985,6 +989,7 @@ describe('objectParsing', () => {
                 constructColumnAuditor: vi.fn().mockReturnValue({ auditRecords, completeAudit }),
                 onProgress: vi.fn(),
                 options: { chunkSize: undefined, dataFormatId: 'dtv', encodingId: 'utf-8', hasHeaders: false, parserId: undefined, path: '/a.csv', valueDelimiterId: ',' } as never,
+                requestWaitDuration: 25, // The request takes 25 ms to answer, before the audit has the stream.
                 signal: new AbortController().signal,
                 stream,
                 toolConfigs: TOOL_CONFIGS
@@ -995,8 +1000,10 @@ describe('objectParsing', () => {
             vi.useRealTimers();
 
             expect(auditConfig.startDuration).toBeCloseTo(40, 0);
+            expect(auditConfig.sourceWaitDuration).toBeGreaterThanOrEqual(125); // The 25 ms the request took to answer, then the item's 100 ms.
             expect(auditConfig.parseDuration).toBeCloseTo(30, 0);
             expect(auditConfig.columnAuditDuration).toBeCloseTo(70, 0);
+            expect(auditConfig.duration).toBeGreaterThanOrEqual(265); // The request's 25 ms is part of the duration.
         });
 
         it('hands the auditor the columns the source states', async () => {
@@ -1023,6 +1030,7 @@ describe('objectParsing', () => {
                 declaredColumnConfigs,
                 onProgress: vi.fn(),
                 options: { chunkSize: undefined, dataFormatId: 'dtv', encodingId: 'utf-8', hasHeaders: true, parserId: undefined, path: '/a.csv', valueDelimiterId: ',' } as never,
+                requestWaitDuration: 0,
                 signal: new AbortController().signal,
                 stream: new ReadableStream<Uint8Array>({
                     start: (controller) => {
@@ -1130,6 +1138,7 @@ describe('objectParsing', () => {
                 constructColumnAuditor: vi.fn().mockReturnValue({ auditRecords: vi.fn(), completeAudit: () => ({ columnConfigs: [], hasHeaders: true }) }),
                 onProgress: vi.fn(),
                 options,
+                requestWaitDuration: 0,
                 signal: new AbortController().signal,
                 stream,
                 toolConfigs: STRUCTURED_TOOL_CONFIGS

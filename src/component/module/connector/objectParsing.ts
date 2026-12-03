@@ -338,17 +338,19 @@ export async function* retrieveRecordsWithParser(input: {
 // Reads an item's records from its start, to count them and describe their columns, up to 'options.byteLimit' or until
 // 'options.stopSignal' fires. Records are audited one chunk at a time, so the item is never held in memory. 'onProgress'
 // receives the number of records in each chunk as it is audited, and the bytes read so far. A source that states its
-// columns passes them on, so the audit takes their types rather than inferring them.
+// columns passes them on, so the audit takes their types rather than inferring them. The caller's wait for the item's
+// request to answer, before it had the stream, counts as waiting for the item's bytes and is part of the duration.
 export async function auditObjectContentWithParser(input: {
     constructColumnAuditor: ConnectorUtilities['constructColumnAuditor'];
     declaredColumnConfigs?: DeclaredColumnConfig[] | undefined;
     onProgress: (recordCount: number, byteCount: number) => void;
     options: AuditObjectContentOptions;
+    requestWaitDuration: number;
     signal: AbortSignal;
     stream: ReadableStream<Uint8Array>;
     toolConfigs: ToolConfig[];
 }): Promise<AuditObjectContentResult> {
-    const { constructColumnAuditor, declaredColumnConfigs, onProgress, options, signal, stream, toolConfigs } = input;
+    const { constructColumnAuditor, declaredColumnConfigs, onProgress, options, requestWaitDuration, signal, stream, toolConfigs } = input;
     const { encodingId, valueDelimiterId } = establishFileReading(options);
     const asAt = Date.now();
     const startedAt = performance.now();
@@ -398,7 +400,7 @@ export async function auditObjectContentWithParser(input: {
         byteCount: auditSource.byteCount(),
         columns: columnConfigs,
         commentLineCount: summary.commentLineCount,
-        duration: performance.now() - startedAt,
+        duration: requestWaitDuration + performance.now() - startedAt,
         emptyLineCount: summary.emptyLineCount,
         invalidFieldLengthCount: summary.nonUniformRecordCount,
         isComplete,
@@ -408,7 +410,7 @@ export async function auditObjectContentWithParser(input: {
         recordCount: Math.max(0, summary.recordCount - (hasHeaders ? 1 : 0)), // A header record names the columns and is not data.
         replacementCharacterCount: summary.replacementCharacterCount,
         startDuration,
-        sourceWaitDuration,
+        sourceWaitDuration: requestWaitDuration + sourceWaitDuration,
         parseDuration: Math.max(0, parserReads.duration() - sourceWaitDuration),
         columnAuditDuration
     };

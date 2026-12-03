@@ -284,8 +284,8 @@ _Note: Sonda's Vite reports currently exclude CSS files, since Vite does not gen
 
 | Chunk/Module/File                                           | Composition                                                                                    |
 | :---------------------------------------------------------- | :--------------------------------------------------------------------------------------------- |
-| **dist/dpuse-shared.es.js**                                 | 74.1&nbsp;kB&nbsp;·&nbsp;gzip&nbsp;18.2&nbsp;kB&nbsp;·&nbsp;100.0%&nbsp;of&nbsp;the&nbsp;build |
-| &nbsp;&nbsp;&nbsp;&nbsp;src → index.ts + 18 more            | `███████████████░░░░░`&nbsp;75.4%&nbsp;·&nbsp;55.9&nbsp;kB                                     |
+| **dist/dpuse-shared.es.js**                                 | 74.2&nbsp;kB&nbsp;·&nbsp;gzip&nbsp;18.2&nbsp;kB&nbsp;·&nbsp;100.0%&nbsp;of&nbsp;the&nbsp;build |
+| &nbsp;&nbsp;&nbsp;&nbsp;src → index.ts + 18 more            | `███████████████░░░░░`&nbsp;75.5%&nbsp;·&nbsp;56.0&nbsp;kB                                     |
 | &nbsp;&nbsp;&nbsp;&nbsp;valibot → dist/index.mjs            | `██░░░░░░░░░░░░░░░░░░`&nbsp;12.1%&nbsp;·&nbsp;9.0&nbsp;kB                                      |
 | &nbsp;&nbsp;&nbsp;&nbsp;(bundler output, whitespace & JSON) | `██░░░░░░░░░░░░░░░░░░`&nbsp;12.4%&nbsp;·&nbsp;9.2&nbsp;kB                                      |
 
