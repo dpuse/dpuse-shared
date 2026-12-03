@@ -29,5 +29,6 @@ export interface FilePreviewResult {
     fetchDuration: number; // In milliseconds, the time spent fetching the file's bytes. 0 when the bytes held from the last fetch were read again.
     fileTypeConfig: FileTypeResult | undefined;
     isComplete: boolean; // Whether the preview holds the whole file rather than only its start.
+    readDuration: number; // In milliseconds, the time spent reading the bytes as text and detecting their encoding and format, without the fetch.
     text: string | undefined;
 }

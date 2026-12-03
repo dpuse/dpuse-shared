@@ -193,6 +193,11 @@ export async function buildPreviewObjectResult(input: {
             : sampleInference;
     const columnAuditDuration = performance.now() - columnAuditStartedAt;
     const sampleIssues = sampleParse?.parsePreviewResult.issues ?? []; // Records the parser could not read. The text is still returned, so the user can see them.
+    // Reading the preview's text and counting its lines are reading the item, so they count as parsing. Only delimited text
+    // is counted in lines. A nested format's parser counts none.
+    const lineCountStartedAt = performance.now();
+    const lineCounts = sampleParse != null && sampleDataFormatId === 'dtv' && text != null ? countPreviewLines(text, sampleRecords, isComplete) : undefined;
+    const parseDuration = parseTiming.duration + filePreview.readDuration + performance.now() - lineCountStartedAt;
 
     return {
         contentAuditConfig: constructFirstAuditConfig({
@@ -201,9 +206,8 @@ export async function buildPreviewObjectResult(input: {
             columns: sampleInference?.columnConfigs ?? [],
             isComplete,
             issues: sampleIssues,
-            // Only delimited text is counted in lines. A nested format's parser counts none.
-            lineCounts: sampleParse != null && sampleDataFormatId === 'dtv' && text != null ? countPreviewLines(text, sampleRecords, isComplete) : undefined,
-            parseDuration: parseTiming.duration,
+            lineCounts,
+            parseDuration,
             recordCount: Math.max(0, sampleRecords.length - (sampleInference?.hasHeaders === true ? 1 : 0)), // A header record names the columns and is not data.
             replacementCharacterCount: filePreview.replacementCharacterCount,
             size,

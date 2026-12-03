@@ -69,6 +69,7 @@ function buildFilePreview(overrides: Partial<FilePreviewResult> = {}): FilePrevi
         fetchDuration: 0,
         fileTypeConfig: undefined,
         isComplete: true,
+        readDuration: 0,
         replacementCharacterCount: 0,
         text: 'a,b\n1,2\n',
         ...overrides
@@ -456,13 +457,13 @@ describe('objectParsing', () => {
                 return INFERENCE_SUMMARY;
             });
 
-            const previewInput = buildPreviewInput(buildFilePreview({ fetchDuration: 20 })); // The previewer fetched the item for 20 ms.
+            const previewInput = buildPreviewInput(buildFilePreview({ fetchDuration: 20, readDuration: 5 })); // The previewer fetched the item for 20 ms, then read its text for 5 ms.
             const { contentAuditConfig } = await buildPreviewObjectResult({ ...previewInput, sourceWaitDuration: 15, startDuration: 10 }); // The connector waited 15 ms for the item's resource and took 10 ms to load the previewer.
             vi.useRealTimers();
 
             expect(contentAuditConfig.startDuration).toBeCloseTo(50, 0); // The previewer's load, then the parser's.
             expect(contentAuditConfig.sourceWaitDuration).toBe(35);
-            expect(contentAuditConfig.parseDuration).toBeCloseTo(30, 0);
+            expect(contentAuditConfig.parseDuration).toBeCloseTo(35, 0); // The previewer reading the text, then the parser.
             expect(contentAuditConfig.columnAuditDuration).toBeCloseTo(50, 0);
         });
     });
