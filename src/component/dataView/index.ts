@@ -117,7 +117,6 @@ export interface SampleIssue {
     id: string; // The parser's own code, such as 'CSV_QUOTE_NOT_CLOSED', or 'empty' for an item with no content.
     lineNumber: number | undefined; // The first line it covers, counting from 1. Undefined when the parser does not say.
     message: string; // The parser's own English text. The app shows its own wording for the ids it knows.
-    recordNumber: number | undefined; // Counting from 1, with any header record included.
     severityId: SampleIssueSeverityId;
     value: string | undefined; // The value or character at fault, shortened when long.
 }

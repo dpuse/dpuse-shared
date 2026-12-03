@@ -1048,7 +1048,6 @@ describe('objectParsing', () => {
                 id: 'JSON_ENCODING',
                 lineNumber: undefined,
                 message: 'JSON must be encoded as UTF-8.',
-                recordNumber: undefined,
                 severityId: 'error' as const,
                 value: undefined
             };

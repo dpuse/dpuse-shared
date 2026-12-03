@@ -79,7 +79,6 @@ export async function buildPreviewObjectResult(input: {
                 id: 'empty',
                 lineNumber: undefined,
                 message: 'The file is empty.',
-                recordNumber: undefined,
                 severityId: 'info',
                 value: undefined
             }

@@ -14,7 +14,7 @@ const CANDIDATES: ValueDelimiterId[] = [',', ';', '\t'];
 // parsers do much more; this is only enough to choose between delimiters.
 const splitParser: ParsePreviewWithDelimiter = ({ text }, delimiter, _isComplete) => {
     const issues: SampleIssue[] = text.includes('"')
-        ? [{ endLineNumber: undefined, fieldNumber: undefined, id: 'QUOTE', lineNumber: 1, message: 'Quote.', recordNumber: undefined, severityId: 'error', value: undefined }]
+        ? [{ endLineNumber: undefined, fieldNumber: undefined, id: 'QUOTE', lineNumber: 1, message: 'Quote.', severityId: 'error', value: undefined }]
         : [];
     const records: ParsedRecord[] = text
         .split('\n')
@@ -33,7 +33,6 @@ const QUOTE_ISSUE: SampleIssue = {
     id: 'QUOTE',
     lineNumber: 1,
     message: 'Quote.',
-    recordNumber: undefined,
     severityId: 'error',
     value: undefined
 };
