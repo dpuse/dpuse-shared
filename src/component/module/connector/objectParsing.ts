@@ -125,9 +125,11 @@ export async function buildPreviewObjectResult(input: {
     // A nested format is mapped from the preview's bytes first, and its parser suggests the part to read as the table.
     const detectedDataFormatId = declaredReadingConfig?.dataFormatId ?? filePreview.dataFormatId;
     const declaredValueDelimiterId = declaredReadingConfig?.valueDelimiterId;
-    // The parser's time is added up apart from the value audit's, so the cost of each can be measured.
+    // Loading the parsers and the parser's time are added up apart from the value audit's, so the cost of each can be
+    // measured.
     const parseTiming = { duration: 0 };
-    const detectedStructureIndex = await previewStructure({ dataFormatId: detectedDataFormatId, filePreview, parserId: undefined, parseTiming, toolConfigs });
+    const startTiming = { duration: 0 };
+    const detectedStructureIndex = await previewStructure({ dataFormatId: detectedDataFormatId, filePreview, parserId: undefined, parseTiming, startTiming, toolConfigs });
     const previewEncodingId = filePreview.decodedEncodingId ?? 'utf-8'; // The encoding the preview's text was decoded with, so the parser reads the bytes the same way.
     const detectedParse = await parsePreviewText({
         bytes: filePreview.bytes,
@@ -136,6 +138,7 @@ export async function buildPreviewObjectResult(input: {
         isComplete,
         parserId: undefined,
         parseTiming,
+        startTiming,
         structureIndex: detectedStructureIndex,
         structurePath: detectedStructureIndex?.suggestedStructurePath,
         text,
@@ -146,7 +149,7 @@ export async function buildPreviewObjectResult(input: {
     const isFormatChosen = readingChoiceConfig?.dataFormatId != null || readingChoiceConfig?.parserId != null;
     const isParseChosen = isFormatChosen || readingChoiceConfig?.valueDelimiterId != null || readingChoiceConfig?.structurePath != null;
     const sampleStructureIndex = isFormatChosen
-        ? await previewStructure({ dataFormatId: sampleDataFormatId, filePreview, parserId: readingChoiceConfig.parserId, parseTiming, toolConfigs })
+        ? await previewStructure({ dataFormatId: sampleDataFormatId, filePreview, parserId: readingChoiceConfig.parserId, parseTiming, startTiming, toolConfigs })
         : detectedStructureIndex;
     const sampleParse = isParseChosen
         ? await parsePreviewText({
@@ -156,6 +159,7 @@ export async function buildPreviewObjectResult(input: {
               isComplete,
               parserId: readingChoiceConfig.parserId,
               parseTiming,
+              startTiming,
               structureIndex: sampleStructureIndex,
               structurePath: readingChoiceConfig.structurePath ?? sampleStructureIndex?.suggestedStructurePath,
               text,
@@ -198,6 +202,7 @@ export async function buildPreviewObjectResult(input: {
             recordCount: Math.max(0, sampleRecords.length - (sampleInference?.hasHeaders === true ? 1 : 0)), // A header record names the columns and is not data.
             replacementCharacterCount: filePreview.replacementCharacterCount,
             size,
+            startDuration: startTiming.duration,
             startedAt
         }),
         sampleConfig: {
@@ -279,6 +284,7 @@ export async function* retrieveRecordsWithParser(input: {
     toolConfigs: ToolConfig[];
 }): AsyncGenerator<ParsedRecordsChunk, RetrieveRecordsSummary, undefined> {
     const { options, signal, stream, toolConfigs } = input;
+    const startedAt = performance.now();
     const { encodingId, valueDelimiterId } = establishFileReading(options);
     const { parser } = await loadParser(toolConfigs, options.dataFormatId, options.parserId);
     const timedSource = timeSourceWaits(stream);
@@ -293,6 +299,7 @@ export async function* retrieveRecordsWithParser(input: {
     });
     // The time the receiver holds each chunk, such as a store writing it, is not the parser's, so it is not counted.
     const parserReads = timeParserReads(parsing);
+    const startDuration = performance.now() - startedAt;
     let isParsingDone = false;
     try {
         let parsed = await parserReads.readNext();
@@ -303,9 +310,18 @@ export async function* retrieveRecordsWithParser(input: {
         isParsingDone = true;
         const sourceWaitDuration = timedSource.waitDuration();
         // The parser's counts of lines and bytes are for an audit, so they are not passed on. What it could not read is,
-        // because a load reports it as errors against the data view's definition.
-        const { issueCount, issues, recordCount, replacementCharacterCount } = parsed.value;
-        return { issueCount, issues, recordCount, replacementCharacterCount, sourceWaitDuration, parseDuration: Math.max(0, parserReads.duration() - sourceWaitDuration) };
+        // because a load reports it as errors against the data view's definition, and so are its uneven records.
+        const { issueCount, issues, nonUniformRecordCount, recordCount, replacementCharacterCount } = parsed.value;
+        return {
+            invalidFieldLengthCount: nonUniformRecordCount,
+            issueCount,
+            issues,
+            recordCount,
+            replacementCharacterCount,
+            startDuration,
+            sourceWaitDuration,
+            parseDuration: Math.max(0, parserReads.duration() - sourceWaitDuration)
+        };
     } finally {
         if (!isParsingDone) await parsing.return?.(); // A receiver that stops early, or a failure, also stops the parser's read.
     }
@@ -348,6 +364,7 @@ export async function auditObjectContentWithParser(input: {
     // The parser and the column auditor are timed apart, so the cost of each can be measured. Read with 'next' rather
     // than 'for await', which drops the summary the parser returns at the end.
     const parserReads = timeParserReads(parsing);
+    const startDuration = performance.now() - startedAt; // Getting ready to read: loading the parser and setting up the column auditor.
     let columnAuditDuration = 0;
     let parsed = await parserReads.readNext();
     while (parsed.done !== true) {
@@ -382,6 +399,7 @@ export async function auditObjectContentWithParser(input: {
         lineCount: summary.lineCount,
         recordCount: Math.max(0, summary.recordCount - (hasHeaders ? 1 : 0)), // A header record names the columns and is not data.
         replacementCharacterCount: summary.replacementCharacterCount,
+        startDuration,
         sourceWaitDuration,
         parseDuration: Math.max(0, parserReads.duration() - sourceWaitDuration),
         columnAuditDuration
@@ -452,9 +470,10 @@ function constructFirstAuditConfig(input: {
     recordCount: number;
     replacementCharacterCount: number | undefined;
     size: number;
+    startDuration?: number | undefined;
     startedAt: number;
 }): ContentAuditConfig {
-    const { asAt, columnAuditDuration, columns, isComplete, issues, lineCounts, parseDuration, recordCount, replacementCharacterCount, size, startedAt } = input;
+    const { asAt, columnAuditDuration, columns, isComplete, issues, lineCounts, parseDuration, recordCount, replacementCharacterCount, size, startDuration, startedAt } = input;
     return {
         asAt,
         byteCount: size,
@@ -469,6 +488,7 @@ function constructFirstAuditConfig(input: {
         lineCount: lineCounts?.lineCount,
         recordCount,
         replacementCharacterCount,
+        startDuration,
         sourceWaitDuration: undefined,
         parseDuration,
         columnAuditDuration
@@ -624,31 +644,32 @@ async function parsePreviewText(input: {
     isComplete: boolean;
     parserId: string | undefined;
     parseTiming: { duration: number };
+    startTiming: { duration: number };
     structureIndex: StructureIndex | undefined;
     structurePath: StructurePath | undefined;
     text: string | undefined;
     toolConfigs: ToolConfig[];
     valueDelimiterId: ValueDelimiterId | undefined;
 }): Promise<{ parserId: string; parsePreviewResult: ParsePreviewResult; structurePath: StructurePath | undefined; valueDelimiterId: ValueDelimiterId | undefined } | undefined> {
-    const { bytes, dataFormatId, encodingId, isComplete, parserId, parseTiming, structureIndex, structurePath, text, toolConfigs, valueDelimiterId } = input;
+    const { bytes, dataFormatId, encodingId, isComplete, parserId, parseTiming, startTiming, structureIndex, structurePath, text, toolConfigs, valueDelimiterId } = input;
     if (dataFormatId == null || text == null || listParserToolConfigs(toolConfigs, dataFormatId).length === 0) return undefined;
 
-    const { parser, parserId: usedParserId } = await loadParser(toolConfigs, dataFormatId, parserId);
+    const { parser, parserId: usedParserId } = await addDuration(startTiming, () => loadParser(toolConfigs, dataFormatId, parserId));
     if (structureIndex != null) {
         const isUnreadable = structureIndex.nodes.length === 0 && structureIndex.issues.length > 0;
         if (isUnreadable || structurePath == null) {
             const issues = isUnreadable ? structureIndex.issues : [];
             return { parserId: usedParserId, parsePreviewResult: { issues, parsedRecords: [], recordDelimiterId: '\n', valueDelimiterId: undefined }, structurePath: undefined, valueDelimiterId: undefined };
         }
-        const parsePreviewResult = await timeParse(parseTiming, () => parser.parsePreview(bytes, { dataFormatId, encodingId, isComplete, structurePath, valueDelimiterIds: [] }));
+        const parsePreviewResult = await addDuration(parseTiming, () => parser.parsePreview(bytes, { dataFormatId, encodingId, isComplete, structurePath, valueDelimiterIds: [] }));
         return { parserId: usedParserId, parsePreviewResult, structurePath, valueDelimiterId: undefined };
     }
     const valueDelimiterIds = valueDelimiterId == null ? VALUE_DELIMITER_CONFIGS.map(({ id }) => id) : [valueDelimiterId];
-    const firstParsePreviewResult = await timeParse(parseTiming, () => parser.parsePreview(bytes, { dataFormatId, encodingId, isComplete, valueDelimiterIds }));
+    const firstParsePreviewResult = await addDuration(parseTiming, () => parser.parsePreview(bytes, { dataFormatId, encodingId, isComplete, valueDelimiterIds }));
     const isDelimitedText = dataFormatId === 'dtv';
     const parsePreviewResult =
         isDelimitedText && valueDelimiterId == null && firstParsePreviewResult.valueDelimiterId == null
-            ? await timeParse(parseTiming, () => parser.parsePreview(bytes, { dataFormatId, encodingId, isComplete, valueDelimiterIds: [DEFAULT_VALUE_DELIMITER_ID] }))
+            ? await addDuration(parseTiming, () => parser.parsePreview(bytes, { dataFormatId, encodingId, isComplete, valueDelimiterIds: [DEFAULT_VALUE_DELIMITER_ID] }))
             : firstParsePreviewResult;
     const reportedValueDelimiterId = isDelimitedText ? (valueDelimiterId ?? parsePreviewResult.valueDelimiterId ?? DEFAULT_VALUE_DELIMITER_ID) : parsePreviewResult.valueDelimiterId;
     return { parserId: usedParserId, parsePreviewResult, structurePath: undefined, valueDelimiterId: reportedValueDelimiterId };
@@ -661,19 +682,20 @@ async function previewStructure(input: {
     filePreview: FilePreviewResult;
     parserId: string | undefined;
     parseTiming: { duration: number };
+    startTiming: { duration: number };
     toolConfigs: ToolConfig[];
 }): Promise<StructureIndex | undefined> {
-    const { dataFormatId, filePreview, parserId, parseTiming, toolConfigs } = input;
+    const { dataFormatId, filePreview, parserId, parseTiming, startTiming, toolConfigs } = input;
     const isMapped =
         dataFormatId != null &&
         STRUCTURED_DATA_FORMAT_IDS.has(dataFormatId) &&
         listParserToolConfigs(toolConfigs, dataFormatId).length > 0 &&
         resolveParserToolConfig(toolConfigs, dataFormatId, parserId).actionNames?.includes('buildStructureIndex') === true;
     if (!isMapped) return undefined;
-    const parser = await loadStructuredParser(toolConfigs, dataFormatId, parserId);
+    const parser = await addDuration(startTiming, () => loadStructuredParser(toolConfigs, dataFormatId, parserId));
     const stream = new Blob([filePreview.bytes as Uint8Array<ArrayBuffer>]).stream();
     const encodingId = filePreview.decodedEncodingId ?? 'utf-8';
-    return await timeParse(parseTiming, () =>
+    return await addDuration(parseTiming, () =>
         parser.buildStructureIndex(stream, {
             abortSignal: new AbortController().signal, // The bytes are already in memory, so there is nothing to cancel.
             dataFormatId,
@@ -700,13 +722,13 @@ function timeParserReads<T, TReturn>(parsing: AsyncIterator<T, TReturn>): { dura
     };
 }
 
-// Adds the time a parser call takes to 'parseTiming', so the parser's time is kept apart from loading its tool.
-async function timeParse<T>(parseTiming: { duration: number }, parse: () => Promise<T>): Promise<T> {
+// Adds the time a call takes to 'timing', so loading a parser's tool and the parser's own time are kept apart.
+async function addDuration<T>(timing: { duration: number }, call: () => Promise<T>): Promise<T> {
     const startedAt = performance.now();
     try {
-        return await parse();
+        return await call();
     } finally {
-        parseTiming.duration += performance.now() - startedAt;
+        timing.duration += performance.now() - startedAt;
     }
 }
 

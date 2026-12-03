@@ -246,6 +246,7 @@ export interface EngineLoadObjectRecordsOptions extends LoadObjectRecordsOptions
 // decoding could not read.
 export interface EngineLoadObjectRecordsResult extends LoadObjectRecordsResult {
     columnsHaveChanged: boolean; // The item's header record no longer matches 'headerValues'. Nothing was loaded, and any earlier load is kept.
+    invalidFieldLengthCount: number | undefined; // Records with a different number of values from the first record. Undefined when the source does not parse, such as a database.
     invalidValueCounts: number[]; // Per column, in the order of 'columnConfigs', the values that did not fit its type and so loaded as null.
     issueCount: number | undefined; // Records the source's parser could not read, which were not loaded. Undefined when the source does not parse, such as a database.
     issues: SampleIssue[]; // The first 'MAX_KEPT_ISSUE_COUNT' of them, in the order found, each with the line it is on.
@@ -254,9 +255,12 @@ export interface EngineLoadObjectRecordsResult extends LoadObjectRecordsResult {
 }
 
 // ── Load Timing ─ In milliseconds, so the cost of each part of a load can be measured. The parts add up to 'duration'.
+// Starting the connectors comes before it.
 export interface LoadTiming {
+    connectorStartDuration: number; // Starting the source and store connectors, before 'duration' begins.
     duration: number; // From the first record asked for to the last one stored.
-    retrieveDuration: number; // The source connector's time to hand over the records, including the wait for bytes and the parser's time.
+    retrieveDuration: number; // The source connector's time to hand over the records, including getting ready, the wait for bytes and the parser's time.
+    sourceStartDuration: number | undefined; // The part of 'retrieveDuration' the source connector spent getting ready, such as loading its parser. Undefined when it does not time it.
     sourceWaitDuration: number | undefined; // The part of 'retrieveDuration' spent waiting for the item's bytes. Undefined when the source connector does not time it.
     parseDuration: number | undefined; // The part of 'retrieveDuration' the parser took. Undefined when the source does not parse, such as a database, or does not time it.
     conversionDuration: number; // Reading each value as its column's type.
@@ -396,12 +400,15 @@ export interface RetrieveRecordsOptions extends EngineConnectorActionOptions {
     valueDelimiterId: ValueDelimiterId | undefined; // Only a file has one.
 }
 // What every connector can say about a retrieval. A parser's counts of lines and bytes are in 'ParseStreamSummary'.
-// What a parser could not read is passed on, because a load reports it as errors against the data view's definition.
+// What a parser could not read is passed on, because a load reports it as errors against the data view's definition, and
+// so are its uneven records.
 export interface RetrieveRecordsSummary {
+    invalidFieldLengthCount?: number | undefined; // Records with a different number of values from the first record. Undefined when the connector does not parse.
     issueCount?: number | undefined; // Records the parser could not read, which were not retrieved. Undefined when the connector does not parse.
     issues?: SampleIssue[] | undefined; // The first 'MAX_KEPT_ISSUE_COUNT' of them, in the order found. Undefined when the connector does not parse.
     recordCount: number; // Records retrieved.
     replacementCharacterCount?: number | undefined; // '\uFFFD' characters decoding put in place of bytes the encoding cannot read. Undefined when the connector does not parse.
+    startDuration?: number | undefined; // In milliseconds, the time spent getting ready to read, such as loading the parser. Undefined when the connector does not time it.
     sourceWaitDuration?: number | undefined; // In milliseconds, the time spent waiting for the item's bytes, such as while it downloads. Undefined when the connector does not time it.
     parseDuration?: number | undefined; // In milliseconds, the parser's time, without the wait for bytes. Undefined when the connector does not parse, or does not time it.
 }

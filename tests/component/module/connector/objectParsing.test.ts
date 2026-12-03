@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 // ── DPUse Framework
+import { loadTool } from '@/component/module/tool';
 import { parseSampleRecords } from '@/component/module/connector';
 import type { AuditObjectContentOptions, ParsedRecordsChunk, RetrieveRecordsSummary } from '@/component/module/connector';
 import { auditObjectContentWithParser, buildPreviewObjectResult, countPreviewLines, indexObjectStructureWithParser } from '@/component/module/connector';
@@ -115,6 +116,14 @@ function buildPreviewInput(filePreview: FilePreviewResult, choices: Partial<Read
 function buildStructureIndex(overrides: Partial<StructureIndex> = {}): StructureIndex {
     const node = { checkpoints: [], childCount: 2, isComplete: true, isTableCandidate: true, keys: ['a'], kindId: 'list' as const, locator: LOCATOR, path: ['rows'] };
     return { byteCount: 10, isComplete: true, issues: [], nodes: [node], suggestedStructurePath: ['rows'], tableCandidateCount: 1, ...overrides };
+}
+
+// Makes the next tool load take 40 ms, as fetching a tool from the network does.
+function delayToolLoad(): void {
+    vi.mocked(loadTool).mockImplementationOnce((_toolConfigs, name) => {
+        vi.advanceTimersByTime(40);
+        return Promise.resolve(tools.byName[name] as never);
+    });
 }
 
 function buildStructuredAuditOptions(overrides: Partial<AuditObjectContentOptions> = {}): AuditObjectContentOptions {
@@ -423,8 +432,9 @@ describe('objectParsing', () => {
             expect(result.readingConfig.isDeclared).toBe(false);
         });
 
-        it('times the parser and the column audit apart in the first audit', async () => {
+        it('times loading the parser, the parser and the column audit apart in the first audit', async () => {
             vi.useFakeTimers();
+            delayToolLoad();
             tools.byName['rust-csv-core-parser'] = {
                 parsePreview: vi.fn(() => {
                     vi.advanceTimersByTime(30); // The parser reads for 30 ms.
@@ -439,6 +449,7 @@ describe('objectParsing', () => {
             const { contentAuditConfig } = await buildPreviewObjectResult(buildPreviewInput(buildFilePreview()));
             vi.useRealTimers();
 
+            expect(contentAuditConfig.startDuration).toBeCloseTo(40, 0);
             expect(contentAuditConfig.parseDuration).toBeCloseTo(30, 0);
             expect(contentAuditConfig.columnAuditDuration).toBeCloseTo(50, 0);
         });
@@ -477,14 +488,17 @@ describe('objectParsing', () => {
             }
 
             expect(receivedChunks).toEqual(chunks.map((chunk) => ({ ...chunk, byteCount: 0 }))); // This parser reads none of the stream.
-            // The parser's counts of lines and bytes are for an audit. What it could not read is passed on, for a load to report.
+            // The parser's counts of lines and bytes are for an audit. What it could not read, and its uneven records, are
+            // passed on, for a load to report.
             expect(result.value).toEqual({
+                invalidFieldLengthCount: 0,
                 issueCount: 0,
                 issues: [],
                 parseDuration: expect.any(Number) as number,
                 recordCount: 1,
                 replacementCharacterCount: 0,
-                sourceWaitDuration: expect.any(Number) as number
+                sourceWaitDuration: expect.any(Number) as number,
+                startDuration: expect.any(Number) as number
             });
             expect(parseStream).toHaveBeenCalledWith(expect.any(ReadableStream), { abortSignal: signal, chunkSize: 500, dataFormatId: 'dtv', encodingId: 'utf-8', valueDelimiterId: ';' });
         });
@@ -519,8 +533,9 @@ describe('objectParsing', () => {
             expect(byteCounts).toEqual([3, 8]);
         });
 
-        it("times the parser apart from the wait for the item and the receiver's time", async () => {
+        it("times loading the parser and the parser apart from the wait for the item and the receiver's time", async () => {
             vi.useFakeTimers();
+            delayToolLoad();
             const stream = new ReadableStream<Uint8Array>({
                 async pull(controller): Promise<void> {
                     await new Promise((resolve) => setTimeout(resolve, 100)); // The item takes 100 ms to arrive.
@@ -548,6 +563,7 @@ describe('objectParsing', () => {
             vi.useRealTimers();
 
             expect(result.value).toMatchObject({ recordCount: 1 });
+            expect((result.value as RetrieveRecordsSummary).startDuration).toBeCloseTo(40, 0);
             expect((result.value as RetrieveRecordsSummary).parseDuration).toBeCloseTo(30, 0);
             expect((result.value as RetrieveRecordsSummary).sourceWaitDuration).toBeGreaterThanOrEqual(100);
         });
@@ -914,8 +930,9 @@ describe('objectParsing', () => {
             expect(auditConfig.sourceWaitDuration).toBeGreaterThanOrEqual(100);
         });
 
-        it('times the parser and the column audit apart, without the wait for the item', async () => {
+        it('times loading the parser, the parser and the column audit apart, without the wait for the item', async () => {
             vi.useFakeTimers();
+            delayToolLoad();
             const stream = new ReadableStream<Uint8Array>({
                 async pull(controller): Promise<void> {
                     await new Promise((resolve) => setTimeout(resolve, 100)); // The item takes 100 ms to arrive.
@@ -951,6 +968,7 @@ describe('objectParsing', () => {
             const { contentAuditConfig: auditConfig } = await audit;
             vi.useRealTimers();
 
+            expect(auditConfig.startDuration).toBeCloseTo(40, 0);
             expect(auditConfig.parseDuration).toBeCloseTo(30, 0);
             expect(auditConfig.columnAuditDuration).toBeCloseTo(70, 0);
         });
