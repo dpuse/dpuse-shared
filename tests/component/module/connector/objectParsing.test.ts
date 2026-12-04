@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 // ── DPUse Framework
+import { constructTextDecoder } from '@/component/module/tool';
 import { loadTool } from '@/component/module/tool';
 import { parseSampleRecords } from '@/component/module/connector';
 import type { AuditObjectContentOptions, ParsedRecordsChunk, RetrieveRecordsSummary } from '@/component/module/connector';
@@ -12,10 +13,12 @@ import type { ParsedRecord, ReadingChoiceConfig } from '@/component/dataView';
 
 // ── Mocks ────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-// Tools are loaded from the network, so each test supplies the ones it needs, by the id 'loadTool' takes.
+// Tools are loaded from the network, so each test supplies the ones it needs, by the id 'loadTool' takes. The decoder
+// tool is one of them, so a test times its load through 'constructTextDecoder'.
 const tools = vi.hoisted((): { byName: Record<string, unknown> } => ({ byName: {} }));
 vi.mock('@/component/module/tool', async (importOriginal) => ({
     ...(await importOriginal<object>()),
+    constructTextDecoder: vi.fn(() => Promise.resolve(new TextDecoder())),
     loadTool: vi.fn((_toolConfigs: unknown, name: string) => Promise.resolve(tools.byName[name]))
 }));
 
@@ -71,6 +74,7 @@ function buildFilePreview(overrides: Partial<FilePreviewResult> = {}): FilePrevi
         isComplete: true,
         readDuration: 0,
         replacementCharacterCount: 0,
+        startDuration: 0,
         text: 'a,b\n1,2\n',
         ...overrides
     };
@@ -130,6 +134,13 @@ function buildStructureIndex(overrides: Partial<StructureIndex> = {}): Structure
 }
 
 // Makes the next tool load take 40 ms, as fetching a tool from the network does.
+function delayDecoderLoad(): void {
+    vi.mocked(constructTextDecoder).mockImplementationOnce(() => {
+        vi.advanceTimersByTime(10);
+        return Promise.resolve(new TextDecoder());
+    });
+}
+
 function delayToolLoad(): void {
     vi.mocked(loadTool).mockImplementationOnce((_toolConfigs, name) => {
         vi.advanceTimersByTime(40);
@@ -457,11 +468,11 @@ describe('objectParsing', () => {
                 return INFERENCE_SUMMARY;
             });
 
-            const previewInput = buildPreviewInput(buildFilePreview({ fetchDuration: 20, readDuration: 5 })); // The previewer fetched the item for 20 ms, then read its text for 5 ms.
+            const previewInput = buildPreviewInput(buildFilePreview({ fetchDuration: 20, readDuration: 5, startDuration: 5 })); // The previewer fetched the item for 20 ms, loaded its decoder for 5 ms and read the text for 5 ms.
             const { contentAuditConfig } = await buildPreviewObjectResult({ ...previewInput, sourceWaitDuration: 15, startDuration: 10 }); // The connector waited 15 ms for the item's resource and took 10 ms to load the previewer.
             vi.useRealTimers();
 
-            expect(contentAuditConfig.startDuration).toBeCloseTo(50, 0); // The previewer's load, then the parser's.
+            expect(contentAuditConfig.startDuration).toBeCloseTo(55, 0); // The previewer's load, its decoder's, then the parser's.
             expect(contentAuditConfig.sourceWaitDuration).toBe(35);
             expect(contentAuditConfig.parseDuration).toBeCloseTo(35, 0); // The previewer reading the text, then the parser.
             expect(contentAuditConfig.columnAuditDuration).toBeCloseTo(50, 0);
@@ -591,6 +602,25 @@ describe('objectParsing', () => {
             expect((result.value as RetrieveRecordsSummary).startDuration).toBeCloseTo(40, 0);
             expect((result.value as RetrieveRecordsSummary).parseDuration).toBeCloseTo(30, 0);
             expect((result.value as RetrieveRecordsSummary).sourceWaitDuration).toBeGreaterThanOrEqual(125); // The 25 ms the request took to answer, then the item's 100 ms.
+        });
+
+        it('loads the decoder for an encoding the browser cannot read while getting ready, so the parser does not wait for it', async () => {
+            vi.useFakeTimers();
+            delayDecoderLoad();
+            tools.byName['rust-csv-core-parser'] = { parseStream: vi.fn(() => buildParsing(SUMMARY)) };
+
+            const retrieval = retrieveRecordsWithParser({
+                options: { ...RETRIEVE_OPTIONS, encodingId: 'armscii-8' } as never,
+                requestWaitDuration: 0,
+                signal: new AbortController().signal,
+                stream: new ReadableStream(),
+                toolConfigs: TOOL_CONFIGS
+            });
+            const result = await retrieval.next();
+            vi.useRealTimers();
+
+            expect(constructTextDecoder).toHaveBeenCalledWith('armscii-8', TOOL_CONFIGS);
+            expect((result.value as RetrieveRecordsSummary).startDuration).toBeCloseTo(10, 0);
         });
 
         it('fails for an item with no encoding or value delimiter, because only a file has them', async () => {
@@ -1005,6 +1035,34 @@ describe('objectParsing', () => {
             expect(auditConfig.parseDuration).toBeCloseTo(30, 0);
             expect(auditConfig.columnAuditDuration).toBeCloseTo(70, 0);
             expect(auditConfig.duration).toBeGreaterThanOrEqual(265); // The request's 25 ms is part of the duration.
+        });
+
+        it('loads the decoder for an encoding the browser cannot read while getting ready, so the parser does not wait for it', async () => {
+            vi.useFakeTimers();
+            delayDecoderLoad();
+            tools.byName['rust-csv-core-parser'] = { parseStream: vi.fn(() => buildParsing(SUMMARY)) };
+
+            const { contentAuditConfig: auditConfig } = await auditObjectContentWithParser({
+                constructColumnAuditor: vi.fn().mockReturnValue({ auditRecords: vi.fn(), completeAudit: vi.fn().mockReturnValue({ columnConfigs: [], hasHeaders: false }) }),
+                onProgress: vi.fn(),
+                options: {
+                    chunkSize: undefined,
+                    dataFormatId: 'dtv',
+                    encodingId: 'armscii-8',
+                    hasHeaders: false,
+                    parserId: undefined,
+                    path: '/a.csv',
+                    valueDelimiterId: ','
+                } as never,
+                requestWaitDuration: 0,
+                signal: new AbortController().signal,
+                stream: new ReadableStream(),
+                toolConfigs: TOOL_CONFIGS
+            });
+            vi.useRealTimers();
+
+            expect(constructTextDecoder).toHaveBeenCalledWith('armscii-8', TOOL_CONFIGS);
+            expect(auditConfig.startDuration).toBeCloseTo(10, 0);
         });
 
         it('hands the auditor the columns the source states', async () => {

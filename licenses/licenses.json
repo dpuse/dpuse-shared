@@ -1,9 +1,9 @@
 {
-    "valibot@1.5.0": {
+    "valibot@1.6.0": {
         "licenses": "MIT",
         "repository": "https://github.com/open-circle/valibot",
         "publisher": "Fabian Hiller",
         "path": "node_modules/valibot",
-        "licenseFile": "downloads/valibot@1.5.0-LICENSE.txt"
+        "licenseFile": "downloads/valibot@1.6.0-LICENSE.txt"
     }
 }

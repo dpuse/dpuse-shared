@@ -1,5 +1,5 @@
 {
-  "version": "1.0.267",
+  "version": "1.0.268",
   "name": "@dpuse/dpuse-shared",
   "dependencies": {
     "@dpuse/dpuse-development": {
@@ -133,7 +133,7 @@
               "version": "22.3.0"
             },
             "valibot": {
-              "version": "1.5.0"
+              "version": "1.6.0"
             }
           }
         },
@@ -199,7 +199,7 @@
           "version": "6.0.3"
         },
         "valibot": {
-          "version": "1.5.0"
+          "version": "1.6.0"
         }
       }
     },
@@ -1829,8 +1829,8 @@
       "overridden": false
     },
     "valibot": {
-      "version": "1.5.0",
-      "resolved": "https://registry.npmjs.org/valibot/-/valibot-1.5.0.tgz",
+      "version": "1.6.0",
+      "resolved": "https://registry.npmjs.org/valibot/-/valibot-1.6.0.tgz",
       "overridden": false,
       "dependencies": {
         "typescript": {

@@ -1,5 +1,6 @@
 // ── DPUse Framework
 import { AppError } from '@/errors';
+import { constructTextDecoder } from '@/component/module/tool';
 import { resolveDecoderId } from '@/encoding';
 import type { RetrieveRecordsSummary } from '@/component/module/connector';
 import type { AuditObjectContentOptions, AuditObjectContentResult, ConnectorUtilities, IndexObjectStructureOptions } from '@/component/module/connector';
@@ -55,12 +56,13 @@ export async function buildPreviewObjectResult(input: {
     inferDataTypes: ConnectorUtilities['inferDataTypes'];
     readingChoiceConfig: ReadingChoiceConfig | undefined; // The previewer has already decoded the text with the chosen encoding.
     sourceWaitDuration: number; // The connector's wait for data before the preview, such as fetching the item's resource. The previewer's own fetch is added to it.
-    startDuration: number; // The connector's time getting ready before the preview, such as loading the file previewer. Loading the parsers is added to it.
+    startDuration: number; // The connector's time getting ready before the preview, such as loading the file previewer. The previewer's load of its decoder and loading the parsers are added to it.
     startedAt: number; // From 'performance.now()', before the item was fetched.
     toolConfigs: ToolConfig[];
 }): Promise<PreviewObjectResult> {
     const { asAt, declaredColumnConfigs, declaredReadingConfig, filePreview, inferDataTypes, readingChoiceConfig, startedAt, toolConfigs } = input;
     const sourceWaitDuration = input.sourceWaitDuration + filePreview.fetchDuration;
+    const startDuration = input.startDuration + filePreview.startDuration;
     const { isComplete, text } = filePreview;
     const isDeclared = declaredReadingConfig != null;
     const size = filePreview.bytes.length;
@@ -96,7 +98,7 @@ export async function buildPreviewObjectResult(input: {
                 replacementCharacterCount: filePreview.replacementCharacterCount,
                 size,
                 sourceWaitDuration,
-                startDuration: input.startDuration,
+                startDuration,
                 startedAt
             }),
             sampleConfig: {
@@ -212,7 +214,7 @@ export async function buildPreviewObjectResult(input: {
             replacementCharacterCount: filePreview.replacementCharacterCount,
             size,
             sourceWaitDuration,
-            startDuration: input.startDuration + startTiming.duration,
+            startDuration: startDuration + startTiming.duration,
             startedAt
         }),
         sampleConfig: {
@@ -299,6 +301,7 @@ export async function* retrieveRecordsWithParser(input: {
     const startedAt = performance.now();
     const { encodingId, valueDelimiterId } = establishFileReading(options);
     const { parser } = await loadParser(toolConfigs, options.dataFormatId, options.parserId);
+    await constructTextDecoder(encodingId, toolConfigs); // Loads the decoder tool for an encoding the browser cannot read, so the parser's own load of it is instant and the wait counts as getting ready.
     const timedSource = timeSourceWaits(stream);
     const countedSource = countBytes(timedSource.stream);
     const parsing: AsyncIterator<ParsedRecordsChunk, ParseStreamSummary> = parser.parseStream(countedSource.stream, {
@@ -360,6 +363,7 @@ export async function auditObjectContentWithParser(input: {
     const startedAt = performance.now();
     const columnAuditor = constructColumnAuditor(options.hasHeaders, declaredColumnConfigs);
     const { parser } = await loadParser(toolConfigs, options.dataFormatId, options.parserId);
+    await constructTextDecoder(encodingId, toolConfigs); // Loads the decoder tool for an encoding the browser cannot read, so the parser's own load of it is instant and the wait counts as getting ready.
     const timedSource = timeSourceWaits(stream);
     // Delimited text is cut at a record boundary here. A nested format can only be cut between its items, which only its
     // parser can find, so it is given the limit and the stop signal instead.
@@ -378,7 +382,7 @@ export async function auditObjectContentWithParser(input: {
     // The parser and the column auditor are timed apart, so the cost of each can be measured. Read with 'next' rather
     // than 'for await', which drops the summary the parser returns at the end.
     const parserReads = timeParserReads(parsing);
-    const startDuration = performance.now() - startedAt; // Getting ready to read: loading the parser and setting up the column auditor.
+    const startDuration = performance.now() - startedAt; // Getting ready to read: loading the parser and its decoder, and setting up the column auditor.
     let columnAuditDuration = 0;
     let parsed = await parserReads.readNext();
     while (parsed.done !== true) {
