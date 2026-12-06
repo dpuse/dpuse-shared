@@ -1,4 +1,4 @@
-## Fallow: 4 issues found
+## Fallow: 5 issues found
 
 ### Unused files (1)
 
@@ -9,8 +9,9 @@
 - `src/component/module/tool/toolConfig.schema.ts`
   - :16 `parserDataFormatIdSchema`
 
-### Unused devDependencies (2)
+### Unused devDependencies (3)
 
+- `@tanstack/oracles`
 - `iconv-lite`
 - `jschardet`
 
@@ -31,7 +32,7 @@
 | Maintainability (avg) | 92.0 |
 | Hotspots (since 6 months) | 0 |
 | Circular Deps | 0 |
-| Unused Deps | 2 |
+| Unused Deps | 3 |
 
 ## Fallow: 3 high complexity functions
 
@@ -79,7 +80,7 @@
 
 | File | Score | Commits | Churn | Density | Fan-in | Trend |
 |:-----|:------|:--------|:------|:--------|:-------|:------|
-| `src/component/module/connector/objectParsing.ts` | 42.4 | 41 | 1589 | 0.23 | 1 | stable |
+| `src/component/module/connector/objectParsing.ts` | 43.6 | 42 | 1601 | 0.23 | 1 | stable |
 | `src/component/module/tool/index.ts` | 17.5 | 22 | 188 | 0.22 | 7 | accelerating |
 | `src/component/module/connector/index.ts` | 11.1 | 74 | 1000 | 0.04 | 5 | accelerating |
 | `src/component/module/tool/delimitedText.ts` | 10.5 | 8 | 185 | 0.30 | 1 | cooling |

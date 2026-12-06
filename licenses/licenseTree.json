@@ -1,5 +1,5 @@
 {
-  "version": "1.0.268",
+  "version": "1.0.269",
   "name": "@dpuse/dpuse-shared",
   "dependencies": {
     "@dpuse/dpuse-development": {
@@ -421,7 +421,7 @@
               "version": "4.0.3"
             },
             "minimatch": {
-              "version": "11.0.9"
+              "version": "11.0.10"
             },
             "semver": {
               "version": "7.8.6",
@@ -959,7 +959,7 @@
                   "version": "4.4.3"
                 },
                 "minimatch": {
-                  "version": "11.0.9"
+                  "version": "11.0.10"
                 },
                 "semver": {
                   "version": "7.8.6"
@@ -985,6 +985,24 @@
               "version": "6.0.3"
             }
           }
+        }
+      }
+    },
+    "@tanstack/oracles": {
+      "version": "0.0.1",
+      "resolved": "https://registry.npmjs.org/@tanstack/oracles/-/oracles-0.0.1.tgz",
+      "overridden": false,
+      "dependencies": {
+        "fast-check": {
+          "version": "4.11.0"
+        },
+        "typescript-for-tanstack-oracles": {
+          "version": "5.9.3",
+          "resolved": "https://registry.npmjs.org/typescript/-/typescript-5.9.3.tgz",
+          "overridden": false
+        },
+        "vitest": {
+          "version": "5.1.2"
         }
       }
     },
@@ -1166,7 +1184,7 @@
               "version": "4.4.3"
             },
             "minimatch": {
-              "version": "11.0.9"
+              "version": "11.0.10"
             }
           }
         },
@@ -1607,8 +1625,8 @@
           "overridden": false
         },
         "minimatch": {
-          "version": "11.0.9",
-          "resolved": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.9.tgz",
+          "version": "11.0.10",
+          "resolved": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.10.tgz",
           "overridden": false,
           "dependencies": {
             "@isaacs/nonrecursive-glob-match": {
@@ -1678,13 +1696,13 @@
       }
     },
     "fallow": {
-      "version": "3.53.0",
-      "resolved": "https://registry.npmjs.org/fallow/-/fallow-3.53.0.tgz",
+      "version": "3.54.0",
+      "resolved": "https://registry.npmjs.org/fallow/-/fallow-3.54.0.tgz",
       "overridden": false,
       "dependencies": {
         "@fallow-cli/darwin-arm64": {
-          "version": "3.53.0",
-          "resolved": "https://registry.npmjs.org/@fallow-cli/darwin-arm64/-/darwin-arm64-3.53.0.tgz",
+          "version": "3.54.0",
+          "resolved": "https://registry.npmjs.org/@fallow-cli/darwin-arm64/-/darwin-arm64-3.54.0.tgz",
           "overridden": false
         },
         "@fallow-cli/darwin-x64": {},
