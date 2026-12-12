@@ -417,10 +417,6 @@ Every export, grouped by import path. This file is updated each time `npm run do
 
 - **`KNOWLEDGE_BASE_SEARCH_INDEX_OPTIONS`**`: KnowledgeBaseSearchIndexOptions`
 
-#### Types
-
-- **`KnowledgeBaseSearchDocument`**
-
 ### Locale
 
 #### Functions

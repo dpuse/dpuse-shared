@@ -22,7 +22,7 @@
 
 | Metric | Value |
 |:-------|------:|
-| Total LOC | 4550 |
+| Total LOC | 4543 |
 | Avg Cyclomatic | 3.1 |
 | P90 Cyclomatic | 6 |
 | Cyclomatic units | Functions: 184, module scopes: 2, templates: 0 |
@@ -88,7 +88,7 @@
 | `src/utilities/index.ts` | 8.1 | 11 | 496 | 0.25 | 1 | accelerating |
 | `src/locale/index.ts` | 6.0 | 8 | 118 | 0.36 | 5 | cooling |
 | `scripts/documentEncodings.ts` | 5.7 | 7 | 91 | 0.21 | 0 | stable |
-| `src/component/module/connector/webLock.ts` | 4.1 | 3 | 70 | 0.31 | 1 | accelerating |
+| `src/component/module/connector/webLock.ts` | 4.2 | 3 | 70 | 0.31 | 1 | accelerating |
 | `scripts/checkBrowserDecoding.ts` | 3.2 | 4 | 171 | 0.23 | 0 | cooling |
 | `src/encoding/index.ts` | 2.8 | 11 | 898 | 0.07 | 7 | accelerating |
 | `src/component/index.ts` | 2.4 | 10 | 119 | 0.09 | 14 | stable |
@@ -109,8 +109,8 @@
 | `src/component/module/connector/connectorConfig.schema.ts` | `src/component/module/presenter/presenterConfig.schema.ts` | 47% | 9 | 26 | 12 |  |
 | `src/component/module/index.ts` | `src/component/module/presenter/index.ts` | 46% | 6 | 8 | 18 |  |
 | `scripts/documentEncodings.ts` | `src/encoding/index.ts` | 38% | 5 | 7 | 19 |  |
-| `src/index.ts` | `vite.config.ts` | 36% | 15 | 39 | 45 |  |
 | `src/component/eventQuery/index.ts` | `src/component/module/presenter/index.ts` | 36% | 5 | 10 | 18 |  |
+| `src/index.ts` | `vite.config.ts` | 35% | 15 | 40 | 45 |  |
 | `src/component/module/connector/connectorConfig.schema.ts` | `src/component/module/index.ts` | 35% | 6 | 26 | 8 |  |
 | `src/component/module/moduleConfig.schema.ts` | `src/component/module/presenter/index.ts` | 32% | 5 | 13 | 18 |  |
 
