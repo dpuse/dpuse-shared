@@ -35,5 +35,6 @@ export * from './component/module/tool';
 export * from './component/presentation';
 export * from './encoding';
 export * from './errors';
+export * from './knowledgeBase';
 export * from './locale';
 export * from './utilities';

@@ -22,7 +22,7 @@
 
 | Metric | Value |
 |:-------|------:|
-| Total LOC | 4519 |
+| Total LOC | 4550 |
 | Avg Cyclomatic | 3.1 |
 | P90 Cyclomatic | 6 |
 | Cyclomatic units | Functions: 184, module scopes: 2, templates: 0 |
@@ -44,7 +44,7 @@
 
 **!** marks the dimension that breached.
 
-**52** files, **184** functions analyzed (thresholds: cyclomatic > 20, cognitive > 15, CRAP >= 30.0)
+**53** files, **184** functions analyzed (thresholds: cyclomatic > 20, cognitive > 15, CRAP >= 30.0)
 
 ### File Health Scores (23 files)
 
