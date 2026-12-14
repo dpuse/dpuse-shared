@@ -211,6 +211,7 @@ Every export, grouped by import path. This file is updated each time `npm run do
 - **`DropObjectOptions`** (extends `EngineConnectorActionOptions`)
 - **`EngineLoadObjectRecordsOptions`** (extends `LoadObjectRecordsOptions`)
 - **`EngineLoadObjectRecordsResult`** (extends `LoadObjectRecordsResult`)
+- **`EngineWriteObjectContentOptions`** (extends `WriteObjectContentOptions`)
 - **`FetchObjectContentStreamOptions`**
 - **`FindObjectOptions`** (extends `EngineConnectorActionOptions`)
 - **`FindObjectResult`**
