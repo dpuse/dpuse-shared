@@ -88,7 +88,9 @@ export const connectorConfigSchema = strictObject({
     category: nullable(connectorCategoryConfigSchema),
     categoryId: connectorCategoryIdSchema,
     implementations: record(string(), connectorImplementationSchema),
+    isAvailableToGuests: boolean(), // Whether someone who is not signed in may use the connector. dpuse-api's proxy refuses a guest's request for any other.
     itemTypeId: connectorItemTypeIdSchema,
+    proxyHosts: array(string()), // The hosts the connector reaches through dpuse-api's proxy, such as 'api.example.com'. The proxy forwards to no other.
     usage: nullable(connectorUsageConfigSchema),
     usageId: nullable(connectorUsageIdSchema)
 });
