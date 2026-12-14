@@ -1,7 +1,7 @@
 {
   "metadata": {
     "version": "0.14.0",
-    "generatedAt": "2026-12-14T16:46:26.797Z",
+    "generatedAt": "2026-12-14T17:26:03.114Z",
     "integration": "vite",
     "sources": false,
     "gzip": true,
@@ -21,8 +21,8 @@
       "name": "[unassigned]",
       "type": "other",
       "format": "other",
-      "uncompressed": 9665,
-      "gzip": 1227,
+      "uncompressed": 9983,
+      "gzip": 1292,
       "brotli": 0,
       "parent": "dist/dpuse-shared.es.js"
     },
@@ -30,8 +30,8 @@
       "kind": "asset",
       "name": "dist/dpuse-shared.es.js",
       "type": "script",
-      "uncompressed": 77113,
-      "gzip": 19019,
+      "uncompressed": 79269,
+      "gzip": 19657,
       "brotli": 0
     },
     {
@@ -47,7 +47,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 9213,
-      "gzip": 1858,
+      "gzip": 1850,
       "brotli": 0,
       "parent": "dist/dpuse-shared.es.js"
     },
@@ -80,8 +80,8 @@
       "name": "src/component/componentConfig.schema.ts",
       "type": "script",
       "format": "esm",
-      "uncompressed": 937,
-      "gzip": 338,
+      "uncompressed": 934,
+      "gzip": 337,
       "brotli": 0,
       "parent": "dist/dpuse-shared.es.js"
     },
@@ -168,7 +168,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 2110,
-      "gzip": 471,
+      "gzip": 468,
       "brotli": 0,
       "parent": "dist/dpuse-shared.es.js"
     },
@@ -192,7 +192,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 537,
-      "gzip": 229,
+      "gzip": 228,
       "brotli": 0,
       "parent": "dist/dpuse-shared.es.js"
     },
@@ -209,7 +209,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 1521,
-      "gzip": 488,
+      "gzip": 486,
       "brotli": 0,
       "parent": "dist/dpuse-shared.es.js"
     },
@@ -218,7 +218,7 @@
       "name": "src/component/module/connector/index.ts",
       "type": "script",
       "format": "esm",
-      "uncompressed": 5521
+      "uncompressed": 5754
     },
     {
       "kind": "chunk",
@@ -226,7 +226,24 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 2895,
-      "gzip": 848,
+      "gzip": 849,
+      "brotli": 0,
+      "parent": "dist/dpuse-shared.es.js"
+    },
+    {
+      "kind": "filesystem",
+      "name": "src/component/module/connector/localFolders.ts",
+      "type": "script",
+      "format": "esm",
+      "uncompressed": 2663
+    },
+    {
+      "kind": "chunk",
+      "name": "src/component/module/connector/localFolders.ts",
+      "type": "script",
+      "format": "esm",
+      "uncompressed": 1770,
+      "gzip": 613,
       "brotli": 0,
       "parent": "dist/dpuse-shared.es.js"
     },
@@ -235,15 +252,15 @@
       "name": "src/component/module/connector/nodeErrors.ts",
       "type": "script",
       "format": "esm",
-      "uncompressed": 533
+      "uncompressed": 600
     },
     {
       "kind": "chunk",
       "name": "src/component/module/connector/nodeErrors.ts",
       "type": "script",
       "format": "esm",
-      "uncompressed": 276,
-      "gzip": 181,
+      "uncompressed": 333,
+      "gzip": 200,
       "brotli": 0,
       "parent": "dist/dpuse-shared.es.js"
     },
@@ -259,8 +276,8 @@
       "name": "src/component/module/connector/objectFetching.ts",
       "type": "script",
       "format": "esm",
-      "uncompressed": 1619,
-      "gzip": 678,
+      "uncompressed": 1625,
+      "gzip": 668,
       "brotli": 0,
       "parent": "dist/dpuse-shared.es.js"
     },
@@ -276,8 +293,8 @@
       "name": "src/component/module/connector/objectParsing.ts",
       "type": "script",
       "format": "esm",
-      "uncompressed": 13932,
-      "gzip": 3491,
+      "uncompressed": 13928,
+      "gzip": 3480,
       "brotli": 0,
       "parent": "dist/dpuse-shared.es.js"
     },
@@ -294,7 +311,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 303,
-      "gzip": 195,
+      "gzip": 192,
       "brotli": 0,
       "parent": "dist/dpuse-shared.es.js"
     },
@@ -311,7 +328,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 315,
-      "gzip": 200,
+      "gzip": 197,
       "brotli": 0,
       "parent": "dist/dpuse-shared.es.js"
     },
@@ -328,7 +345,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 141,
-      "gzip": 107,
+      "gzip": 106,
       "brotli": 0,
       "parent": "dist/dpuse-shared.es.js"
     },
@@ -345,7 +362,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 2050,
-      "gzip": 635,
+      "gzip": 632,
       "brotli": 0,
       "parent": "dist/dpuse-shared.es.js"
     },
@@ -362,7 +379,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 556,
-      "gzip": 296,
+      "gzip": 297,
       "brotli": 0,
       "parent": "dist/dpuse-shared.es.js"
     },
@@ -444,7 +461,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 441,
-      "gzip": 256,
+      "gzip": 255,
       "brotli": 0,
       "parent": "dist/dpuse-shared.es.js"
     },
@@ -461,7 +478,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 197,
-      "gzip": 130,
+      "gzip": 129,
       "brotli": 0,
       "parent": "dist/dpuse-shared.es.js"
     },
@@ -478,7 +495,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 1716,
-      "gzip": 636,
+      "gzip": 639,
       "brotli": 0,
       "parent": "dist/dpuse-shared.es.js"
     },
@@ -494,8 +511,8 @@
       "name": "src/component/module/tool/index.ts",
       "type": "script",
       "format": "esm",
-      "uncompressed": 1656,
-      "gzip": 693,
+      "uncompressed": 1655,
+      "gzip": 692,
       "brotli": 0,
       "parent": "dist/dpuse-shared.es.js"
     },
@@ -512,7 +529,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 398,
-      "gzip": 192,
+      "gzip": 190,
       "brotli": 0,
       "parent": "dist/dpuse-shared.es.js"
     },
@@ -536,7 +553,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 16366,
-      "gzip": 2202,
+      "gzip": 2188,
       "brotli": 0,
       "parent": "dist/dpuse-shared.es.js"
     },
@@ -552,7 +569,7 @@
       "name": "src/errors/index.ts",
       "type": "script",
       "format": "esm",
-      "uncompressed": 4516,
+      "uncompressed": 4529,
       "gzip": 1440,
       "brotli": 0,
       "parent": "dist/dpuse-shared.es.js"
@@ -594,7 +611,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 549,
-      "gzip": 184,
+      "gzip": 187,
       "brotli": 0,
       "parent": "dist/dpuse-shared.es.js"
     },
@@ -611,7 +628,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 266,
-      "gzip": 168,
+      "gzip": 167,
       "brotli": 0,
       "parent": "dist/dpuse-shared.es.js"
     },
@@ -645,7 +662,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 66,
-      "gzip": 56,
+      "gzip": 55,
       "brotli": 0,
       "parent": "dist/dpuse-shared.es.js"
     },
@@ -662,7 +679,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 3713,
-      "gzip": 1217,
+      "gzip": 1213,
       "brotli": 0,
       "parent": "dist/dpuse-shared.es.js"
     }

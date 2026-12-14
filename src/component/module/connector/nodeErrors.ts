@@ -3,9 +3,14 @@ import { ConnectorError } from '@/errors';
 
 // ── Types ────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-// 'nameTaken' means a file or folder already has the path a write, rename or new folder asked for, so the app can ask the
-// user whether to replace it or choose another name.
-export type NodeErrorId = 'nameTaken';
+// 'accessNeeded' means the browser must ask the user again before a folder on their computer can be read, which only
+// the app can do. 'nameTaken' means a file or folder already has the path a write, rename or new folder asked for, so
+// the app can ask the user whether to replace it or choose another name.
+export type NodeErrorId = 'accessNeeded' | 'nameTaken';
+
+// ── Constants ────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+const NODE_ERROR_IDS = new Set<unknown>(['accessNeeded', 'nameTaken'] satisfies NodeErrorId[]);
 
 // ── Actions ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -21,7 +26,7 @@ export function findNodeErrorId(error: unknown): NodeErrorId | undefined {
     for (let cause: unknown = error; cause instanceof Error && !seenErrors.has(cause); cause = cause.cause) {
         seenErrors.add(cause);
         const nodeErrorId = (cause as { data?: { nodeErrorId?: unknown } }).data?.nodeErrorId;
-        if (nodeErrorId === 'nameTaken') return nodeErrorId;
+        if (NODE_ERROR_IDS.has(nodeErrorId)) return nodeErrorId as NodeErrorId;
     }
     return undefined;
 }

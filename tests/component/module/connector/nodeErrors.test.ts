@@ -26,6 +26,10 @@ describe('node errors', () => {
         expect(findNodeErrorId(constructNodeError('nameTaken', "'/sales.csv' already exists.", 'test'))).toBe('nameTaken');
     });
 
+    it('finds the id of an access needed error', () => {
+        expect(findNodeErrorId(constructNodeError('accessNeeded', "Allow DPUse to read 'sales' again.", 'test'))).toBe('accessNeeded');
+    });
+
     it('keeps the cause given', () => {
         const cause = new Error('The browser refused.');
 

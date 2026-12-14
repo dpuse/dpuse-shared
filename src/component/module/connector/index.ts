@@ -551,6 +551,11 @@ const CONNECTOR_SOURCE_OPERATIONS = new Set<ConnectorActionName>([
 
 // ── Actions ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
+// ── Local Folders
+export { addLocalFolder, findLocalFolder, isLocalFolderAccessSupported, listLocalFolders } from './localFolders';
+export type { LocalFolder, LocalFolderAccess } from './localFolders';
+export { pickLocalFolder, queryLocalFolderAccess, removeLocalFolder, requestLocalFolderAccess } from './localFolders';
+
 // ── Node Errors
 export { constructNodeError, findNodeErrorId, type NodeErrorId } from './nodeErrors';
 
