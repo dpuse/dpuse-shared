@@ -278,10 +278,10 @@ _Note: Sonda's Vite reports currently exclude CSS files, since Vite does not gen
 
 | Chunk/Module/File                                           | Composition                                                                                    |
 | :---------------------------------------------------------- | :--------------------------------------------------------------------------------------------- |
-| **dist/dpuse-shared.es.js**                                 | 75.3&nbsp;kB&nbsp;·&nbsp;gzip&nbsp;18.6&nbsp;kB&nbsp;·&nbsp;100.0%&nbsp;of&nbsp;the&nbsp;build |
-| &nbsp;&nbsp;&nbsp;&nbsp;src → index.ts + 19 more            | `███████████████░░░░░`&nbsp;75.5%&nbsp;·&nbsp;56.9&nbsp;kB                                     |
-| &nbsp;&nbsp;&nbsp;&nbsp;valibot → dist/index.mjs            | `██░░░░░░░░░░░░░░░░░░`&nbsp;11.9%&nbsp;·&nbsp;9.0&nbsp;kB                                      |
-| &nbsp;&nbsp;&nbsp;&nbsp;(bundler output, whitespace & JSON) | `███░░░░░░░░░░░░░░░░░`&nbsp;12.5%&nbsp;·&nbsp;9.4&nbsp;kB                                      |
+| **dist/dpuse-shared.es.js**                                 | 77.4&nbsp;kB&nbsp;·&nbsp;gzip&nbsp;19.2&nbsp;kB&nbsp;·&nbsp;100.0%&nbsp;of&nbsp;the&nbsp;build |
+| &nbsp;&nbsp;&nbsp;&nbsp;src → index.ts + 20 more            | `███████████████░░░░░`&nbsp;75.8%&nbsp;·&nbsp;58.7&nbsp;kB                                     |
+| &nbsp;&nbsp;&nbsp;&nbsp;valibot → dist/index.mjs            | `██░░░░░░░░░░░░░░░░░░`&nbsp;11.6%&nbsp;·&nbsp;9.0&nbsp;kB                                      |
+| &nbsp;&nbsp;&nbsp;&nbsp;(bundler output, whitespace & JSON) | `███░░░░░░░░░░░░░░░░░`&nbsp;12.6%&nbsp;·&nbsp;9.7&nbsp;kB                                      |
 
 Bars show each row's share of its output file.
 

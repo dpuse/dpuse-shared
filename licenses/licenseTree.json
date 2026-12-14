@@ -1,5 +1,5 @@
 {
-  "version": "1.0.275",
+  "version": "1.0.276",
   "name": "@dpuse/dpuse-shared",
   "dependencies": {
     "@dpuse/dpuse-development": {
@@ -1676,6 +1676,11 @@
           }
         }
       }
+    },
+    "fake-indexeddb": {
+      "version": "6.2.9",
+      "resolved": "https://registry.npmjs.org/fake-indexeddb/-/fake-indexeddb-6.2.9.tgz",
+      "overridden": false
     },
     "fallow": {
       "version": "3.58.0",

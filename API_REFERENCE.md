@@ -164,6 +164,7 @@ Every export, grouped by import path. This file is updated each time `npm run do
 #### Functions
 
 - **`acquireWebLock`**`(name: string, options?: AcquireWebLockOptions)`
+- **`addLocalFolder`**`(handle: FileSystemDirectoryHandle)`
 - **`auditObjectContentWithParser`**`(input: { constructColumnAuditor: ConnectorUtilities['constructColumnAuditor']; declaredColumnConfigs?: DeclaredColumnConfig[] | undefined; onProgress: (recordCount: number, byteCount: number) => void; options: AuditObjectContentOptions; requestWaitDuration: number; signal: AbortSignal; stream: ReadableStream<Uint8Array>; toolConfigs: ToolConfig[]; })`
 - **`buildPreviewObjectResult`**`(input: { asAt: number; declaredColumnConfigs?: DeclaredColumnConfig[] | undefined; declaredReadingConfig?: DeclaredReadingConfig | undefined; filePreview: FilePreviewResult; inferDataTypes: ConnectorUtilities['inferDataTypes']; readingChoiceConfig: ReadingChoiceConfig | undefined; // The previewer has already decoded the text with the chosen encoding. sourceWaitDuration: number; // The connector's wait for data before the preview, such as fetching the item's resource. The previewer's own fetch is added to it. startDuration: number; // The connector's time getting ready before the preview, such as loading the file previewer. The previewer's load of its decoder and loading the parsers are added to it. startedAt: number; // From 'performance.now()', before the item was fetched. toolConfigs: ToolConfig[]; })`
 - **`constructConnectorCategoryConfig`**`(id: string, localeId?: LocaleId)`
@@ -176,12 +177,19 @@ Every export, grouped by import path. This file is updated each time `npm run do
 - **`countPreviewLines`**`(text: string, parsedRecords: ParsedRecord[], isComplete: boolean)`
 - **`determineConnectorUsageId`**`(actionNames: ConnectorActionName[])`
 - **`fetchObjectContentStream`**`(url: string, options: FetchObjectContentStreamOptions)`
+- **`findLocalFolder`**`(name: string)`
 - **`findNodeErrorId`**`(error: unknown)`
 - **`findStoreErrorId`**`(error: unknown)`
 - **`getConnectorActionsTable`**`(supported: ConnectorActionName[])`
 - **`indexObjectStructureWithParser`**`(input: { onProgress: (byteCount: number) => void; options: IndexObjectStructureOptions; signal: AbortSignal; stream: ReadableStream<Uint8Array>; toolConfigs: ToolConfig[]; })`
+- **`isLocalFolderAccessSupported`**`()`
+- **`listLocalFolders`**`()`
 - **`listObjectStructureEntriesWithParser`**`(input: { options: ListObjectStructureEntriesOptions; signal: AbortSignal; stream: ReadableStream<Uint8Array>; toolConfigs: ToolConfig[]; })`
 - **`parseSampleRecords`**`(input: { isComplete: boolean; sampleConfig: ParseSampleRecordsOptions['sampleConfig']; toolConfigs: ToolConfig[] })`
+- **`pickLocalFolder`**`()`
+- **`queryLocalFolderAccess`**`(handle: FileSystemDirectoryHandle)`
+- **`removeLocalFolder`**`(name: string)`
+- **`requestLocalFolderAccess`**`(handle: FileSystemDirectoryHandle)`
 - **`resolveStorePath`**`(path: string)`
 - **`retrieveRecordsWithParser`**`(input: { options: RetrieveRecordsOptions; requestWaitDuration: number; signal: AbortSignal; stream: ReadableStream<Uint8Array>; toolConfigs: ToolConfig[]; })`
 
@@ -230,6 +238,8 @@ Every export, grouped by import path. This file is updated each time `npm run do
 - **`LoadObjectRecordsOptions`** (extends `EngineConnectorActionOptions`)
 - **`LoadObjectRecordsResult`**
 - **`LoadTiming`**
+- **`LocalFolder`**
+- **`LocalFolderAccess`**
 - **`NodeErrorId`**
 - **`OpenStoreOptions`** (extends `EngineConnectorActionOptions`)
 - **`OpenStoreResult`**

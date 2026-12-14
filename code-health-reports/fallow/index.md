@@ -1,4 +1,4 @@
-## Fallow: 5 issues found
+## Fallow: 6 issues found
 
 ### Unused files (1)
 
@@ -9,9 +9,10 @@
 - `src/component/module/tool/toolConfig.schema.ts`
   - :16 `parserDataFormatIdSchema`
 
-### Unused devDependencies (3)
+### Unused devDependencies (4)
 
 - `@tanstack/oracles`
+- `fake-indexeddb`
 - `iconv-lite`
 - `jschardet`
 
@@ -22,17 +23,17 @@
 
 | Metric | Value |
 |:-------|------:|
-| Total LOC | 4636 |
-| Avg Cyclomatic | 3.1 |
+| Total LOC | 4763 |
+| Avg Cyclomatic | 2.9 |
 | P90 Cyclomatic | 6 |
-| Cyclomatic units | Functions: 186, module scopes: 2, templates: 0 |
+| Cyclomatic units | Functions: 210, module scopes: 2, templates: 0 |
 | Module-scope max cyclomatic (aggregate only) | 8 |
-| Dead Files | 1.9% |
+| Dead Files | 1.8% |
 | Dead Exports | 0.3% |
 | Maintainability (avg) | 92.1 |
 | Hotspots (since 6 months) | 0 |
 | Circular Deps | 0 |
-| Unused Deps | 3 |
+| Unused Deps | 4 |
 
 ## Fallow: 3 high complexity functions
 
@@ -44,9 +45,9 @@
 
 **!** marks the dimension that breached.
 
-**54** files, **186** functions analyzed (thresholds: cyclomatic > 20, cognitive > 15, CRAP >= 30.0)
+**55** files, **210** functions analyzed (thresholds: cyclomatic > 20, cognitive > 15, CRAP >= 30.0)
 
-### File Health Scores (24 files)
+### File Health Scores (25 files)
 
 | File | Maintainability | Fan-in | Fan-out | Dead Code | Density | Risk |
 |:-----|:---------------|:-------|:--------|:----------|:--------|:-----|
@@ -56,7 +57,7 @@
 | `src/component/module/tool/delimitedText.ts` | 86.6 | 1 | 2 | 0% | 0.30 | 15.0 |
 | `src/errors/index.ts` | 91.0 | 8 | 0 | 0% | 0.30 | 13.8 |
 | `scripts/checkBrowserDecoding.ts` | 93.1 | 0 | 0 | 0% | 0.23 | 12.0 |
-| `src/component/module/connector/index.ts` | 87.5 | 5 | 16 | 0% | 0.04 | 8.0 |
+| `src/component/module/connector/index.ts` | 87.2 | 5 | 17 | 0% | 0.04 | 8.0 |
 | `src/component/module/connector/webLock.ts` | 91.6 | 1 | 0 | 0% | 0.31 | 7.0 |
 | `src/component/module/connector/storePath.ts` | 95.8 | 1 | 0 | 0% | 0.39 | 7.0 |
 | `src/component/module/tool/index.ts` | 84.6 | 7 | 8 | 0% | 0.22 | 6.0 |
@@ -64,7 +65,8 @@
 | `src/component/module/connector/tableSchema.ts` | 90.2 | 1 | 2 | 0% | 0.18 | 6.0 |
 | `src/component/module/connector/objectFetching.ts` | 90.9 | 1 | 1 | 0% | 0.21 | 6.0 |
 | `src/component/module/connector/storeErrors.ts` | 93.0 | 1 | 1 | 0% | 0.25 | 6.0 |
-| `src/component/module/connector/nodeErrors.ts` | 93.7 | 1 | 1 | 0% | 0.21 | 5.0 |
+| `src/component/module/connector/nodeErrors.ts` | 93.7 | 1 | 1 | 0% | 0.18 | 5.0 |
+| `src/component/module/connector/localFolders.ts` | 92.2 | 1 | 0 | 0% | 0.26 | 4.0 |
 | `src/component/index.ts` | 92.9 | 14 | 2 | 0% | 0.09 | 4.0 |
 | `src/encoding/index.ts` | 95.1 | 7 | 1 | 0% | 0.07 | 4.0 |
 | `src/component/module/connector/storeValues.ts` | 92.6 | 1 | 2 | 0% | 0.28 | 3.0 |
@@ -81,24 +83,24 @@
 
 | File | Score | Commits | Churn | Density | Fan-in | Trend |
 |:-----|:------|:--------|:------|:--------|:-------|:------|
-| `src/component/module/connector/objectParsing.ts` | 41.9 | 42 | 1601 | 0.23 | 1 | stable |
-| `src/component/module/tool/index.ts` | 16.8 | 22 | 188 | 0.22 | 7 | accelerating |
-| `src/component/module/connector/index.ts` | 11.1 | 76 | 1059 | 0.04 | 5 | accelerating |
-| `src/component/module/tool/delimitedText.ts` | 10.1 | 8 | 185 | 0.30 | 1 | cooling |
-| `src/errors/index.ts` | 9.4 | 11 | 280 | 0.30 | 8 | accelerating |
-| `src/utilities/index.ts` | 7.8 | 11 | 496 | 0.25 | 1 | accelerating |
-| `src/locale/index.ts` | 5.7 | 8 | 118 | 0.36 | 5 | cooling |
-| `scripts/documentEncodings.ts` | 5.5 | 7 | 91 | 0.21 | 0 | stable |
-| `src/component/module/connector/webLock.ts` | 4.0 | 3 | 70 | 0.31 | 1 | accelerating |
-| `scripts/checkBrowserDecoding.ts` | 3.1 | 4 | 171 | 0.23 | 0 | cooling |
-| `src/encoding/index.ts` | 2.7 | 11 | 898 | 0.07 | 7 | accelerating |
+| `src/component/module/connector/objectParsing.ts` | 41.1 | 42 | 1601 | 0.23 | 1 | stable |
+| `src/component/module/tool/index.ts` | 16.5 | 22 | 188 | 0.22 | 7 | accelerating |
+| `src/component/module/connector/index.ts` | 11.1 | 77 | 1064 | 0.04 | 5 | accelerating |
+| `src/component/module/tool/delimitedText.ts` | 9.9 | 8 | 185 | 0.30 | 1 | cooling |
+| `src/errors/index.ts` | 9.3 | 11 | 280 | 0.30 | 8 | accelerating |
+| `src/utilities/index.ts` | 7.7 | 11 | 496 | 0.25 | 1 | accelerating |
+| `src/locale/index.ts` | 5.6 | 8 | 118 | 0.36 | 5 | cooling |
+| `scripts/documentEncodings.ts` | 5.4 | 7 | 91 | 0.21 | 0 | stable |
+| `src/component/module/connector/webLock.ts` | 3.9 | 3 | 70 | 0.31 | 1 | accelerating |
+| `scripts/checkBrowserDecoding.ts` | 3.0 | 4 | 171 | 0.23 | 0 | cooling |
+| `src/encoding/index.ts` | 2.6 | 11 | 898 | 0.07 | 7 | accelerating |
 | `src/component/index.ts` | 2.3 | 10 | 119 | 0.09 | 14 | stable |
 | `src/component/dataView/index.ts` | 2.2 | 57 | 1603 | 0.01 | 10 | accelerating |
-| `vite.config.ts` | 1.0 | 20 | 137 | 0.02 | 0 | stable |
 | `src/component/module/engine/index.ts` | 0.9 | 11 | 107 | 0.03 | 2 | stable |
 | `src/component/module/presenter/index.ts` | 0.9 | 11 | 100 | 0.03 | 1 | stable |
+| `vite.config.ts` | 0.9 | 20 | 137 | 0.02 | 0 | stable |
 
-*8 files excluded (< 3 commits)*
+*9 files excluded (< 3 commits)*
 
 ### Hidden Change Coupling (10 pairs, since 12 months)
 
