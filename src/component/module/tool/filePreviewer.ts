@@ -14,6 +14,10 @@ export interface FilePreviewerInterface {
     // unchanged. 'canReuseBytes' is for reading the same file again with another choice: the bytes the tool holds from the
     // file's last fetch are read in place of a new fetch. Without it the file is always fetched.
     previewFile: (url: string, signal: AbortSignal, chunkSize?: number, mimeType?: string, encodingId?: string, canReuseBytes?: boolean) => Promise<FilePreviewResult>;
+    // For a file the browser already holds, such as one in its private file system, which has no URL to fetch. 'name' is
+    // the file's name, read for its extension as a URL's path is. Nothing is held for reuse, because reading the start
+    // of a held file again costs no more than reading the held bytes.
+    previewBlob: (blob: Blob, name: string, signal: AbortSignal, chunkSize?: number, mimeType?: string, encodingId?: string) => Promise<FilePreviewResult>;
 }
 
 export interface FilePreviewResult {
@@ -26,7 +30,7 @@ export interface FilePreviewResult {
     encodingSourceId: EncodingSourceId | undefined; // Undefined when no text was decoded, such as from an empty or binary file.
     encodingCandidates: EncodingDetectionConfig[] | undefined; // Every encoding detected, best first. Empty when the text is all ASCII. Undefined for XML and binary files.
     replacementCharacterCount: number | undefined; // How many '\uFFFD' characters decoding put in place of bytes the decoded encoding cannot read. Undefined when no text was decoded.
-    fetchDuration: number; // In milliseconds, the time spent fetching the file's bytes. 0 when the bytes held from the last fetch were read again.
+    fetchDuration: number; // In milliseconds, the time spent fetching the file's bytes, or reading them from a blob. 0 when the bytes held from the last fetch were read again.
     fileTypeConfig: FileTypeResult | undefined;
     isComplete: boolean; // Whether the preview holds the whole file rather than only its start.
     readDuration: number; // In milliseconds, the time spent reading the bytes as text and detecting their encoding and format, without the fetch or 'startDuration'.
