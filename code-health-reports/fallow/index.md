@@ -22,7 +22,7 @@
 
 | Metric | Value |
 |:-------|------:|
-| Total LOC | 4543 |
+| Total LOC | 4547 |
 | Avg Cyclomatic | 3.1 |
 | P90 Cyclomatic | 6 |
 | Cyclomatic units | Functions: 184, module scopes: 2, templates: 0 |
@@ -88,7 +88,7 @@
 | `src/utilities/index.ts` | 8.1 | 11 | 496 | 0.25 | 1 | accelerating |
 | `src/locale/index.ts` | 6.0 | 8 | 118 | 0.36 | 5 | cooling |
 | `scripts/documentEncodings.ts` | 5.7 | 7 | 91 | 0.21 | 0 | stable |
-| `src/component/module/connector/webLock.ts` | 4.2 | 3 | 70 | 0.31 | 1 | accelerating |
+| `src/component/module/connector/webLock.ts` | 4.1 | 3 | 70 | 0.31 | 1 | accelerating |
 | `scripts/checkBrowserDecoding.ts` | 3.2 | 4 | 171 | 0.23 | 0 | cooling |
 | `src/encoding/index.ts` | 2.8 | 11 | 898 | 0.07 | 7 | accelerating |
 | `src/component/index.ts` | 2.4 | 10 | 119 | 0.09 | 14 | stable |
