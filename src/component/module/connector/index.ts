@@ -465,6 +465,12 @@ export interface WriteObjectContentOptions extends EngineConnectorActionOptions 
     path: string; // The file's path, e.g. '/sales/2026.csv'. Missing folders above it are created.
 }
 
+// A request reaches the engine's worker as one message, so the engine's write takes the file's content in its options.
+// A blob crosses into the worker without its bytes being copied.
+export interface EngineWriteObjectContentOptions extends WriteObjectContentOptions {
+    content: Blob;
+}
+
 // ── Usage
 export type ConnectorUsageId = InferOutput<typeof connectorUsageIdSchema>;
 
