@@ -34,7 +34,7 @@ export interface EngineInitialiseOptions {
 }
 
 export interface EngineAuthActionOptions {
-    accountId?: string;
+    state: string; // From dpuse-api, for the signed-in user's account. The provider hands it back, and dpuse-api accepts no other.
     windowCenterX: number;
     windowCenterY: number;
 }
