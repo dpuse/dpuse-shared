@@ -18,8 +18,10 @@ import { moduleConfigCoreFields } from '@/component/module/moduleConfig.schema';
 export const connectorActionNameSchema = literalUnion([
     'auditObjectContent',
     'closeStore',
+    'createFolder',
     'createObject',
     'describeConnection',
+    'dropFolder',
     'dropObject',
     'findObject',
     'getInfo',
@@ -34,8 +36,10 @@ export const connectorActionNameSchema = literalUnion([
     'previewObject',
     'queryRecords',
     'removeRecords',
+    'renameNode',
     'retrieveRecords',
-    'upsertRecords'
+    'upsertRecords',
+    'writeObjectContent'
 ]);
 
 // ── Category Configuration

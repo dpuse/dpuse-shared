@@ -2,7 +2,13 @@ import { safeParse } from 'valibot';
 import { describe, expect, it } from 'vitest';
 
 import { connectorUsageIdSchema } from '@/component/module/connector/connectorConfig.schema';
-import { constructConnectorCategoryConfig, constructConnectorItemTypeConfig, constructConnectorUsageConfig, determineConnectorUsageId, getConnectorActionsTable } from '@/component/module/connector';
+import {
+    constructConnectorCategoryConfig,
+    constructConnectorItemTypeConfig,
+    constructConnectorUsageConfig,
+    determineConnectorUsageId,
+    getConnectorActionsTable
+} from '@/component/module/connector';
 
 describe('determineConnectorUsageId', () => {
     it('returns source when only source actions are implemented', () => {
@@ -23,6 +29,14 @@ describe('determineConnectorUsageId', () => {
 
     it('returns bidirectional for a store connector, which loads and queries records', () => {
         expect(determineConnectorUsageId(['closeStore', 'dropObject', 'loadObjectRecords', 'openStore', 'queryRecords'])).toBe('bidirectional');
+    });
+
+    it('returns destination when only the file-writing actions are implemented', () => {
+        expect(determineConnectorUsageId(['createFolder', 'dropFolder', 'renameNode', 'writeObjectContent'])).toBe('destination');
+    });
+
+    it('returns bidirectional for a file store that the user can add files to', () => {
+        expect(determineConnectorUsageId(['dropObject', 'listNodes', 'previewObject', 'retrieveRecords', 'writeObjectContent'])).toBe('bidirectional');
     });
 
     it('returns unknown when the connector only opens and closes a store', () => {
@@ -85,7 +99,7 @@ describe('getConnectorActionsTable', () => {
 
         expect(rows[0]).toBe('|Action|Supported|');
         expect(rows[1]).toBe('|:----|:-------:|');
-        expect(rows).toHaveLength(22); // Two header rows, then one row per action.
+        expect(rows).toHaveLength(26); // Two header rows, then one row per action.
         expect(table).toContain('| Get Record | ✓ |');
         expect(table).toContain('| Upsert Records | ✓ |');
         expect(table).toContain('| Audit Object Content |  |');

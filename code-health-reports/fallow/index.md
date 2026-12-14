@@ -22,14 +22,14 @@
 
 | Metric | Value |
 |:-------|------:|
-| Total LOC | 4547 |
+| Total LOC | 4628 |
 | Avg Cyclomatic | 3.1 |
 | P90 Cyclomatic | 6 |
-| Cyclomatic units | Functions: 184, module scopes: 2, templates: 0 |
+| Cyclomatic units | Functions: 186, module scopes: 2, templates: 0 |
 | Module-scope max cyclomatic (aggregate only) | 8 |
 | Dead Files | 1.9% |
 | Dead Exports | 0.3% |
-| Maintainability (avg) | 92.0 |
+| Maintainability (avg) | 92.1 |
 | Hotspots (since 6 months) | 0 |
 | Circular Deps | 0 |
 | Unused Deps | 3 |
@@ -44,9 +44,9 @@
 
 **!** marks the dimension that breached.
 
-**53** files, **184** functions analyzed (thresholds: cyclomatic > 20, cognitive > 15, CRAP >= 30.0)
+**54** files, **186** functions analyzed (thresholds: cyclomatic > 20, cognitive > 15, CRAP >= 30.0)
 
-### File Health Scores (23 files)
+### File Health Scores (24 files)
 
 | File | Maintainability | Fan-in | Fan-out | Dead Code | Density | Risk |
 |:-----|:---------------|:-------|:--------|:----------|:--------|:-----|
@@ -54,9 +54,9 @@
 | `scripts/documentEncodings.ts` | 94.7 | 0 | 0 | 0% | 0.21 | 42.0 |
 | `src/utilities/index.ts` | 92.5 | 1 | 0 | 0% | 0.25 | 17.0 |
 | `src/component/module/tool/delimitedText.ts` | 86.6 | 1 | 2 | 0% | 0.30 | 15.0 |
-| `src/errors/index.ts` | 91.0 | 7 | 0 | 0% | 0.30 | 13.8 |
+| `src/errors/index.ts` | 91.0 | 8 | 0 | 0% | 0.30 | 13.8 |
 | `scripts/checkBrowserDecoding.ts` | 93.1 | 0 | 0 | 0% | 0.23 | 12.0 |
-| `src/component/module/connector/index.ts` | 87.7 | 5 | 15 | 0% | 0.04 | 8.0 |
+| `src/component/module/connector/index.ts` | 87.5 | 5 | 16 | 0% | 0.04 | 8.0 |
 | `src/component/module/connector/webLock.ts` | 91.6 | 1 | 0 | 0% | 0.31 | 7.0 |
 | `src/component/module/connector/storePath.ts` | 95.8 | 1 | 0 | 0% | 0.39 | 7.0 |
 | `src/component/module/tool/index.ts` | 84.6 | 7 | 8 | 0% | 0.22 | 6.0 |
@@ -64,6 +64,7 @@
 | `src/component/module/connector/tableSchema.ts` | 90.2 | 1 | 2 | 0% | 0.18 | 6.0 |
 | `src/component/module/connector/objectFetching.ts` | 90.9 | 1 | 1 | 0% | 0.21 | 6.0 |
 | `src/component/module/connector/storeErrors.ts` | 93.0 | 1 | 1 | 0% | 0.25 | 6.0 |
+| `src/component/module/connector/nodeErrors.ts` | 93.7 | 1 | 1 | 0% | 0.21 | 5.0 |
 | `src/component/index.ts` | 92.9 | 14 | 2 | 0% | 0.09 | 4.0 |
 | `src/encoding/index.ts` | 95.1 | 7 | 1 | 0% | 0.07 | 4.0 |
 | `src/component/module/connector/storeValues.ts` | 92.6 | 1 | 2 | 0% | 0.28 | 3.0 |
@@ -74,7 +75,7 @@
 | `vite.config.ts` | 99.5 | 0 | 0 | 0% | 0.02 | 2.0 |
 | `src/schema.ts` | 98.8 | 6 | 0 | 0% | 0.18 | 1.0 |
 
-**Average maintainability index:** 92.0/100
+**Average maintainability index:** 92.1/100
 
 ### Hotspots (16 files, since 6 months)
 
@@ -84,7 +85,7 @@
 | `src/component/module/tool/index.ts` | 17.5 | 22 | 188 | 0.22 | 7 | accelerating |
 | `src/component/module/connector/index.ts` | 11.1 | 74 | 1000 | 0.04 | 5 | accelerating |
 | `src/component/module/tool/delimitedText.ts` | 10.5 | 8 | 185 | 0.30 | 1 | cooling |
-| `src/errors/index.ts` | 9.8 | 11 | 280 | 0.30 | 7 | accelerating |
+| `src/errors/index.ts` | 9.8 | 11 | 280 | 0.30 | 8 | accelerating |
 | `src/utilities/index.ts` | 8.1 | 11 | 496 | 0.25 | 1 | accelerating |
 | `src/locale/index.ts` | 6.0 | 8 | 118 | 0.36 | 5 | cooling |
 | `scripts/documentEncodings.ts` | 5.7 | 7 | 91 | 0.21 | 0 | stable |

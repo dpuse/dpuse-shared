@@ -169,12 +169,14 @@ Every export, grouped by import path. This file is updated each time `npm run do
 - **`constructConnectorCategoryConfig`**`(id: string, localeId?: LocaleId)`
 - **`constructConnectorItemTypeConfig`**`(id: string, localeId?: LocaleId)`
 - **`constructConnectorUsageConfig`**`(id: string, localeId?: LocaleId)`
+- **`constructNodeError`**`(nodeErrorId: NodeErrorId, message: string, locator: string, options?: ErrorOptions)`
 - **`constructStoreError`**`(storeErrorId: StoreErrorId, message: string, locator: string, options?: ErrorOptions)`
 - **`convertStoreRecordToParsedRecord`**`(storeRecord: StoreRecord)`
 - **`convertStoreValueToText`**`(storeValue: StoreValue)`
 - **`countPreviewLines`**`(text: string, parsedRecords: ParsedRecord[], isComplete: boolean)`
 - **`determineConnectorUsageId`**`(actionNames: ConnectorActionName[])`
 - **`fetchObjectContentStream`**`(url: string, options: FetchObjectContentStreamOptions)`
+- **`findNodeErrorId`**`(error: unknown)`
 - **`findStoreErrorId`**`(error: unknown)`
 - **`getConnectorActionsTable`**`(supported: ConnectorActionName[])`
 - **`indexObjectStructureWithParser`**`(input: { onProgress: (byteCount: number) => void; options: IndexObjectStructureOptions; signal: AbortSignal; stream: ReadableStream<Uint8Array>; toolConfigs: ToolConfig[]; })`
@@ -202,8 +204,10 @@ Every export, grouped by import path. This file is updated each time `npm run do
 - **`ConnectorItemTypeId`** (inferred from `connectorItemTypeIdSchema`)
 - **`ConnectorUsageId`** (inferred from `connectorUsageIdSchema`)
 - **`ConnectorUtilities`**
+- **`CreateFolderOptions`** (extends `EngineConnectorActionOptions`)
 - **`CreateObjectOptions`** (extends `EngineConnectorActionOptions`)
 - **`DescribeConnectionOptions`**
+- **`DropFolderOptions`** (extends `EngineConnectorActionOptions`)
 - **`DropObjectOptions`** (extends `EngineConnectorActionOptions`)
 - **`EngineLoadObjectRecordsOptions`** (extends `LoadObjectRecordsOptions`)
 - **`EngineLoadObjectRecordsResult`** (extends `LoadObjectRecordsResult`)
@@ -225,6 +229,7 @@ Every export, grouped by import path. This file is updated each time `npm run do
 - **`LoadObjectRecordsOptions`** (extends `EngineConnectorActionOptions`)
 - **`LoadObjectRecordsResult`**
 - **`LoadTiming`**
+- **`NodeErrorId`**
 - **`OpenStoreOptions`** (extends `EngineConnectorActionOptions`)
 - **`OpenStoreResult`**
 - **`ParsedRecordsChunk`**
@@ -244,6 +249,8 @@ Every export, grouped by import path. This file is updated each time `npm run do
 - **`RecordRetrievalTypeId`**
 - **`RecountPreviewColumnsOptions`** (extends `EngineConnectorActionOptions`)
 - **`RemoveRecordsOptions`** (extends `EngineConnectorActionOptions`)
+- **`RenameNodeOptions`** (extends `EngineConnectorActionOptions`)
+- **`RenameNodeResult`**
 - **`RetrieveRecordsChunk`**
 - **`RetrieveRecordsOptions`** (extends `EngineConnectorActionOptions`)
 - **`RetrieveRecordsSummary`**
@@ -257,6 +264,7 @@ Every export, grouped by import path. This file is updated each time `npm run do
 - **`StoreStateId`**
 - **`StoreValue`**
 - **`UpsertRecordsOptions`** (extends `EngineConnectorActionOptions`)
+- **`WriteObjectContentOptions`** (extends `EngineConnectorActionOptions`)
 
 ### Component › Module › Cookbook
 

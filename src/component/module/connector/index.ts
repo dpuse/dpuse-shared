@@ -44,8 +44,10 @@ export interface ConnectorInterface {
     // count, counted as the audit starts, so progress can be shown for an object that has no bytes to measure it by.
     auditObjectContent?(options: AuditObjectContentOptions, chunk: (recordCount: number, byteCount: number, totalRecordCount?: number) => void): Promise<AuditObjectContentResult>;
     closeStore?(options: CloseStoreOptions): Promise<void>; // Close a store connector's database and release its hold on it, so another tab can open it.
+    createFolder?(options: CreateFolderOptions): Promise<void>; // Create a folder, and any folders above it that are missing. A folder already there is left as it is.
     createObject?(options: CreateObjectOptions): Promise<void>; // Create an object for a specified connection.
     describeConnection?(options: DescribeConnectionOptions): Promise<DescribeConnectionResult>; // Describe a specified connection.
+    dropFolder?(options: DropFolderOptions): Promise<void>; // Delete a folder and everything in it.
     dropObject?(options: DropObjectOptions): Promise<void>; // Drop (delete) an object for a specified connection.
     findObject?(options: FindObjectOptions): Promise<FindObjectResult>; // Checks that an object exists, given its path as its id, and throws when it does not.
     getInfo?(options: GetInfoOptions): Promise<GetInfoResult>; // Get metadata/info for a node (at any hierarchy level) for a specified connection.
@@ -61,8 +63,13 @@ export interface ConnectorInterface {
     previewObject?(options: PreviewObjectOptions): Promise<PreviewObjectResult>; // Preview an object for a specified connection.
     queryRecords?(options: QueryRecordsOptions): Promise<QueryRecordsResult>; // Query one page of an object in a store connector.
     removeRecords?(options: RemoveRecordsOptions): Promise<void>; // Remove one or more records from an object for a specified connection.
+    renameNode?(options: RenameNodeOptions): Promise<RenameNodeResult>; // Rename a file or folder, keeping it in its folder.
     retrieveRecords?(options: RetrieveRecordsOptions): AsyncGenerator<RetrieveRecordsChunk, RetrieveRecordsSummary, undefined>; // Retrieve all records from an object, a chunk at a time, then return the summary.
     upsertRecords?(options: UpsertRecordsOptions): Promise<void>; // Upsert one or more records into an object for a specified connection.
+    // Write a file's content from a blob, such as a file the user picked, which reaches a connector in a worker without
+    // its bytes being copied. 'chunk' is called with the bytes just written. A write that fails or is aborted leaves no
+    // part of the file behind, and leaves a file it was replacing as it was.
+    writeObjectContent?(options: WriteObjectContentOptions, content: Blob, chunk: (byteCount: number) => void): Promise<void>;
 }
 
 export type ConnectorActionName = InferOutput<typeof connectorActionNameSchema>; // Names of the actions a connector may implement.
@@ -126,6 +133,11 @@ export interface AuditObjectContentResult {
 // ── Close Store
 export type CloseStoreOptions = EngineConnectorActionOptions;
 
+// ── Create Folder
+export interface CreateFolderOptions extends EngineConnectorActionOptions {
+    path: string; // The new folder's path, e.g. '/sales/2026'. Fails with the node error 'nameTaken' when a file has that path.
+}
+
 // ── Create Object
 // Columns are named by their position, because an audited column has a label but no id.
 export interface CreateObjectOptions extends EngineConnectorActionOptions {
@@ -140,6 +152,11 @@ export type DescribeConnectionOptions = EngineConnectorActionOptions;
 
 interface DescribeConnectionResult {
     descriptionConfig: ConnectionDescriptionConfig;
+}
+
+// ── Drop Folder
+export interface DropFolderOptions extends EngineConnectorActionOptions {
+    path: string;
 }
 
 // ── Drop Object
@@ -389,6 +406,15 @@ export interface RemoveRecordsOptions extends EngineConnectorActionOptions {
     path: string;
 }
 
+// ── Rename Node
+export interface RenameNodeOptions extends EngineConnectorActionOptions {
+    name: string; // The new name, in the same folder. Fails with the node error 'nameTaken' when a file or folder already has it.
+    path: string;
+}
+export interface RenameNodeResult {
+    path: string; // The file's or folder's new path.
+}
+
 // ── Retrieve Records
 export interface RetrieveRecordsOptions extends EngineConnectorActionOptions {
     chunkSize: number | undefined;
@@ -433,6 +459,12 @@ export interface UpsertRecordsOptions extends EngineConnectorActionOptions {
     path: string;
 }
 
+// ── Write Object Content
+export interface WriteObjectContentOptions extends EngineConnectorActionOptions {
+    canReplace: boolean; // A file already at the path is replaced. Without it the write fails with the node error 'nameTaken', so the user can be asked first.
+    path: string; // The file's path, e.g. '/sales/2026.csv'. Missing folders above it are created.
+}
+
 // ── Usage
 export type ConnectorUsageId = InferOutput<typeof connectorUsageIdSchema>;
 
@@ -454,8 +486,10 @@ const CONNECTOR_ITEM_TYPE_CONFIGS: { id: string; label: LocaleLabel }[] = [
 const CONNECTOR_ACTION_NAME_MAP: Record<ConnectorActionName, string> = {
     auditObjectContent: 'Audit Object Content',
     closeStore: 'Close Store',
+    createFolder: 'Create Folder',
     createObject: 'Create Object',
     describeConnection: 'Describe Connection',
+    dropFolder: 'Drop Folder',
     dropObject: 'Drop Object',
     findObject: 'Find Object',
     getInfo: 'Get Info',
@@ -470,8 +504,10 @@ const CONNECTOR_ACTION_NAME_MAP: Record<ConnectorActionName, string> = {
     previewObject: 'Preview Object',
     queryRecords: 'Query Records',
     removeRecords: 'Remove Records',
+    renameNode: 'Rename Node',
     retrieveRecords: 'Retrieve Records',
-    upsertRecords: 'Upsert Records'
+    upsertRecords: 'Upsert Records',
+    writeObjectContent: 'Write Object Content'
 };
 
 const CONNECTOR_USAGE_CONFIGS: { id: string; label: LocaleLabel }[] = [
@@ -481,7 +517,17 @@ const CONNECTOR_USAGE_CONFIGS: { id: string; label: LocaleLabel }[] = [
     { id: 'unknown', label: { en: 'Unknown', es: 'Desconocido' } }
 ];
 
-const CONNECTOR_DESTINATION_OPERATIONS = new Set<ConnectorActionName>(['createObject', 'dropObject', 'loadObjectRecords', 'removeRecords', 'upsertRecords']);
+const CONNECTOR_DESTINATION_OPERATIONS = new Set<ConnectorActionName>([
+    'createFolder',
+    'createObject',
+    'dropFolder',
+    'dropObject',
+    'loadObjectRecords',
+    'removeRecords',
+    'renameNode',
+    'upsertRecords',
+    'writeObjectContent'
+]);
 const CONNECTOR_SOURCE_OPERATIONS = new Set<ConnectorActionName>([
     'auditObjectContent',
     'findObject',
@@ -498,6 +544,9 @@ const CONNECTOR_SOURCE_OPERATIONS = new Set<ConnectorActionName>([
 ]);
 
 // ── Actions ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+// ── Node Errors
+export { constructNodeError, findNodeErrorId, type NodeErrorId } from './nodeErrors';
 
 // ── Object Fetching
 export { type FetchObjectContentStreamOptions, fetchObjectContentStream } from './objectFetching';
