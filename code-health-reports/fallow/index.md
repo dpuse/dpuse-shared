@@ -96,7 +96,7 @@
 | `src/encoding/index.ts` | 2.6 | 11 | 898 | 0.07 | 7 | accelerating |
 | `src/component/index.ts` | 2.3 | 10 | 119 | 0.09 | 14 | stable |
 | `src/component/dataView/index.ts` | 2.2 | 57 | 1603 | 0.01 | 10 | accelerating |
-| `src/component/module/engine/index.ts` | 0.9 | 11 | 107 | 0.03 | 2 | stable |
+| `src/component/module/engine/index.ts` | 1.0 | 12 | 109 | 0.03 | 2 | stable |
 | `src/component/module/presenter/index.ts` | 0.9 | 11 | 100 | 0.03 | 1 | stable |
 | `vite.config.ts` | 0.9 | 20 | 137 | 0.02 | 0 | stable |
 
