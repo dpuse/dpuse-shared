@@ -2,6 +2,10 @@
 
 export type DurationUnit = 'day' | 'hour' | 'minute' | 'second' | 'millisecond';
 export type UsageTypeId = 'boolean' | 'decimalNumber' | 'moment' | 'momentTime' | 'string' | 'unknown' | 'wholeNumber';
+export interface StorageSizeParts {
+    number: string;
+    unit: string;
+}
 type StorageUnit = 'byte' | 'kilobyte' | 'megabyte' | 'gigabyte' | 'terabyte' | 'petabyte';
 
 // ── Constants ────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -34,6 +38,7 @@ const MIME_TYPES_BY_EXTENSION = new Map([
 
 // ── Locale
 const NUMBER_FORMATTER_DEFAULT_LOCALE = 'en';
+const NUMBER_PART_TYPES = new Set<Intl.NumberFormatPartTypes>(['decimal', 'fraction', 'group', 'integer', 'minusSign']); // The parts of a formatted size that make up its number.
 
 // ── Units ─ Each unit with its size. Durations run largest first and storage smallest first, the order each formatter
 // searches. The names are 'Intl' unit identifiers, so 'Intl.NumberFormat' supplies the label in the requested locale.
@@ -86,10 +91,31 @@ export function formatNumberAsSize(number?: number, decimalPlaces = 1, locale = 
 // The unit is chosen after rounding, so 999,999 bytes shows as '1 MB' rather than '1,000 kB'.
 export function formatNumberAsStorageSize(number?: number, decimalPlaces = 1, locale = NUMBER_FORMATTER_DEFAULT_LOCALE): string {
     if (number == null || !Number.isFinite(number)) return '';
-    const [unit, size] = STORAGE_UNITS.find(([, unitSize]) => roundNumber(Math.abs(number) / unitSize, unitSize === 1 ? 0 : decimalPlaces) < 1000) ?? ['petabyte', 1_000_000_000_000_000];
+    const [unit, size] = chooseStorageUnit(number, decimalPlaces);
     return size === 1
         ? getNumberFormatter(locale, { maximumFractionDigits: 0, style: 'unit', unit: 'byte', unitDisplay: 'long' }).format(number) // Long, because the short English label, 'byte', has no plural.
         : getNumberFormatter(locale, { maximumFractionDigits: decimalPlaces, style: 'unit', unit }).format(number / size);
+}
+
+// The number and its unit apart, for a column of sizes whose decimal points line up. Above bytes the number always has
+// 'decimalPlaces' digits after the point, so '1 MB' is '1.0'. Undefined when there is no size to show.
+export function formatNumberAsStorageSizeParts(number?: number, decimalPlaces = 1, locale = NUMBER_FORMATTER_DEFAULT_LOCALE): StorageSizeParts | undefined {
+    if (number == null || !Number.isFinite(number)) return;
+    const [unit, size] = chooseStorageUnit(number, decimalPlaces);
+    const parts =
+        size === 1
+            ? getNumberFormatter(locale, { maximumFractionDigits: 0, style: 'unit', unit: 'byte', unitDisplay: 'long' }).formatToParts(number)
+            : getNumberFormatter(locale, { maximumFractionDigits: decimalPlaces, minimumFractionDigits: decimalPlaces, style: 'unit', unit }).formatToParts(number / size);
+    return {
+        number: parts
+            .filter((part) => NUMBER_PART_TYPES.has(part.type))
+            .map((part) => part.value)
+            .join(''),
+        unit: parts
+            .filter((part) => part.type === 'unit')
+            .map((part) => part.value)
+            .join('')
+    };
 }
 
 export function formatNumberAsDuration(number?: number, stopAt: DurationUnit = 'millisecond', locale = NUMBER_FORMATTER_DEFAULT_LOCALE): string {
@@ -190,6 +216,11 @@ function getListFormatter(locale: string): Intl.ListFormat {
         LIST_FORMATTER_MAP.set(locale, listFormatter);
     }
     return listFormatter;
+}
+
+// The largest unit that keeps the rounded number below 1,000.
+function chooseStorageUnit(number: number, decimalPlaces: number): [StorageUnit, number] {
+    return STORAGE_UNITS.find(([, unitSize]) => roundNumber(Math.abs(number) / unitSize, unitSize === 1 ? 0 : decimalPlaces) < 1000) ?? ['petabyte', 1_000_000_000_000_000];
 }
 
 function getNumberFormatter(locale: string, options: Intl.NumberFormatOptions): Intl.NumberFormat {

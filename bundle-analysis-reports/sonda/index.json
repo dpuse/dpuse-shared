@@ -1,7 +1,7 @@
 {
   "metadata": {
     "version": "0.14.0",
-    "generatedAt": "2026-12-17T09:08:51.221Z",
+    "generatedAt": "2026-12-17T10:45:18.715Z",
     "integration": "vite",
     "sources": false,
     "gzip": true,
@@ -21,8 +21,8 @@
       "name": "[unassigned]",
       "type": "other",
       "format": "other",
-      "uncompressed": 9917,
-      "gzip": 1277,
+      "uncompressed": 9987,
+      "gzip": 1282,
       "brotli": 0,
       "parent": "dist/dpuse-shared.es.js"
     },
@@ -30,8 +30,8 @@
       "kind": "asset",
       "name": "dist/dpuse-shared.es.js",
       "type": "script",
-      "uncompressed": 79080,
-      "gzip": 19589,
+      "uncompressed": 79758,
+      "gzip": 19709,
       "brotli": 0
     },
     {
@@ -47,7 +47,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 9203,
-      "gzip": 1857,
+      "gzip": 1858,
       "brotli": 0,
       "parent": "dist/dpuse-shared.es.js"
     },
@@ -81,7 +81,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 935,
-      "gzip": 336,
+      "gzip": 337,
       "brotli": 0,
       "parent": "dist/dpuse-shared.es.js"
     },
@@ -168,7 +168,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 2110,
-      "gzip": 471,
+      "gzip": 472,
       "brotli": 0,
       "parent": "dist/dpuse-shared.es.js"
     },
@@ -277,7 +277,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 1617,
-      "gzip": 670,
+      "gzip": 671,
       "brotli": 0,
       "parent": "dist/dpuse-shared.es.js"
     },
@@ -294,7 +294,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 13899,
-      "gzip": 3461,
+      "gzip": 3463,
       "brotli": 0,
       "parent": "dist/dpuse-shared.es.js"
     },
@@ -570,7 +570,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 4478,
-      "gzip": 1424,
+      "gzip": 1425,
       "brotli": 0,
       "parent": "dist/dpuse-shared.es.js"
     },
@@ -671,15 +671,15 @@
       "name": "src/utilities/index.ts",
       "type": "script",
       "format": "esm",
-      "uncompressed": 6248
+      "uncompressed": 7233
     },
     {
       "kind": "chunk",
       "name": "src/utilities/index.ts",
       "type": "script",
       "format": "esm",
-      "uncompressed": 3706,
-      "gzip": 1192,
+      "uncompressed": 4314,
+      "gzip": 1300,
       "brotli": 0,
       "parent": "dist/dpuse-shared.es.js"
     }

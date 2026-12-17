@@ -471,6 +471,7 @@ Every export, grouped by import path. This file is updated each time `npm run do
 - **`formatNumberAsDuration`**`(number?: number, stopAt?: DurationUnit, locale?: string)`
 - **`formatNumberAsSize`**`(number?: number, decimalPlaces?: number, locale?: string)`
 - **`formatNumberAsStorageSize`**`(number?: number, decimalPlaces?: number, locale?: string)`
+- **`formatNumberAsStorageSizeParts`**`(number?: number, decimalPlaces?: number, locale?: string)`
 - **`formatNumberAsWholeNumber`**`(number?: number, locale?: string)`
 - **`hasMimeTypeForExtension`**`(extension?: string)`
 - **`lookupMimeTypeForExtension`**`(extension?: string)`
@@ -478,4 +479,5 @@ Every export, grouped by import path. This file is updated each time `npm run do
 #### Types
 
 - **`DurationUnit`**
+- **`StorageSizeParts`**
 - **`UsageTypeId`**

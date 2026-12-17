@@ -8,6 +8,7 @@ import {
     formatNumberAsDuration,
     formatNumberAsSize,
     formatNumberAsStorageSize,
+    formatNumberAsStorageSizeParts,
     formatNumberAsWholeNumber,
     hasMimeTypeForExtension,
     lookupMimeTypeForExtension
@@ -195,6 +196,32 @@ describe('formatNumberAsStorageSize', () => {
     it('returns an empty string for nullish and non-finite values', () => {
         expect(formatNumberAsStorageSize()).toBe('');
         expect(formatNumberAsStorageSize(NaN)).toBe('');
+    });
+});
+
+describe('formatNumberAsStorageSizeParts', () => {
+    it('separates the number from its unit', () => {
+        expect(formatNumberAsStorageSizeParts(1500)).toStrictEqual({ number: '1.5', unit: 'kB' });
+        expect(formatNumberAsStorageSizeParts(304_098_238)).toStrictEqual({ number: '304.1', unit: 'MB' });
+    });
+
+    it('always shows the decimal places above bytes, so the decimal points line up', () => {
+        expect(formatNumberAsStorageSizeParts(1_000_000)).toStrictEqual({ number: '1.0', unit: 'MB' });
+    });
+
+    it('shows bytes as a whole number with the long unit', () => {
+        expect(formatNumberAsStorageSizeParts(0)).toStrictEqual({ number: '0', unit: 'bytes' });
+        expect(formatNumberAsStorageSizeParts(1)).toStrictEqual({ number: '1', unit: 'byte' });
+    });
+
+    it('localises the number and the unit', () => {
+        expect(formatNumberAsStorageSizeParts(1500, 1, 'fr')).toStrictEqual({ number: '1,5', unit: 'ko' });
+        expect(formatNumberAsStorageSizeParts(1_234_000_000_000_000_000, 1, 'en')).toStrictEqual({ number: '1,234.0', unit: 'PB' });
+    });
+
+    it('returns undefined for nullish and non-finite values', () => {
+        expect(formatNumberAsStorageSizeParts()).toBeUndefined();
+        expect(formatNumberAsStorageSizeParts(NaN)).toBeUndefined();
     });
 });
 

@@ -23,10 +23,10 @@
 
 | Metric | Value |
 |:-------|------:|
-| Total LOC | 4763 |
+| Total LOC | 4794 |
 | Avg Cyclomatic | 2.9 |
 | P90 Cyclomatic | 6 |
-| Cyclomatic units | Functions: 210, module scopes: 2, templates: 0 |
+| Cyclomatic units | Functions: 216, module scopes: 2, templates: 0 |
 | Module-scope max cyclomatic (aggregate only) | 8 |
 | Dead Files | 1.8% |
 | Dead Exports | 0.3% |
@@ -45,7 +45,7 @@
 
 **!** marks the dimension that breached.
 
-**55** files, **210** functions analyzed (thresholds: cyclomatic > 20, cognitive > 15, CRAP >= 30.0)
+**55** files, **216** functions analyzed (thresholds: cyclomatic > 20, cognitive > 15, CRAP >= 30.0)
 
 ### File Health Scores (25 files)
 
@@ -53,7 +53,7 @@
 |:-----|:---------------|:-------|:--------|:----------|:--------|:-----|
 | `src/component/module/connector/objectParsing.ts` | 85.9 | 1 | 5 | 0% | 0.23 | 52.0 |
 | `scripts/documentEncodings.ts` | 94.7 | 0 | 0 | 0% | 0.21 | 42.0 |
-| `src/utilities/index.ts` | 92.5 | 1 | 0 | 0% | 0.25 | 17.0 |
+| `src/utilities/index.ts` | 92.2 | 1 | 0 | 0% | 0.26 | 17.0 |
 | `src/component/module/tool/delimitedText.ts` | 86.6 | 1 | 2 | 0% | 0.30 | 15.0 |
 | `src/errors/index.ts` | 91.0 | 8 | 0 | 0% | 0.30 | 13.8 |
 | `scripts/checkBrowserDecoding.ts` | 93.1 | 0 | 0 | 0% | 0.23 | 12.0 |
@@ -87,8 +87,8 @@
 | `src/component/module/tool/index.ts` | 16.5 | 22 | 188 | 0.22 | 7 | accelerating |
 | `src/component/module/connector/index.ts` | 11.1 | 77 | 1064 | 0.04 | 5 | accelerating |
 | `src/component/module/tool/delimitedText.ts` | 9.9 | 8 | 185 | 0.30 | 1 | cooling |
+| `src/utilities/index.ts` | 9.4 | 12 | 518 | 0.26 | 1 | accelerating |
 | `src/errors/index.ts` | 9.3 | 11 | 280 | 0.30 | 8 | accelerating |
-| `src/utilities/index.ts` | 7.7 | 11 | 496 | 0.25 | 1 | accelerating |
 | `src/locale/index.ts` | 5.6 | 8 | 118 | 0.36 | 5 | cooling |
 | `scripts/documentEncodings.ts` | 5.4 | 7 | 91 | 0.21 | 0 | stable |
 | `src/component/module/connector/webLock.ts` | 3.9 | 3 | 70 | 0.31 | 1 | accelerating |
