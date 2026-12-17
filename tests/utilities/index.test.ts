@@ -166,28 +166,30 @@ describe('formatNumberAsSize', () => {
 describe('formatNumberAsStorageSize', () => {
     it('handles singular and plural bytes', () => {
         expect(formatNumberAsStorageSize(1)).toBe('1 byte');
-        expect(formatNumberAsStorageSize(1023)).toBe('1,023 bytes');
+        expect(formatNumberAsStorageSize(999)).toBe('999 bytes');
     });
 
-    it('switches to storage units at binary thresholds', () => {
-        expect(formatNumberAsStorageSize(1024)).toBe('1 KiB');
-        expect(formatNumberAsStorageSize(1536)).toBe('1.5 KiB');
-        expect(formatNumberAsStorageSize(1_048_576)).toBe('1 MiB');
-        expect(formatNumberAsStorageSize(1_073_741_824)).toBe('1 GiB');
-        expect(formatNumberAsStorageSize(1_099_511_627_776)).toBe('1 TiB');
+    it('switches to storage units at decimal thresholds', () => {
+        expect(formatNumberAsStorageSize(1000)).toBe('1 kB');
+        expect(formatNumberAsStorageSize(1500)).toBe('1.5 kB');
+        expect(formatNumberAsStorageSize(1_000_000)).toBe('1 MB');
+        expect(formatNumberAsStorageSize(1_000_000_000)).toBe('1 GB');
+        expect(formatNumberAsStorageSize(1_000_000_000_000)).toBe('1 TB');
+        expect(formatNumberAsStorageSize(1_000_000_000_000_000)).toBe('1 PB');
     });
 
-    it('localises the number but keeps the IEC symbol, which is the same in every language', () => {
-        expect(formatNumberAsStorageSize(1536, 1, 'es')).toBe('1,5 KiB');
+    it('localises the number and the unit', () => {
+        expect(formatNumberAsStorageSize(1500, 1, 'es')).toBe('1,5 kB');
+        expect(formatNumberAsStorageSize(1500, 1, 'fr')).toBe('1,5\u{202F}ko');
     });
 
     it('stays in the largest unit beyond it', () => {
-        expect(formatNumberAsStorageSize(2048 * 1_099_511_627_776)).toBe('2,048 TiB');
+        expect(formatNumberAsStorageSize(2000 * 1_000_000_000_000_000)).toBe('2,000 PB');
     });
 
     it('rounds before choosing the unit', () => {
-        expect(formatNumberAsStorageSize(1023.9)).toBe('1 KiB');
-        expect(formatNumberAsStorageSize(1_048_575)).toBe('1 MiB');
+        expect(formatNumberAsStorageSize(999.9)).toBe('1 kB');
+        expect(formatNumberAsStorageSize(999_999)).toBe('1 MB');
     });
 
     it('returns an empty string for nullish and non-finite values', () => {
