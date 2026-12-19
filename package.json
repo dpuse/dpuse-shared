@@ -1,6 +1,6 @@
 {
     "name": "@dpuse/dpuse-shared",
-    "version": "1.0.280",
+    "version": "1.0.281",
     "private": false,
     "description": "Common constants, types and utilities used across DPUse projects.",
     "license": "MIT",
@@ -60,11 +60,11 @@
         "check:browsers": "node scripts/checkBrowserDecoding.ts"
     },
     "dependencies": {
-        "file-type": "^22.3.0",
+        "file-type": "^22.4.0",
         "valibot": "^1.6.0"
     },
     "devDependencies": {
-        "@dpuse/dpuse-development": "^1.1.121",
+        "@dpuse/dpuse-development": "^1.1.122",
         "@dpuse/eslint-config-dpuse": "^1.1.111",
         "@tanstack/oracles": "^0.0.7",
         "@types/node": "^26.6.12",
@@ -72,7 +72,7 @@
         "@vitest/coverage-v8": "^5.1.2",
         "eslint": "^10.17.0",
         "fake-indexeddb": "^6.2.9",
-        "fallow": "^3.58.0",
+        "fallow": "^3.59.1",
         "fast-check": "^4.11.1",
         "iconv-lite": "1.0.0-beta.1",
         "jschardet": "^4.1.0",

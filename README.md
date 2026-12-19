@@ -256,9 +256,9 @@ The October 2026 comparison of chardet and jschardet also used [chardet/test-dat
 
 License data is updated each time `npm run document` is run, using [CycloneDX](https://github.com/CycloneDX/cyclonedx-node-npm). The following table lists every package whose code, styles or assets are included in this project's build, as recorded by the build itself. Modules loaded at run time are not included; each documents its own. These dependencies have been checked and confirmed to use MIT, all of which allow commercial use. All are used as published. Where the build has to adjust a dependency so it can be bundled, the adjustment only affects how its files are located and loaded, never what the code does. Developers cloning this repository should independently verify development dependencies.
 
-| Dependency                                        | Version | License(s) | Document                                                |
-| :------------------------------------------------ | :-----: | :--------- | :------------------------------------------------------ |
-| [valibot](https://github.com/open-circle/valibot) |  1.6.0  | MIT        | [LICENSE](licenses/downloads/valibot@1.6.0-LICENSE.txt) |
+| Dependency                                        | Version | License(s) | Document                                                                                                |
+| :------------------------------------------------ | :-----: | :--------- | :------------------------------------------------------------------------------------------------------ |
+| [valibot](https://github.com/open-circle/valibot) |  1.6.0  | MIT        | [LICENSE](https://github.com/dpuse/dpuse-shared/blob/main/licenses/downloads/valibot@1.6.0-LICENSE.txt) |
 
 ### Dependency Tree
 

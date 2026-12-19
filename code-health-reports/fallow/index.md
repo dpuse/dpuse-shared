@@ -86,8 +86,8 @@
 | `src/component/module/connector/objectParsing.ts` | 41.1 | 42 | 1601 | 0.23 | 1 | stable |
 | `src/component/module/tool/index.ts` | 16.5 | 22 | 188 | 0.22 | 7 | accelerating |
 | `src/component/module/connector/index.ts` | 11.1 | 77 | 1064 | 0.04 | 5 | accelerating |
+| `src/utilities/index.ts` | 10.8 | 13 | 551 | 0.26 | 1 | accelerating |
 | `src/component/module/tool/delimitedText.ts` | 9.9 | 8 | 185 | 0.30 | 1 | cooling |
-| `src/utilities/index.ts` | 9.4 | 12 | 518 | 0.26 | 1 | accelerating |
 | `src/errors/index.ts` | 9.3 | 11 | 280 | 0.30 | 8 | accelerating |
 | `src/locale/index.ts` | 5.6 | 8 | 118 | 0.36 | 5 | cooling |
 | `scripts/documentEncodings.ts` | 5.4 | 7 | 91 | 0.21 | 0 | stable |
