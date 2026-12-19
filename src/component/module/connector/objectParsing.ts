@@ -272,7 +272,7 @@ export function countPreviewLines(text: string, parsedRecords: ParsedRecord[], i
 // those. One no tool read, or a nested one with no part chosen, has none.
 export async function parseSampleRecords(input: { isComplete: boolean; sampleConfig: ParseSampleRecordsOptions['sampleConfig']; toolConfigs: ToolConfig[] }): Promise<ParsedRecord[]> {
     const { isComplete, sampleConfig, toolConfigs } = input;
-    const { dataFormatId, parsedRecords, parserId, structurePath, text, valueDelimiterId } = sampleConfig;
+    const { dataFormatId, parsedRecords, parserId, structurePath, text, valueDelimiterId = DEFAULT_VALUE_DELIMITER_ID } = sampleConfig;
     if (parsedRecords != null) return parsedRecords;
     if (text == null || dataFormatId == null || parserId == null || listParserToolConfigs(toolConfigs, dataFormatId).length === 0) return [];
 
@@ -282,7 +282,7 @@ export async function parseSampleRecords(input: { isComplete: boolean; sampleCon
     const bytes = new TextEncoder().encode(text);
     const options = isStructured
         ? { dataFormatId, encodingId: 'utf-8', isComplete, structurePath, valueDelimiterIds: [] }
-        : { dataFormatId, encodingId: 'utf-8', isComplete, valueDelimiterIds: [valueDelimiterId ?? DEFAULT_VALUE_DELIMITER_ID] };
+        : { dataFormatId, encodingId: 'utf-8', isComplete, valueDelimiterIds: [valueDelimiterId] };
     const parsePreviewResult = await parser.parsePreview(bytes, options);
     return parsePreviewResult.parsedRecords;
 }

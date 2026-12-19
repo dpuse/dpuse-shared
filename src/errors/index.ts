@@ -183,7 +183,7 @@ function buildFallbackMessage(cause: unknown): string {
         fallbackMessage = JSON.stringify(cause);
     } catch {
         if (typeof cause === 'symbol') fallbackMessage = cause.description ?? 'Unknown error';
-        else if (typeof cause === 'bigint') fallbackMessage = cause.toString();
+        else if (typeof cause === 'bigint') fallbackMessage = String(cause);
         else fallbackMessage = 'Unknown error';
     }
     if (fallbackMessage === '') fallbackMessage = 'Unknown error';

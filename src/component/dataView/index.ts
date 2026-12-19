@@ -345,6 +345,7 @@ export const DATA_FORMAT_CONFIGS = [
 // ── Value Delimiters ─ In the order detection tries them, most common first. The unit separator is invisible, so its
 // id names it and 'character' holds the character itself. The record separator is not one of them: it ends a record,
 // so it belongs with the record delimiters.
+const UNIT_SEPARATOR = '\u{1F}';
 export const VALUE_DELIMITER_CONFIGS = [
     { id: ',', character: ',' },
     { id: ';', character: ';' },
@@ -354,7 +355,7 @@ export const VALUE_DELIMITER_CONFIGS = [
     { id: ':', character: ':' },
     { id: '_', character: '_' },
     { id: '!', character: '!' },
-    { id: '0x1F', character: '\u{1F}' }
+    { id: '0x1F', character: UNIT_SEPARATOR }
 ] as const satisfies readonly { character: string; id: string }[];
 
 // ── Data Types ─ In the order the type list shows them. A type stored without a subtype is read as its

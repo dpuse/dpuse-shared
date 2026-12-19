@@ -14,6 +14,13 @@ import {
     lookupMimeTypeForExtension
 } from '@/utilities';
 
+// ── Constants ────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+const NARROW_NO_BREAK_SPACE = '\u{202F}'; // French puts it between a number and its unit.
+const NO_BREAK_SPACE = '\u{A0}'; // Spanish puts it between a number and its unit.
+
+// ── Tests ────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
 describe('convertODataTypeIdToUsageTypeId', () => {
     it('maps known odata types to usage types', () => {
         expect(convertODataTypeIdToUsageTypeId('Edm.Boolean')).toBe('boolean');
@@ -154,7 +161,7 @@ describe('formatNumberAsSize', () => {
 
     it('formats negative values and follows the locale', () => {
         expect(formatNumberAsSize(-5000)).toBe('-5K');
-        expect(formatNumberAsSize(1_500_000, 1, 'es')).toBe('1,5\u{A0}M');
+        expect(formatNumberAsSize(1_500_000, 1, 'es')).toBe(`1,5${NO_BREAK_SPACE}M`);
     });
 
     it('returns an empty string for nullish and non-finite values', () => {
@@ -181,7 +188,7 @@ describe('formatNumberAsStorageSize', () => {
 
     it('localises the number and the unit', () => {
         expect(formatNumberAsStorageSize(1500, 1, 'es')).toBe('1,5 kB');
-        expect(formatNumberAsStorageSize(1500, 1, 'fr')).toBe('1,5\u{202F}ko');
+        expect(formatNumberAsStorageSize(1500, 1, 'fr')).toBe(`1,5${NARROW_NO_BREAK_SPACE}ko`);
     });
 
     it('stays in the largest unit beyond it', () => {

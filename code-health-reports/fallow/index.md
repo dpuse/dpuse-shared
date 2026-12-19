@@ -23,8 +23,8 @@
 
 | Metric | Value |
 |:-------|------:|
-| Total LOC | 4794 |
-| Avg Cyclomatic | 2.9 |
+| Total LOC | 4795 |
+| Avg Cyclomatic | 2.8 |
 | P90 Cyclomatic | 6 |
 | Cyclomatic units | Functions: 216, module scopes: 2, templates: 0 |
 | Module-scope max cyclomatic (aggregate only) | 8 |
@@ -102,7 +102,7 @@
 
 *9 files excluded (< 3 commits)*
 
-### Hidden Change Coupling (10 pairs, since 12 months)
+### Hidden Change Coupling (12 pairs, since 12 months)
 
 | File A | File B | Degree | Shared | Commits A | Commits B | Strong |
 |:-------|:-------|:-------|:-------|:----------|:----------|:-------|
@@ -113,8 +113,10 @@
 | `src/component/module/connector/connectorConfig.schema.ts` | `src/component/module/presenter/presenterConfig.schema.ts` | 45% | 9 | 28 | 12 |  |
 | `scripts/documentEncodings.ts` | `src/encoding/index.ts` | 38% | 5 | 7 | 19 |  |
 | `src/component/eventQuery/index.ts` | `src/component/module/presenter/index.ts` | 36% | 5 | 10 | 18 |  |
-| `src/index.ts` | `vite.config.ts` | 35% | 15 | 40 | 45 |  |
+| `src/index.ts` | `vite.config.ts` | 33% | 13 | 36 | 43 |  |
 | `src/component/module/connector/connectorConfig.schema.ts` | `src/component/module/index.ts` | 33% | 6 | 28 | 8 |  |
+| `src/component/index.ts` | `src/locale/index.ts` | 32% | 10 | 36 | 27 |  |
+| `src/component/index.ts` | `src/component/module/index.ts` | 32% | 7 | 36 | 8 |  |
 | `src/component/module/moduleConfig.schema.ts` | `src/component/module/presenter/index.ts` | 32% | 5 | 13 | 18 |  |
 
 *Files that change together in the commit history with no import between them.*
