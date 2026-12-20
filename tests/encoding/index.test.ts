@@ -73,16 +73,18 @@ describe('getEncodingTypeConfigs', () => {
         expect(getEncodingTypeConfigs()).toHaveLength(Object.keys(ENCODING_TYPE_CONFIG_MAP).length);
     });
 
-    it('sorts by group label, then by id with numbers in numeric order, leaving the ungrouped encodings first', () => {
+    it('lists the basic group first, then sorts by group label and by id with numbers in numeric order', () => {
         const encodingTypeConfigs = getEncodingTypeConfigs();
 
         expect(encodingTypeConfigs.slice(0, 2).map((config) => [config.groupLabel, config.label])).toEqual([
-            ['', 'ascii'],
+            ['Basic', 'Basic (ascii)'],
             ['Arabic', 'Arabic (cp720)']
         ]);
 
-        for (const [index, config] of encodingTypeConfigs.slice(1).entries()) {
-            const previousConfig = encodingTypeConfigs[index];
+        const sortedConfigs = encodingTypeConfigs.filter((config) => config.groupLabel !== 'Basic');
+        expect(sortedConfigs).toHaveLength(encodingTypeConfigs.length - 1);
+        for (const [index, config] of sortedConfigs.slice(1).entries()) {
+            const previousConfig = sortedConfigs[index];
             if (previousConfig == null) throw new TypeError('Expected a preceding config.');
             expect(previousConfig.groupLabel.localeCompare(config.groupLabel, 'en') || previousConfig.id.localeCompare(config.id, 'en', { numeric: true })).toBeLessThanOrEqual(0);
         }
@@ -98,8 +100,12 @@ describe('getEncodingTypeConfigs', () => {
         expect(koi8r).toMatchObject({ groupLabel: 'Cirílico', label: 'Cirílico (koi8-r)' });
     });
 
-    it('labels an ungrouped encoding with its id alone', () => {
-        expect(getEncodingTypeConfigs('es').find((config) => config.id === 'ascii')).toMatchObject({ groupLabel: '', label: 'ascii' });
+    it('keeps the basic group first in a language where its label sorts later', () => {
+        expect(getEncodingTypeConfigs('es')[0]).toMatchObject({ groupLabel: 'Básico', id: 'ascii', label: 'Básico (ascii)' });
+    });
+
+    it('gives every encoding a group', () => {
+        for (const { groupLabel } of getEncodingTypeConfigs()) expect(groupLabel).not.toBe('');
     });
 });
 

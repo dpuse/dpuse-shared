@@ -23,10 +23,10 @@
 
 | Metric | Value |
 |:-------|------:|
-| Total LOC | 5163 |
+| Total LOC | 5176 |
 | Avg Cyclomatic | 2.8 |
 | P90 Cyclomatic | 6 |
-| Cyclomatic units | Functions: 216, module scopes: 2, templates: 0 |
+| Cyclomatic units | Functions: 217, module scopes: 2, templates: 0 |
 | Module-scope max cyclomatic (aggregate only) | 8 |
 | Dead Files | 1.8% |
 | Dead Exports | 0.2% |
@@ -41,18 +41,18 @@
 |:-----|:---------|:---------|:-----------|:----------|:-----|:------|
 | `src/component/module/connector/objectParsing.ts:51` | `buildPreviewObjectResult` | critical | 52 **!** | 26 **!** | 52.0 **!** | 197 |
 | `src/component/module/tool/delimitedText.ts:58` | `determineValueDelimiter` | moderate | 15 | 17 **!** | - | 44 |
-| `scripts/documentEncodings.ts:17` | `rows` | moderate | 6 | 5 | 42.0 **!** | 2 |
+| `scripts/documentEncodings.ts:17` | `rows` | moderate | 5 | 4 | 30.0 **!** | 2 |
 
 **!** marks the dimension that breached.
 
-**57** files, **216** functions analyzed (thresholds: cyclomatic > 20, cognitive > 15, CRAP >= 30.0)
+**57** files, **217** functions analyzed (thresholds: cyclomatic > 20, cognitive > 15, CRAP >= 30.0)
 
 ### File Health Scores (25 files)
 
 | File | Maintainability | Fan-in | Fan-out | Dead Code | Density | Risk |
 |:-----|:---------------|:-------|:--------|:----------|:--------|:-----|
 | `src/component/module/connector/objectParsing.ts` | 85.9 | 1 | 5 | 0% | 0.23 | 52.0 |
-| `scripts/documentEncodings.ts` | 94.7 | 0 | 0 | 0% | 0.21 | 42.0 |
+| `scripts/documentEncodings.ts` | 95.2 | 0 | 0 | 0% | 0.19 | 30.0 |
 | `src/utilities/index.ts` | 92.2 | 1 | 0 | 0% | 0.26 | 17.0 |
 | `src/component/module/tool/delimitedText.ts` | 86.6 | 1 | 2 | 0% | 0.30 | 15.0 |
 | `src/errors/index.ts` | 91.0 | 8 | 0 | 0% | 0.30 | 13.8 |
@@ -68,9 +68,9 @@
 | `src/component/module/connector/nodeErrors.ts` | 93.7 | 1 | 1 | 0% | 0.18 | 5.0 |
 | `src/component/module/connector/localFolders.ts` | 92.2 | 1 | 0 | 0% | 0.26 | 4.0 |
 | `src/component/index.ts` | 92.9 | 14 | 2 | 0% | 0.09 | 4.0 |
-| `src/encoding/index.ts` | 95.1 | 7 | 1 | 0% | 0.07 | 4.0 |
 | `src/component/module/connector/storeValues.ts` | 92.6 | 1 | 2 | 0% | 0.28 | 3.0 |
 | `src/component/dataView/index.ts` | 93.3 | 10 | 4 | 0% | 0.01 | 3.0 |
+| `src/encoding/index.ts` | 95.4 | 7 | 1 | 0% | 0.06 | 3.0 |
 | `src/locale/label.ts` | 97.6 | 11 | 0 | 0% | 0.12 | 3.0 |
 | `src/component/module/engine/index.ts` | 91.3 | 2 | 6 | 0% | 0.03 | 2.0 |
 | `src/component/module/presenter/index.ts` | 91.9 | 1 | 5 | 0% | 0.03 | 2.0 |
@@ -84,18 +84,18 @@
 | File | Score | Commits | Churn | Density | Fan-in | Trend |
 |:-----|:------|:--------|:------|:--------|:-------|:------|
 | `src/component/module/connector/objectParsing.ts` | 42.4 | 43 | 1605 | 0.23 | 1 | cooling |
-| `src/component/module/tool/index.ts` | 15.3 | 23 | 191 | 0.19 | 7 | accelerating |
+| `src/component/module/tool/index.ts` | 16.3 | 24 | 207 | 0.19 | 7 | accelerating |
 | `src/component/module/connector/index.ts` | 11.1 | 77 | 1064 | 0.04 | 5 | accelerating |
 | `src/errors/index.ts` | 10.9 | 12 | 282 | 0.30 | 8 | accelerating |
 | `src/utilities/index.ts` | 10.8 | 13 | 551 | 0.26 | 1 | accelerating |
 | `src/component/module/tool/delimitedText.ts` | 9.9 | 8 | 185 | 0.30 | 1 | cooling |
 | `src/locale/index.ts` | 5.6 | 8 | 118 | 0.36 | 5 | cooling |
-| `scripts/documentEncodings.ts` | 5.4 | 7 | 91 | 0.21 | 0 | stable |
+| `scripts/documentEncodings.ts` | 4.9 | 7 | 91 | 0.19 | 0 | stable |
 | `src/component/module/connector/webLock.ts` | 3.9 | 3 | 70 | 0.31 | 1 | accelerating |
 | `scripts/checkBrowserDecoding.ts` | 3.0 | 4 | 171 | 0.23 | 0 | cooling |
-| `src/encoding/index.ts` | 2.6 | 11 | 898 | 0.07 | 7 | accelerating |
 | `src/component/index.ts` | 2.3 | 10 | 119 | 0.09 | 14 | stable |
 | `src/component/dataView/index.ts` | 2.3 | 58 | 1606 | 0.01 | 10 | accelerating |
+| `src/encoding/index.ts` | 2.2 | 11 | 898 | 0.06 | 7 | accelerating |
 | `src/component/module/engine/index.ts` | 1.0 | 12 | 109 | 0.03 | 2 | stable |
 | `src/component/module/presenter/index.ts` | 0.9 | 11 | 100 | 0.03 | 1 | stable |
 | `vite.config.ts` | 0.9 | 20 | 137 | 0.02 | 0 | stable |

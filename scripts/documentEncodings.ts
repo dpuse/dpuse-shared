@@ -15,7 +15,7 @@ const START_MARKER = '<!-- ENCODINGS_START -->';
 
 const rows = getEncodingTypeConfigs('en').map(
     ({ groupLabel, iconvLiteDecoderId, id, isDecodable, isDetectable, textDecoderId }) =>
-        `|${groupLabel === '' ? '—' : groupLabel}|${id}|${isDetectable ? '✅' : '❌'}|${isDecodable ? '✅' : '❌'}|${textDecoderId ?? '—'}|${iconvLiteDecoderId ?? '—'}|`
+        `|${groupLabel}|${id}|${isDetectable ? '✅' : '❌'}|${isDecodable ? '✅' : '❌'}|${textDecoderId ?? '—'}|${iconvLiteDecoderId ?? '—'}|`
 );
 const table = [
     "The table below lists every encoding [jschardet](https://github.com/aadsm/jschardet) can identify from a file's contents, under the name it reports, plus those that the browser or [iconv-lite](https://github.com/pillarjs/iconv-lite) can decode but jschardet never reports. A test checks the table against jschardet's own list of encodings, so it fails if a jschardet upgrade adds, drops, renames or remaps one.",

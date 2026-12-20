@@ -15,7 +15,7 @@ interface EncodingGroupConfig {
 // 'TextDecoder' or iconv-lite can decode that jschardet never reports, so the user can still choose them.
 interface EncodingTypeConfig {
     id: EncodingTypeId;
-    groupId: EncodingGroupId | null; // Null for an encoding that belongs to no group, i.e. 'ascii'.
+    groupId: EncodingGroupId;
     isDetectable: boolean; // Whether jschardet's 'detect' can report it.
     textDecoderId: string | null; // The name the browser's 'TextDecoder' takes, from jschardet's own map where it detects it. Null when it cannot decode it.
     iconvLiteDecoderId: string | null; // The name iconv-lite takes, in the decoder tool. Null when it cannot decode it. Only used when 'textDecoderId' is null.
@@ -41,6 +41,7 @@ const ENCODING_GROUP_CONFIG_DATA = {
     arabic: { id: 'arabic', label: { en: 'Arabic', es: 'Árabe' } },
     armenian: { id: 'armenian', label: { en: 'Armenian', es: 'Armenio' } },
     baltic: { id: 'baltic', label: { en: 'Baltic', es: 'Báltico' } },
+    basic: { id: 'basic', label: { en: 'Basic', es: 'Básico' } },
     celtic: { id: 'celtic', label: { en: 'Celtic', es: 'Celta' } },
     centralEuropean: { id: 'centralEuropean', label: { en: 'Central European', es: 'Centroeuropeo' } },
     chineseSimplified: { id: 'chineseSimplified', label: { en: 'Chinese Simplified', es: 'Chino simplificado' } },
@@ -64,7 +65,7 @@ const ENCODING_GROUP_CONFIG_DATA = {
 
 const ENCODING_TYPE_CONFIG_DATA = {
     'armscii-8': { id: 'armscii-8', groupId: 'armenian', isDetectable: false, textDecoderId: null, iconvLiteDecoderId: 'armscii8' },
-    ascii: { id: 'ascii', groupId: null, isDetectable: true, textDecoderId: 'windows-1252', iconvLiteDecoderId: 'ascii' },
+    ascii: { id: 'ascii', groupId: 'basic', isDetectable: true, textDecoderId: 'windows-1252', iconvLiteDecoderId: 'ascii' },
     big5: { id: 'big5', groupId: 'chineseTraditional', isDetectable: true, textDecoderId: 'big5', iconvLiteDecoderId: 'big5hkscs' },
     'cesu-8': { id: 'cesu-8', groupId: 'unicode', isDetectable: false, textDecoderId: null, iconvLiteDecoderId: 'cesu8' },
     cp273: { id: 'cp273', groupId: 'western', isDetectable: true, textDecoderId: null, iconvLiteDecoderId: null },
@@ -176,7 +177,9 @@ const ENCODING_TYPE_CONFIG_DATA = {
     'windows-1255': { id: 'windows-1255', groupId: 'hebrew', isDetectable: true, textDecoderId: 'windows-1255', iconvLiteDecoderId: 'windows1255' },
     'windows-1256': { id: 'windows-1256', groupId: 'arabic', isDetectable: true, textDecoderId: 'windows-1256', iconvLiteDecoderId: 'windows1256' },
     'windows-1257': { id: 'windows-1257', groupId: 'baltic', isDetectable: true, textDecoderId: 'windows-1257', iconvLiteDecoderId: 'windows1257' }
-} as const satisfies Record<string, { id: string; groupId: keyof typeof ENCODING_GROUP_CONFIG_DATA | null; isDetectable: boolean; textDecoderId: string | null; iconvLiteDecoderId: string | null }>;
+} as const satisfies Record<string, { id: string; groupId: keyof typeof ENCODING_GROUP_CONFIG_DATA; isDetectable: boolean; textDecoderId: string | null; iconvLiteDecoderId: string | null }>;
+
+const LEADING_ENCODING_GROUP_ID: EncodingGroupId = 'basic'; // Listed before the other groups, which follow in the order of their labels.
 
 export const ENCODING_GROUP_CONFIG_MAP = ENCODING_GROUP_CONFIG_DATA as Record<EncodingGroupId, EncodingGroupConfig>;
 export const ENCODING_TYPE_CONFIG_MAP = ENCODING_TYPE_CONFIG_DATA as Record<EncodingTypeId, EncodingTypeConfig>;
@@ -195,12 +198,22 @@ export function resolveDecoderId(encodingId: string): string {
     return isEncodingTypeId(encodingId) ? (ENCODING_TYPE_CONFIG_MAP[encodingId].textDecoderId ?? encodingId) : encodingId;
 }
 
+// The encodings for a list, sorted by group label and then by id. The basic group comes first whatever its label, because
+// 'ascii' is the plainest reading and belongs to no language.
 export function getEncodingTypeConfigs(localeId: LocaleId = DEFAULT_LOCALE_ID): EncodingTypeConfigLocalised[] {
-    const encodingTypeConfigs: EncodingTypeConfigLocalised[] = Array.from(Object.values(ENCODING_TYPE_CONFIG_MAP), ({ groupId, iconvLiteDecoderId, id, isDetectable, textDecoderId }) => {
-        const groupLabel = groupId == null ? '' : resolveGroupLabel(groupId, localeId);
-        return { id, groupLabel, label: groupLabel ? `${groupLabel} (${id})` : id, isDetectable, isDecodable: textDecoderId != null || iconvLiteDecoderId != null, textDecoderId, iconvLiteDecoderId };
-    });
-    return encodingTypeConfigs.toSorted((left, right) => left.groupLabel.localeCompare(right.groupLabel, localeId) || left.id.localeCompare(right.id, localeId, { numeric: true })); // Ids, not labels, so 'utf-16' sorts before 'utf-16-le'.
+    return Object.values(ENCODING_TYPE_CONFIG_MAP)
+        .map(({ groupId, iconvLiteDecoderId, id, isDetectable, textDecoderId }) => {
+            const groupLabel = resolveGroupLabel(groupId, localeId);
+            const isDecodable = textDecoderId != null || iconvLiteDecoderId != null;
+            return { groupId, config: { id, groupLabel, label: `${groupLabel} (${id})`, isDetectable, isDecodable, textDecoderId, iconvLiteDecoderId } };
+        })
+        .toSorted(
+            (left, right) =>
+                Number(right.groupId === LEADING_ENCODING_GROUP_ID) - Number(left.groupId === LEADING_ENCODING_GROUP_ID) ||
+                left.config.groupLabel.localeCompare(right.config.groupLabel, localeId) ||
+                left.config.id.localeCompare(right.config.id, localeId, { numeric: true }) // Ids, not labels, so 'utf-16' sorts before 'utf-16-le'.
+        )
+        .map(({ config }) => config);
 }
 
 // ── Helpers ──────────────────────────────────────────────────────────────────────────────────────────────────────────

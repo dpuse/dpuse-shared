@@ -102,7 +102,7 @@ The major browsers all follow the Encoding Standard, so these columns hold for e
 
 | Group                  | Encoding         | Detectable | Decodable | TextDecoder    | iconv-lite      |
 | :--------------------- | :--------------- | :--------: | :-------: | :------------- | :-------------- |
-| —                      | ascii            |     ✅     |    ✅     | windows-1252   | ascii           |
+| Basic                  | ascii            |     ✅     |    ✅     | windows-1252   | ascii           |
 | Arabic                 | cp720            |     ✅     |    ✅     | —              | cp720           |
 | Arabic                 | cp864            |     ✅     |    ✅     | —              | cp864           |
 | Arabic                 | cp1006           |     ✅     |    ❌     | —              | —               |
@@ -278,8 +278,8 @@ _Note: Sonda's Vite reports currently exclude CSS files, since Vite does not gen
 
 | Chunk/Module/File                                           | Composition                                                                                    |
 | :---------------------------------------------------------- | :--------------------------------------------------------------------------------------------- |
-| **dist/dpuse-shared.es.js**                                 | 77.9&nbsp;kB&nbsp;·&nbsp;gzip&nbsp;19.2&nbsp;kB&nbsp;·&nbsp;100.0%&nbsp;of&nbsp;the&nbsp;build |
-| &nbsp;&nbsp;&nbsp;&nbsp;src → index.ts + 20 more            | `███████████████░░░░░`&nbsp;75.9%&nbsp;·&nbsp;59.1&nbsp;kB                                     |
+| **dist/dpuse-shared.es.js**                                 | 78.1&nbsp;kB&nbsp;·&nbsp;gzip&nbsp;19.3&nbsp;kB&nbsp;·&nbsp;100.0%&nbsp;of&nbsp;the&nbsp;build |
+| &nbsp;&nbsp;&nbsp;&nbsp;src → index.ts + 20 more            | `███████████████░░░░░`&nbsp;76.0%&nbsp;·&nbsp;59.3&nbsp;kB                                     |
 | &nbsp;&nbsp;&nbsp;&nbsp;valibot → dist/index.mjs            | `██░░░░░░░░░░░░░░░░░░`&nbsp;11.5%&nbsp;·&nbsp;9.0&nbsp;kB                                      |
 | &nbsp;&nbsp;&nbsp;&nbsp;(bundler output, whitespace & JSON) | `███░░░░░░░░░░░░░░░░░`&nbsp;12.5%&nbsp;·&nbsp;9.8&nbsp;kB                                      |
 
