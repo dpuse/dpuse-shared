@@ -23,7 +23,7 @@
 
 | Metric | Value |
 |:-------|------:|
-| Total LOC | 4795 |
+| Total LOC | 4825 |
 | Avg Cyclomatic | 2.8 |
 | P90 Cyclomatic | 6 |
 | Cyclomatic units | Functions: 216, module scopes: 2, templates: 0 |
@@ -45,7 +45,7 @@
 
 **!** marks the dimension that breached.
 
-**55** files, **216** functions analyzed (thresholds: cyclomatic > 20, cognitive > 15, CRAP >= 30.0)
+**56** files, **216** functions analyzed (thresholds: cyclomatic > 20, cognitive > 15, CRAP >= 30.0)
 
 ### File Health Scores (25 files)
 
@@ -60,7 +60,7 @@
 | `src/component/module/connector/index.ts` | 87.2 | 5 | 17 | 0% | 0.04 | 8.0 |
 | `src/component/module/connector/webLock.ts` | 91.6 | 1 | 0 | 0% | 0.31 | 7.0 |
 | `src/component/module/connector/storePath.ts` | 95.8 | 1 | 0 | 0% | 0.39 | 7.0 |
-| `src/component/module/tool/index.ts` | 84.6 | 7 | 8 | 0% | 0.22 | 6.0 |
+| `src/component/module/tool/index.ts` | 84.2 | 7 | 9 | 0% | 0.22 | 6.0 |
 | `src/locale/index.ts` | 86.4 | 5 | 1 | 0% | 0.36 | 6.0 |
 | `src/component/module/connector/tableSchema.ts` | 90.2 | 1 | 2 | 0% | 0.18 | 6.0 |
 | `src/component/module/connector/objectFetching.ts` | 90.9 | 1 | 1 | 0% | 0.21 | 6.0 |
@@ -83,19 +83,19 @@
 
 | File | Score | Commits | Churn | Density | Fan-in | Trend |
 |:-----|:------|:--------|:------|:--------|:-------|:------|
-| `src/component/module/connector/objectParsing.ts` | 41.1 | 42 | 1601 | 0.23 | 1 | stable |
+| `src/component/module/connector/objectParsing.ts` | 42.4 | 43 | 1605 | 0.23 | 1 | cooling |
 | `src/component/module/tool/index.ts` | 16.5 | 22 | 188 | 0.22 | 7 | accelerating |
 | `src/component/module/connector/index.ts` | 11.1 | 77 | 1064 | 0.04 | 5 | accelerating |
+| `src/errors/index.ts` | 10.9 | 12 | 282 | 0.30 | 8 | accelerating |
 | `src/utilities/index.ts` | 10.8 | 13 | 551 | 0.26 | 1 | accelerating |
 | `src/component/module/tool/delimitedText.ts` | 9.9 | 8 | 185 | 0.30 | 1 | cooling |
-| `src/errors/index.ts` | 9.3 | 11 | 280 | 0.30 | 8 | accelerating |
 | `src/locale/index.ts` | 5.6 | 8 | 118 | 0.36 | 5 | cooling |
 | `scripts/documentEncodings.ts` | 5.4 | 7 | 91 | 0.21 | 0 | stable |
 | `src/component/module/connector/webLock.ts` | 3.9 | 3 | 70 | 0.31 | 1 | accelerating |
 | `scripts/checkBrowserDecoding.ts` | 3.0 | 4 | 171 | 0.23 | 0 | cooling |
 | `src/encoding/index.ts` | 2.6 | 11 | 898 | 0.07 | 7 | accelerating |
 | `src/component/index.ts` | 2.3 | 10 | 119 | 0.09 | 14 | stable |
-| `src/component/dataView/index.ts` | 2.2 | 57 | 1603 | 0.01 | 10 | accelerating |
+| `src/component/dataView/index.ts` | 2.3 | 58 | 1606 | 0.01 | 10 | accelerating |
 | `src/component/module/engine/index.ts` | 1.0 | 12 | 109 | 0.03 | 2 | stable |
 | `src/component/module/presenter/index.ts` | 0.9 | 11 | 100 | 0.03 | 1 | stable |
 | `vite.config.ts` | 0.9 | 20 | 137 | 0.02 | 0 | stable |
@@ -113,10 +113,10 @@
 | `src/component/module/connector/connectorConfig.schema.ts` | `src/component/module/presenter/presenterConfig.schema.ts` | 45% | 9 | 28 | 12 |  |
 | `scripts/documentEncodings.ts` | `src/encoding/index.ts` | 38% | 5 | 7 | 19 |  |
 | `src/component/eventQuery/index.ts` | `src/component/module/presenter/index.ts` | 36% | 5 | 10 | 18 |  |
-| `src/index.ts` | `vite.config.ts` | 33% | 13 | 36 | 43 |  |
+| `src/index.ts` | `vite.config.ts` | 33% | 13 | 35 | 43 |  |
+| `src/component/index.ts` | `src/component/module/index.ts` | 33% | 7 | 35 | 8 |  |
 | `src/component/module/connector/connectorConfig.schema.ts` | `src/component/module/index.ts` | 33% | 6 | 28 | 8 |  |
-| `src/component/index.ts` | `src/locale/index.ts` | 32% | 10 | 36 | 27 |  |
-| `src/component/index.ts` | `src/component/module/index.ts` | 32% | 7 | 36 | 8 |  |
+| `src/component/index.ts` | `src/locale/index.ts` | 32% | 10 | 35 | 27 |  |
 | `src/component/module/moduleConfig.schema.ts` | `src/component/module/presenter/index.ts` | 32% | 5 | 13 | 18 |  |
 
 *Files that change together in the commit history with no import between them.*

@@ -25,6 +25,9 @@ export type { DecoderInterface, TextDecoderLike } from './decoder';
 // ── File Previewer
 export type { FilePreviewerInterface, FilePreviewResult } from './filePreviewer';
 
+// ── Markdown Parser
+export type { HighlightingMarkdownParserInterface, MarkdownParserInterface, MarkdownRenderOptions, ReversibleMarkdownParserInterface } from './markdownParser';
+
 // ── Parser
 export type { BuildStructureIndexOptions, ListStructureEntriesOptions, ListStructureEntriesResult, ParserInterface } from './parser';
 export type { ParsePreviewOptions, ParsePreviewResult, ParseStreamOptions, ParseStreamSummary, StructureCheckpoint } from './parser';

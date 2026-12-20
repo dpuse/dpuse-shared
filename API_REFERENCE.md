@@ -349,8 +349,11 @@ Every export, grouped by import path. This file is updated each time `npm run do
 - **`DelimitedPreview`**
 - **`FilePreviewerInterface`**
 - **`FilePreviewResult`**
+- **`HighlightingMarkdownParserInterface`** (extends `MarkdownParserInterface`)
 - **`ListStructureEntriesOptions`**
 - **`ListStructureEntriesResult`**
+- **`MarkdownParserInterface`**
+- **`MarkdownRenderOptions`**
 - **`ParsePreviewOptions`**
 - **`ParsePreviewResult`**
 - **`ParsePreviewWithDelimiter`**
@@ -358,6 +361,7 @@ Every export, grouped by import path. This file is updated each time `npm run do
 - **`ParserInterface`**
 - **`ParseStreamOptions`**
 - **`ParseStreamSummary`** (extends `RetrieveRecordsSummary`)
+- **`ReversibleMarkdownParserInterface`** (extends `MarkdownParserInterface`)
 - **`StructureCheckpoint`**
 - **`StructureContainerKindId`**
 - **`StructuredParserInterface`** (extends `ParserInterface`)
