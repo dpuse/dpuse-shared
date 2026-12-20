@@ -344,16 +344,51 @@ Every export, grouped by import path. This file is updated each time `npm run do
 
 #### Types
 
+- **`BarChartData`**
+- **`BarChartSeries`**
+- **`BarChartVisualiserInterface`**
 - **`BuildStructureIndexOptions`**
+- **`CartesianChartOptions`**
+- **`CartesianChartVisualiserInterface`**
+- **`ChordDiagramData`**
+- **`ChordDiagramLink`**
+- **`ChordDiagramNode`**
+- **`ChordDiagramOptions`**
+- **`ChordDiagramVisualiserInterface`**
 - **`DecoderInterface`**
 - **`DelimitedPreview`**
+- **`ErdDiagramData`**
+- **`ErdDiagramEdge`**
+- **`ErdDiagramNode`**
+- **`ErdDiagramNodeStyle`**
+- **`ErdDiagramNodeTypeId`**
+- **`ErdDiagramOptions`**
+- **`ErdDiagramVisualiserInterface`**
 - **`FilePreviewerInterface`**
 - **`FilePreviewResult`**
 - **`HighlightingMarkdownParserInterface`** (extends `MarkdownParserInterface`)
+- **`InteractiveNetworkDiagramView`** (extends `VisualiserView`)
 - **`ListStructureEntriesOptions`**
 - **`ListStructureEntriesResult`**
 - **`MarkdownParserInterface`**
 - **`MarkdownRenderOptions`**
+- **`NetworkDiagramActionNodeColors`**
+- **`NetworkDiagramBadgeId`**
+- **`NetworkDiagramData`**
+- **`NetworkDiagramFitAlignmentId`**
+- **`NetworkDiagramLabelPlacementId`**
+- **`NetworkDiagramLink`**
+- **`NetworkDiagramNode`**
+- **`NetworkDiagramOptions`**
+- **`NetworkDiagramVisualiserInterface`**
+- **`NetworkTopologyData`**
+- **`NetworkTopologyLink`**
+- **`NetworkTopologyNode`**
+- **`NetworkTopologyNodeTypeId`**
+- **`NetworkTopologyOptions`**
+- **`NetworkTopologyPosition`**
+- **`NetworkTopologyStatusId`**
+- **`NetworkTopologyVisualiserInterface`**
 - **`ParsePreviewOptions`**
 - **`ParsePreviewResult`**
 - **`ParsePreviewWithDelimiter`**
@@ -361,7 +396,18 @@ Every export, grouped by import path. This file is updated each time `npm run do
 - **`ParserInterface`**
 - **`ParseStreamOptions`**
 - **`ParseStreamSummary`** (extends `RetrieveRecordsSummary`)
+- **`PeriodFlowBoundariesChartVisualiserInterface`**
+- **`PolarChartOptions`**
+- **`PolarChartVisualiserInterface`**
+- **`RangeChartOptions`**
+- **`RangeChartVisualiserInterface`**
+- **`RenderVisual`**
 - **`ReversibleMarkdownParserInterface`** (extends `MarkdownParserInterface`)
+- **`SankeyDiagramData`**
+- **`SankeyDiagramLink`**
+- **`SankeyDiagramNode`**
+- **`SankeyDiagramOptions`**
+- **`SankeyDiagramVisualiserInterface`**
 - **`StructureCheckpoint`**
 - **`StructureContainerKindId`**
 - **`StructuredParserInterface`** (extends `ParserInterface`)
@@ -372,7 +418,15 @@ Every export, grouped by import path. This file is updated each time `npm run do
 - **`StructureNode`**
 - **`StructurePath`**
 - **`TextDecoderLike`**
+- **`ThemedVisualiserInterface`**
 - **`ToolConfig`** (inferred from `toolConfigSchema`, extends `ModuleConfig`)
+- **`TreeDiagramNode`**
+- **`TreeDiagramNodeRoleId`**
+- **`TreeDiagramOptions`**
+- **`TreeDiagramVisualiserInterface`**
+- **`VendorOptionsVisualiserInterface`**
+- **`VisualiserColorModeId`**
+- **`VisualiserView`** (extends `PresentationView`)
 
 ### Component › Presentation
 

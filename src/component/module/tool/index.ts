@@ -35,6 +35,22 @@ export type { StructureContainerKindId, StructureEntry, StructureIndex, Structur
 export type { StructuredParserInterface, StructureLocator, StructurePath } from './parser';
 export { type DelimitedPreview, parseDelimitedPreview, type ParsePreviewWithDelimiter } from './delimitedText';
 
+// ── Visualiser
+export type { BarChartData, BarChartSeries, BarChartVisualiserInterface, ChordDiagramData, ChordDiagramLink } from './visualiser';
+export type { ChordDiagramNode, ChordDiagramOptions, ChordDiagramVisualiserInterface, ErdDiagramData } from './visualiser';
+export type { ErdDiagramEdge, ErdDiagramNode, ErdDiagramNodeStyle, ErdDiagramNodeTypeId, ErdDiagramOptions } from './visualiser';
+export type { ErdDiagramVisualiserInterface, InteractiveNetworkDiagramView, SankeyDiagramData, SankeyDiagramLink } from './visualiser';
+export type { SankeyDiagramNode, SankeyDiagramOptions, SankeyDiagramVisualiserInterface, TreeDiagramNode } from './visualiser';
+export type { TreeDiagramNodeRoleId, TreeDiagramOptions, TreeDiagramVisualiserInterface, VisualiserColorModeId } from './visualiser';
+export type { CartesianChartOptions, CartesianChartVisualiserInterface, PeriodFlowBoundariesChartVisualiserInterface } from './visualiser';
+export type { PolarChartOptions, PolarChartVisualiserInterface, RangeChartOptions, RangeChartVisualiserInterface } from './visualiser';
+export type { ThemedVisualiserInterface, VendorOptionsVisualiserInterface } from './visualiser';
+export type { NetworkDiagramActionNodeColors, NetworkDiagramBadgeId, NetworkDiagramData, NetworkDiagramFitAlignmentId } from './visualiser';
+export type { NetworkDiagramLabelPlacementId, NetworkDiagramLink, NetworkDiagramNode, NetworkDiagramOptions } from './visualiser';
+export type { NetworkDiagramVisualiserInterface, NetworkTopologyData, NetworkTopologyLink, NetworkTopologyNode } from './visualiser';
+export type { NetworkTopologyNodeTypeId, NetworkTopologyOptions, NetworkTopologyPosition, NetworkTopologyStatusId } from './visualiser';
+export type { NetworkTopologyVisualiserInterface, RenderVisual, VisualiserView } from './visualiser';
+
 // ── Constants ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 const LOAD_URL_PREFIX = 'https://engine-eu.dpuse.app/tools';
