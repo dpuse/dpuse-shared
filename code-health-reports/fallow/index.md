@@ -96,9 +96,9 @@
 | `src/encoding/index.ts` | 2.6 | 12 | 927 | 0.06 | 7 | accelerating |
 | `src/component/index.ts` | 2.3 | 10 | 119 | 0.09 | 14 | stable |
 | `src/component/dataView/index.ts` | 2.3 | 58 | 1606 | 0.01 | 10 | accelerating |
+| `vite.config.ts` | 1.1 | 21 | 139 | 0.02 | 0 | stable |
 | `src/component/module/engine/index.ts` | 1.0 | 12 | 109 | 0.03 | 2 | stable |
 | `src/component/module/presenter/index.ts` | 0.9 | 11 | 100 | 0.03 | 1 | stable |
-| `vite.config.ts` | 0.9 | 20 | 137 | 0.02 | 0 | stable |
 
 *9 files excluded (< 3 commits)*
 
@@ -113,7 +113,7 @@
 | `src/component/module/connector/connectorConfig.schema.ts` | `src/component/module/presenter/presenterConfig.schema.ts` | 45% | 9 | 28 | 12 |  |
 | `scripts/documentEncodings.ts` | `src/encoding/index.ts` | 43% | 6 | 8 | 20 |  |
 | `src/component/eventQuery/index.ts` | `src/component/module/presenter/index.ts` | 36% | 5 | 10 | 18 |  |
-| `src/index.ts` | `vite.config.ts` | 34% | 13 | 34 | 43 |  |
+| `src/index.ts` | `vite.config.ts` | 33% | 13 | 34 | 44 |  |
 | `src/component/index.ts` | `src/locale/index.ts` | 33% | 10 | 34 | 27 |  |
 | `src/component/index.ts` | `src/component/module/index.ts` | 33% | 7 | 34 | 8 |  |
 | `src/component/module/connector/connectorConfig.schema.ts` | `src/component/module/index.ts` | 33% | 6 | 28 | 8 |  |
