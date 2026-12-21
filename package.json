@@ -1,6 +1,6 @@
 {
     "name": "@dpuse/dpuse-shared",
-    "version": "1.0.285",
+    "version": "1.0.286",
     "private": false,
     "description": "Common constants, types and utilities used across DPUse projects.",
     "license": "MIT",
@@ -64,7 +64,7 @@
         "valibot": "^1.6.0"
     },
     "devDependencies": {
-        "@dpuse/dpuse-development": "^1.1.123",
+        "@dpuse/dpuse-development": "^1.1.126",
         "@dpuse/eslint-config-dpuse": "^1.1.112",
         "@tanstack/oracles": "^0.0.7",
         "@types/node": "^26.6.12",
@@ -79,7 +79,7 @@
         "prettier": "^3.10.3",
         "sonda": "^0.14.0",
         "typescript": "^6.0.3",
-        "vite": "^8.4.4",
+        "vite": "^8.4.5",
         "vite-plugin-dts": "^5.1.2",
         "vitest": "^5.1.2"
     }
