@@ -1,5 +1,5 @@
 {
-  "version": "1.0.286",
+  "version": "1.0.287",
   "name": "@dpuse/dpuse-shared",
   "dependencies": {
     "@dpuse/dpuse-development": {
@@ -1000,8 +1000,8 @@
       }
     },
     "@tanstack/oracles": {
-      "version": "0.0.7",
-      "resolved": "https://registry.npmjs.org/@tanstack/oracles/-/oracles-0.0.7.tgz",
+      "version": "0.0.9",
+      "resolved": "https://registry.npmjs.org/@tanstack/oracles/-/oracles-0.0.9.tgz",
       "overridden": false,
       "dependencies": {
         "fast-check": {

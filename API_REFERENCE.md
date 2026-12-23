@@ -99,7 +99,9 @@ Every export, grouped by import path. This file is updated each time `npm run do
 
 #### Functions
 
+- **`constructOtherValueDelimiterId`**`(text: string)`
 - **`getValueDelimiterCharacter`**`(valueDelimiterId: ValueDelimiterId)`
+- **`isOtherValueDelimiterId`**`(valueDelimiterId: ValueDelimiterId)`
 
 #### Constants
 
@@ -130,6 +132,8 @@ Every export, grouped by import path. This file is updated each time `npm run do
 - **`FormatIssueId`**
 - **`NumericReadingConfig`**
 - **`NumericSubtypeId`**
+- **`OfferedValueDelimiterId`**
+- **`OtherValueDelimiterId`**
 - **`ParsedRecord`**
 - **`PreviewSampleConfig`**
 - **`ReadingChoiceConfig`**

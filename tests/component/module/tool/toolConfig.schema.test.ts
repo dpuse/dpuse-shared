@@ -53,6 +53,15 @@ describe('parserConfigSchema', () => {
     it("rejects 'unknown', which has no records to read", () => {
         expect(safeParse(parserConfigSchema, { dataFormatIds: ['unknown'] }).success).toBe(false);
     });
+
+    it('accepts the longest value delimiter a parser can read, and no limit', () => {
+        expect(safeParse(parserConfigSchema, { dataFormatIds: ['dtv'], maxValueDelimiterLength: 1 }).success).toBe(true);
+        expect(safeParse(parserConfigSchema, { dataFormatIds: ['dtv'] }).success).toBe(true);
+    });
+
+    it.each([0, 1.5])('rejects %s as the longest value delimiter', (maxValueDelimiterLength) => {
+        expect(safeParse(parserConfigSchema, { dataFormatIds: ['dtv'], maxValueDelimiterLength }).success).toBe(false);
+    });
 });
 
 describe('parserDataFormatIdSchema', () => {

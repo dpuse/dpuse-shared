@@ -84,7 +84,11 @@ export type EncodingSourceId =
     | 'asciiAssumption' // The text is all ASCII, so UTF-8 is assumed.
     | 'fallback'; // jschardet found no encoding that the browser can decode, so UTF-8 is used.
 export type RecordDelimiterId = '\n' | '\r' | '\r\n'; // TODO: We need a special value here (NOT '') for when a user specified delimiter is implemented.
-export type ValueDelimiterId = (typeof VALUE_DELIMITER_CONFIGS)[number]['id'] | ''; // TODO: We need a special value here (NOT '') for when a user specified delimiter is implemented.
+// A value delimiter DPUse offers, one the user typed ('other:' and the text), or '' for a format with none.
+export type ValueDelimiterId = OfferedValueDelimiterId | OtherValueDelimiterId | '';
+export type OfferedValueDelimiterId = (typeof VALUE_DELIMITER_CONFIGS)[number]['id'];
+// The typed text travels inside the id, so every connector, the engine and the saved data view pass it on unchanged.
+export type OtherValueDelimiterId = `${typeof OTHER_VALUE_DELIMITER_PREFIX}${string}`;
 
 // ── Sample Configuration ─ The start of an item, as text and parsed records. Small enough to hold in memory and save
 // with the data view, unlike the whole item an audit reads.
@@ -346,6 +350,7 @@ export const DATA_FORMAT_CONFIGS = [
 // id names it and 'character' holds the character itself. The record separator is not one of them: it ends a record,
 // so it belongs with the record delimiters.
 const UNIT_SEPARATOR = '\u{1F}';
+const OTHER_VALUE_DELIMITER_PREFIX = 'other:';
 export const VALUE_DELIMITER_CONFIGS = [
     { id: ',', character: ',' },
     { id: ';', character: ';' },
@@ -396,7 +401,17 @@ export const DECIMAL_SEPARATOR_IDS = [',', '.'] as const;
 
 // ── Actions ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-// The '' placeholder has no character, so it comes back unchanged.
+// A typed delimiter gives its text. The '' placeholder has no character, so it comes back unchanged.
 export function getValueDelimiterCharacter(valueDelimiterId: ValueDelimiterId): string {
-    return VALUE_DELIMITER_CONFIGS.find(({ id }) => id === valueDelimiterId)?.character ?? valueDelimiterId;
+    return isOtherValueDelimiterId(valueDelimiterId)
+        ? valueDelimiterId.slice(OTHER_VALUE_DELIMITER_PREFIX.length)
+        : (VALUE_DELIMITER_CONFIGS.find(({ id }) => id === valueDelimiterId)?.character ?? valueDelimiterId);
+}
+
+export function constructOtherValueDelimiterId(text: string): OtherValueDelimiterId {
+    return `${OTHER_VALUE_DELIMITER_PREFIX}${text}`;
+}
+
+export function isOtherValueDelimiterId(valueDelimiterId: ValueDelimiterId): valueDelimiterId is OtherValueDelimiterId {
+    return valueDelimiterId.startsWith(OTHER_VALUE_DELIMITER_PREFIX);
 }
