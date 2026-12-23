@@ -169,7 +169,7 @@ Every export, grouped by import path. This file is updated each time `npm run do
 
 - **`acquireWebLock`**`(name: string, options?: AcquireWebLockOptions)`
 - **`addLocalFolder`**`(handle: FileSystemDirectoryHandle)`
-- **`auditObjectContentWithParser`**`(input: { constructColumnAuditor: ConnectorUtilities['constructColumnAuditor']; declaredColumnConfigs?: DeclaredColumnConfig[] | undefined; onProgress: (recordCount: number, byteCount: number) => void; options: AuditObjectContentOptions; requestWaitDuration: number; signal: AbortSignal; stream: ReadableStream<Uint8Array>; toolConfigs: ToolConfig[]; })`
+- **`auditObjectContentWithParser`**`(input: { completeStreamAudit?: ConnectorUtilities['completeStreamAudit']; constructColumnAuditor: ConnectorUtilities['constructColumnAuditor']; declaredColumnConfigs?: DeclaredColumnConfig[] | undefined; onProgress: (recordCount: number, byteCount: number) => void; options: AuditObjectContentOptions; requestWaitDuration: number; signal: AbortSignal; stream: ReadableStream<Uint8Array>; toolConfigs: ToolConfig[]; })`
 - **`buildPreviewObjectResult`**`(input: { asAt: number; declaredColumnConfigs?: DeclaredColumnConfig[] | undefined; declaredReadingConfig?: DeclaredReadingConfig | undefined; filePreview: FilePreviewResult; inferDataTypes: ConnectorUtilities['inferDataTypes']; readingChoiceConfig: ReadingChoiceConfig | undefined; // The previewer has already decoded the text with the chosen encoding. sourceWaitDuration: number; // The connector's wait for data before the preview, such as fetching the item's resource. The previewer's own fetch is added to it. startDuration: number; // The connector's time getting ready before the preview, such as loading the file previewer. The previewer's load of its decoder and loading the parsers are added to it. startedAt: number; // From 'performance.now()', before the item was fetched. toolConfigs: ToolConfig[]; })`
 - **`constructConnectorCategoryConfig`**`(id: string, localeId?: LocaleId)`
 - **`constructConnectorItemTypeConfig`**`(id: string, localeId?: LocaleId)`
@@ -348,6 +348,7 @@ Every export, grouped by import path. This file is updated each time `npm run do
 
 #### Types
 
+- **`AuditStreamOptions`** (extends `ParseStreamOptions`)
 - **`BarChartData`**
 - **`BarChartSeries`**
 - **`BarChartVisualiserInterface`**
@@ -359,6 +360,7 @@ Every export, grouped by import path. This file is updated each time `npm run do
 - **`ChordDiagramNode`**
 - **`ChordDiagramOptions`**
 - **`ChordDiagramVisualiserInterface`**
+- **`CompleteStreamAuditOptions`**
 - **`DecoderInterface`**
 - **`DelimitedPreview`**
 - **`ErdDiagramData`**
@@ -412,6 +414,9 @@ Every export, grouped by import path. This file is updated each time `npm run do
 - **`SankeyDiagramNode`**
 - **`SankeyDiagramOptions`**
 - **`SankeyDiagramVisualiserInterface`**
+- **`StreamAudit`**
+- **`StreamAuditColumn`** (extends `Partial<Omit<ColumnAuditConfig, 'hasMissingValues' | 'label' | 'leadingInferenceCounts'>>`)
+- **`StreamAuditResult`**
 - **`StructureCheckpoint`**
 - **`StructureContainerKindId`**
 - **`StructuredParserInterface`** (extends `ParserInterface`)
