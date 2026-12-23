@@ -1,6 +1,7 @@
 // ── DPUse Framework
-import type { DataFormatId, ParsedRecord, RecordDelimiterId, SampleIssue, ValueDelimiterId } from '@/component/dataView';
+import type { ColumnAuditConfig, DataFormatId, DateOrderId, DecimalSeparatorId, ParsedRecord } from '@/component/dataView';
 import type { ParsedRecordsChunk, RetrieveRecordsSummary } from '@/component/module/connector';
+import type { RecordDelimiterId, SampleIssue, ValueDelimiterId } from '@/component/dataView';
 
 // ── Types ────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -15,6 +16,10 @@ export interface ParserInterface {
     // Reads the bytes of a preview, decoded as 'parseStream' decodes them, so a preview reads an item the same way as an
     // audit and a load.
     parsePreview: (bytes: Uint8Array, options: ParsePreviewOptions) => Promise<ParsePreviewResult>;
+    // Reads the records as 'parseStream' does and audits their values itself, so no record is handed over to be audited.
+    // Yields the number of records each part of the stream held, then returns what the audit read. Only a parser that
+    // can audit has it, and an audit without it reads the records with 'parseStream'.
+    auditStream?: (stream: ReadableStream<Uint8Array>, options: AuditStreamOptions) => AsyncGenerator<{ recordCount: number }, StreamAudit, undefined>;
 }
 
 // A parser for a nested format, such as JSON, XML or a workbook, also maps the item's structure. The user browses the map
@@ -68,6 +73,42 @@ export interface ParseStreamSummary extends RetrieveRecordsSummary {
     lineCount: number; // Lines read.
     nonUniformRecordCount: number; // Records with a different number of values from the first record.
     replacementCharacterCount: number | undefined; // '\uFFFD' characters decoding put in place of bytes the encoding cannot read. Undefined when the parser does not count them.
+}
+
+// ── Audit Stream ─ Reads a whole item and audits its columns inside the parser.
+export interface AuditStreamOptions extends ParseStreamOptions {
+    hasHeaders: boolean | undefined; // False counts the first record as data. Otherwise it is held back for the caller to decide.
+}
+
+// What an audit read, before its columns are completed. The caller decides whether the record held back is a header,
+// from each column's counts by type key, then completes the columns or discards them. One of the two must be called,
+// because a parser may hold the columns in memory it has to free.
+export interface StreamAudit {
+    complete: (options: CompleteStreamAuditOptions) => StreamAuditResult;
+    discard: () => void;
+    inferenceCounts: Record<string, number>[]; // Without the numbers whose decimal separator the column has yet to settle.
+    leadingRecord: ParsedRecord | undefined; // The first record, when it was held back.
+    summary: ParseStreamSummary;
+}
+
+export interface CompleteStreamAuditOptions {
+    countsLeadingRecord: boolean; // The record held back is data, not a header.
+    dateOrderId: DateOrderId; // The locale's, which settles a column whose dates prove neither order.
+    decimalSeparatorId: DecimalSeparatorId; // The locale's, which settles a column whose numbers prove neither separator.
+    labels: string[]; // The columns' names, by position, which can support a column's holding categories.
+}
+
+export interface StreamAuditResult {
+    columns: StreamAuditColumn[];
+    dataRecordCount: number;
+}
+
+// What the audit found in a column, under the names 'ColumnAuditConfig' gives them. The label, whether the column has
+// missing values and the column of its units are left to the caller, which is handed what it needs to work them out.
+export interface StreamAuditColumn extends Partial<Omit<ColumnAuditConfig, 'hasMissingValues' | 'label' | 'leadingInferenceCounts'>> {
+    plainNumberValueCount: number; // Numbers with no percent sign.
+    unitCounts: [string, number][]; // By unit, in the order each was first counted: a currency as written, or '%'.
+    valueCount: number; // Values that are not void, valid or not.
 }
 
 // ── Structure ─ How an item is built, read from its start. A preview reads only the start, so its index covers only what

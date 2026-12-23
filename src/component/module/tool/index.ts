@@ -29,8 +29,10 @@ export type { FilePreviewerInterface, FilePreviewResult } from './filePreviewer'
 export type { HighlightingMarkdownParserInterface, MarkdownParserInterface, MarkdownRenderOptions, ReversibleMarkdownParserInterface } from './markdownParser';
 
 // ── Parser
-export type { BuildStructureIndexOptions, ListStructureEntriesOptions, ListStructureEntriesResult, ParserInterface } from './parser';
+export type { AuditStreamOptions, BuildStructureIndexOptions, CompleteStreamAuditOptions, ListStructureEntriesOptions } from './parser';
+export type { ListStructureEntriesResult, ParserInterface } from './parser';
 export type { ParsePreviewOptions, ParsePreviewResult, ParseStreamOptions, ParseStreamSummary, StructureCheckpoint } from './parser';
+export type { StreamAudit, StreamAuditColumn, StreamAuditResult } from './parser';
 export type { StructureContainerKindId, StructureEntry, StructureIndex, StructureKindId, StructureNode } from './parser';
 export type { StructuredParserInterface, StructureLocator, StructurePath } from './parser';
 export { type DelimitedPreview, parseDelimitedPreview, type ParsePreviewWithDelimiter } from './delimitedText';

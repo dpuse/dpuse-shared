@@ -5,6 +5,7 @@ import type { InferOutput } from 'valibot';
 import type { EncodingDetectionConfig } from '@/encoding';
 import type { EngineConnectorActionOptions } from '@/component/module/engine';
 import type { LocalisedConfig } from '@/locale';
+import type { StreamAudit } from '@/component/module/tool';
 import type { ToolConfig } from '@/component/module/tool';
 import type {
     ColumnAuditConfig,
@@ -78,8 +79,11 @@ export type ConnectorConstructor = new (connectorUtilities: ConnectorUtilities, 
 
 // 'declaredColumnConfigs' are the columns the item's source states, matched to the item's columns by position. Each
 // declared type is taken in place of the one the values suggest. 'isComplete' says the records are every record of the
-// item, as for 'ColumnAuditor'. Without it they are taken to be the first part of the item.
+// item, as for 'ColumnAuditor'. Without it they are taken to be the first part of the item. 'completeStreamAudit'
+// describes the columns of an audit that a parser made itself, as 'ColumnAuditor.completeAudit' describes those it
+// audited. An engine that cannot complete such an audit leaves it out, and the records are audited by a 'ColumnAuditor'.
 export interface ConnectorUtilities {
+    completeStreamAudit?: ((streamAudit: StreamAudit, hasHeaders: boolean | undefined, isComplete: boolean) => InferenceSummary) | undefined;
     constructColumnAuditor: (hasHeaders: boolean | undefined, declaredColumnConfigs?: DeclaredColumnConfig[]) => ColumnAuditor;
     hasReadableStreamTransferSupport(): boolean;
     inferDataTypes: (parsedRecords: ParsedRecord[], hasHeaders?: boolean, declaredColumnConfigs?: DeclaredColumnConfig[], isComplete?: boolean) => InferenceSummary;
