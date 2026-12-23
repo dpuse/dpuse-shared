@@ -2,6 +2,7 @@
 import type { InferOutput } from 'valibot';
 
 // ── DPUse Framework
+import type { ConvertedRecordsChunk } from '@/component/module/tool';
 import type { EncodingDetectionConfig } from '@/encoding';
 import type { EngineConnectorActionOptions } from '@/component/module/engine';
 import type { LocalisedConfig } from '@/locale';
@@ -427,7 +428,14 @@ export interface RetrieveRecordsOptions extends EngineConnectorActionOptions {
     parserId: string | undefined; // From the preview. The tool that read it, so the records are read the same way.
     path: string;
     structurePath?: StructurePath | undefined; // From the preview. The part of a nested item read as the table.
+    typedColumns?: RetrieveRecordsTypedColumns | undefined; // Set by a load, which can take values already read as their columns' types.
     valueDelimiterId: ValueDelimiterId | undefined; // Only a file has one.
+}
+// How a load reads the item's columns. A connector whose parser can read each value as its column's type hands the
+// values over typed, a column at a time. Any other leaves it unused and hands over records.
+export interface RetrieveRecordsTypedColumns {
+    columnConfigs: ColumnReadingConfig[];
+    hasHeaders: boolean; // The first record is a header, which is handed over apart from the values.
 }
 // What every connector can say about a retrieval. A parser's counts of lines and bytes are in 'ParseStreamSummary'.
 // What a parser could not read is passed on, because a load reports it as errors against the data view's definition, and
@@ -443,14 +451,19 @@ export interface RetrieveRecordsSummary {
     parseDuration?: number | undefined; // In milliseconds, the parser's time, without the wait for bytes. Undefined when the connector does not parse, or does not time it.
 }
 
-export type RecordRetrievalTypeId = 'parsingRecordArray' | 'storeRecordArray';
+export type RecordRetrievalTypeId = 'convertedColumnArray' | 'parsingRecordArray' | 'storeRecordArray';
 
 // One chunk of retrieved records. Nothing more is read until the next chunk is asked for, so a slow receiver, such as a
 // store being written to, holds the read back. A connector that reads text hands over its records still as text, to be
 // typed by the columns the user chooses. A connector that holds typed values hands them over typed. A store also gives
 // the object's total record count, counted as the retrieve starts, so a load can show how far it has got through an
-// object that has no bytes to measure it by.
-export type RetrieveRecordsChunk = ParsedRecordsChunk | { records: StoreRecord[]; totalRecordCount?: number; typeId: 'storeRecordArray' };
+// object that has no bytes to measure it by. A connector whose parser reads each value as its column's type, for a load
+// that says how its columns are read, hands the values over a column at a time.
+export type RetrieveRecordsChunk = ConvertedColumnsChunk | ParsedRecordsChunk | { records: StoreRecord[]; totalRecordCount?: number; typeId: 'storeRecordArray' };
+export interface ConvertedColumnsChunk extends ConvertedRecordsChunk {
+    byteCount?: number; // The bytes of the item read so far, so a load can show how far it has got.
+    typeId: 'convertedColumnArray';
+}
 export interface ParsedRecordsChunk {
     byteCount?: number; // The bytes of the item read so far, so a load can show how far it has got. Undefined from a parser, which only counts its records.
     records: ParsedRecord[];

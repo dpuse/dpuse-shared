@@ -7,7 +7,7 @@ import { loadTool } from '@/component/module/tool';
 import { parseSampleRecords } from '@/component/module/connector';
 import type { AuditObjectContentOptions, ConnectorUtilities, ParsedRecordsChunk, RetrieveRecordsSummary } from '@/component/module/connector';
 import { auditObjectContentWithParser, buildPreviewObjectResult, countPreviewLines, indexObjectStructureWithParser } from '@/component/module/connector';
-import type { FilePreviewResult, ParseStreamSummary, StreamAudit, StructureIndex, ToolConfig } from '@/component/module/tool';
+import type { ConvertedRecordsChunk, FilePreviewResult, ParseStreamSummary, StreamAudit, StructureIndex, ToolConfig } from '@/component/module/tool';
 import { listObjectStructureEntriesWithParser, retrieveRecordsWithParser } from '@/component/module/connector';
 import type { ParsedRecord, ReadingChoiceConfig } from '@/component/dataView';
 
@@ -109,6 +109,28 @@ async function* buildParsing(summary: ParseStreamSummary, chunks: ParsedRecordsC
     } finally {
         onStop?.();
     }
+}
+
+async function* buildConverting(summary: ParseStreamSummary, chunks: ConvertedRecordsChunk[]): AsyncGenerator<ConvertedRecordsChunk, ParseStreamSummary> {
+    for (const chunk of chunks) {
+        await Promise.resolve(); // Hands each chunk over a turn later, as a parser reading a stream does.
+        yield chunk;
+    }
+    return summary;
+}
+
+// The first chunk a retrieval hands over with the given tool as its parser.
+async function retrieveFirstChunk(tool: object, options: object): Promise<unknown> {
+    tools.byName['rust-csv-core-parser'] = tool;
+    const retrieval = retrieveRecordsWithParser({
+        options: options as never,
+        requestWaitDuration: 0,
+        signal: new AbortController().signal,
+        stream: new ReadableStream(),
+        toolConfigs: TOOL_CONFIGS
+    });
+    const firstChunk = await retrieval.next();
+    return firstChunk.value;
 }
 
 const INFERENCE_SUMMARY = { columnConfigs: [{ id: 'a' }], hasHeaders: true };
@@ -504,7 +526,7 @@ describe('objectParsing', () => {
             const signal = new AbortController().signal;
 
             const retrieval = retrieveRecordsWithParser({ options: RETRIEVE_OPTIONS as never, requestWaitDuration: 0, signal, stream, toolConfigs: TOOL_CONFIGS });
-            const receivedChunks: ParsedRecordsChunk[] = [];
+            const receivedChunks: unknown[] = [];
             let result = await retrieval.next();
             while (result.done !== true) {
                 receivedChunks.push(result.value);
@@ -525,6 +547,51 @@ describe('objectParsing', () => {
                 startDuration: expect.any(Number) as number
             });
             expect(parseStream).toHaveBeenCalledWith(expect.any(ReadableStream), { abortSignal: signal, chunkSize: 500, dataFormatId: 'dtv', encodingId: 'utf-8', valueDelimiterId: ';' });
+        });
+
+        it('hands a load its values typed when the parser can read them as their columns’ types', async () => {
+            const convertedChunk: ConvertedRecordsChunk = { columns: [{ typeId: 'text', values: ['a'] }], headerRecord: ['Name'], invalidValueCounts: [0], recordCount: 1 };
+            const convertStream = vi.fn(() => buildConverting(SUMMARY, [convertedChunk]));
+            const parseStream = vi.fn(() => buildParsing(SUMMARY));
+            tools.byName['rust-csv-core-parser'] = { convertStream, parseStream };
+            const typedColumns = { columnConfigs: [], hasHeaders: true };
+            const signal = new AbortController().signal;
+
+            const retrieval = retrieveRecordsWithParser({
+                options: { ...RETRIEVE_OPTIONS, typedColumns } as never,
+                requestWaitDuration: 0,
+                signal,
+                stream: new ReadableStream(),
+                toolConfigs: TOOL_CONFIGS
+            });
+            const firstChunk = await retrieval.next();
+            const result = await retrieval.next();
+
+            expect(firstChunk.value).toEqual({ ...convertedChunk, byteCount: 0, typeId: 'convertedColumnArray' });
+            expect(result.value).toMatchObject({ recordCount: 1 });
+            expect(convertStream).toHaveBeenCalledWith(expect.any(ReadableStream), {
+                abortSignal: signal,
+                chunkSize: 500,
+                columnConfigs: [],
+                dataFormatId: 'dtv',
+                encodingId: 'utf-8',
+                hasHeaders: true,
+                valueDelimiterId: ';'
+            });
+            expect(parseStream).not.toHaveBeenCalled();
+        });
+
+        it('hands over records when the parser cannot read values as their columns’ types, or the caller is not a load', async () => {
+            const chunks: ParsedRecordsChunk[] = [{ records: RECORDS, typeId: 'parsingRecordArray' }];
+            const convertStream = vi.fn(() => buildConverting(SUMMARY, []));
+            const typedColumns = { columnConfigs: [], hasHeaders: true };
+
+            const withoutConverter = await retrieveFirstChunk({ parseStream: () => buildParsing(SUMMARY, chunks) }, { ...RETRIEVE_OPTIONS, typedColumns });
+            const withoutTypedColumns = await retrieveFirstChunk({ convertStream, parseStream: () => buildParsing(SUMMARY, chunks) }, RETRIEVE_OPTIONS);
+
+            expect(withoutConverter).toMatchObject({ records: RECORDS, typeId: 'parsingRecordArray' });
+            expect(withoutTypedColumns).toMatchObject({ records: RECORDS, typeId: 'parsingRecordArray' });
+            expect(convertStream).not.toHaveBeenCalled();
         });
 
         it('gives each chunk the bytes the parser has read so far', async () => {
@@ -651,7 +718,7 @@ describe('objectParsing', () => {
                 toolConfigs: TOOL_CONFIGS
             });
             for await (const chunk of retrieval) {
-                expect(chunk.records).toBe(RECORDS);
+                expect(chunk).toMatchObject({ records: RECORDS });
                 break; // Stops after the first chunk, as a store does when its write fails.
             }
 

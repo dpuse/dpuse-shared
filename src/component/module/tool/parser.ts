@@ -1,7 +1,7 @@
 // ── DPUse Framework
-import type { ColumnAuditConfig, DataFormatId, DateOrderId, DecimalSeparatorId, ParsedRecord } from '@/component/dataView';
+import type { ColumnAuditConfig, ColumnReadingConfig, DataFormatId, DateOrderId, DecimalSeparatorId } from '@/component/dataView';
+import type { ParsedRecord, RecordDelimiterId, SampleIssue, ValueDelimiterId } from '@/component/dataView';
 import type { ParsedRecordsChunk, RetrieveRecordsSummary } from '@/component/module/connector';
-import type { RecordDelimiterId, SampleIssue, ValueDelimiterId } from '@/component/dataView';
 
 // ── Types ────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -20,6 +20,10 @@ export interface ParserInterface {
     // Yields the number of records each part of the stream held, then returns what the audit read. Only a parser that
     // can audit has it, and an audit without it reads the records with 'parseStream'.
     auditStream?: (stream: ReadableStream<Uint8Array>, options: AuditStreamOptions) => AsyncGenerator<{ recordCount: number }, StreamAudit, undefined>;
+    // Reads the records as 'parseStream' does and reads each value as its column's type itself, so a load is handed
+    // values a column at a time and no text to convert. Only a parser that can convert has it, and a load without it
+    // reads the records with 'parseStream'.
+    convertStream?: (stream: ReadableStream<Uint8Array>, options: ConvertStreamOptions) => AsyncGenerator<ConvertedRecordsChunk, ParseStreamSummary, undefined>;
 }
 
 // A parser for a nested format, such as JSON, XML or a workbook, also maps the item's structure. The user browses the map
@@ -110,6 +114,30 @@ export interface StreamAuditColumn extends Partial<Omit<ColumnAuditConfig, 'hasM
     unitCounts: [string, number][]; // By unit, in the order each was first counted: a currency as written, or '%'.
     valueCount: number; // Values that are not void, valid or not.
 }
+
+// ── Convert Stream ─ Reads a whole item and reads each value as its column's type inside the parser.
+export interface ConvertStreamOptions extends ParseStreamOptions {
+    columnConfigs: ColumnReadingConfig[];
+    hasHeaders: boolean; // The first record is a header, so it is left out.
+}
+
+// The records read from one part of the stream, a column at a time, each value already read as its column's type.
+export interface ConvertedRecordsChunk {
+    columns: ConvertedColumn[]; // In the order of the column configs, the ones a load ignores included.
+    headerRecord?: ParsedRecord; // The header left out, on the first chunk only, for the caller to check against the one it expects.
+    invalidValueCounts: number[]; // By column, the values that hold something and do not fit the column's type, which are left out.
+    recordCount: number;
+}
+
+// A column's values. 'states' has one entry for each record: 0 for no value and 1 for a value. A boolean is 1 for true
+// and 2 for false. A number's 2 means a whole number too large to be exact as a number, held in 'bigInts', which has
+// only those, in record order.
+export type ConvertedColumn =
+    | { states: Uint8Array; typeId: 'boolean' }
+    | { bigInts: BigInt64Array; numbers: Float64Array; states: Uint8Array; typeId: 'numeric' }
+    | { milliseconds: Float64Array; states: Uint8Array; typeId: 'temporal' }
+    | { typeId: 'text'; values: (string | null)[] }
+    | { typeId: 'unknown' };
 
 // ── Structure ─ How an item is built, read from its start. A preview reads only the start, so its index covers only what
 // it read, and a viewer reads further one page at a time.

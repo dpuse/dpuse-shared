@@ -1,5 +1,7 @@
 // ── DPUse Framework
 import { constructTextDecoder } from '@/component/module/tool';
+import type { ConvertedColumnsChunk } from '@/component/module/connector';
+import type { ConvertedRecordsChunk } from '@/component/module/tool';
 import type { InferenceSummary } from '@/component/module/connector';
 import type { ParseStreamOptions } from '@/component/module/tool';
 import { resolveDecoderId } from '@/encoding';
@@ -291,14 +293,15 @@ export async function parseSampleRecords(input: { isComplete: boolean; sampleCon
 
 // Reads every record of an item, with the tool that read its preview. The caller supplies the stream and owns the abort
 // signal, because only the connector knows how to reach its items. The caller's wait for the item's request to answer,
-// before it had the stream, counts as waiting for the item's bytes.
+// before it had the stream, counts as waiting for the item's bytes. A load says how its columns are read, and a parser
+// that can read each value as its column's type then hands the values over typed, a column at a time.
 export async function* retrieveRecordsWithParser(input: {
     options: RetrieveRecordsOptions;
     requestWaitDuration: number;
     signal: AbortSignal;
     stream: ReadableStream<Uint8Array>;
     toolConfigs: ToolConfig[];
-}): AsyncGenerator<ParsedRecordsChunk, RetrieveRecordsSummary, undefined> {
+}): AsyncGenerator<ConvertedColumnsChunk | ParsedRecordsChunk, RetrieveRecordsSummary, undefined> {
     const { options, requestWaitDuration, signal, stream, toolConfigs } = input;
     const startedAt = performance.now();
     const { encodingId, valueDelimiterId } = establishFileReading(options);
@@ -306,14 +309,21 @@ export async function* retrieveRecordsWithParser(input: {
     await constructTextDecoder(encodingId, toolConfigs); // Loads the decoder tool for an encoding the browser cannot read, so the parser's own load of it is instant and the wait counts as getting ready.
     const timedSource = timeSourceWaits(stream);
     const countedSource = countBytes(timedSource.stream);
-    const parsing: AsyncIterator<ParsedRecordsChunk, ParseStreamSummary> = parser.parseStream(countedSource.stream, {
+    const parseStreamOptions: ParseStreamOptions = {
         abortSignal: signal,
         chunkSize: options.chunkSize,
         dataFormatId: options.dataFormatId,
         encodingId,
         structurePath: options.structurePath,
         valueDelimiterId
-    });
+    };
+    // A parser that reads the values itself hands over no text to convert, which is much the faster. A nested format is
+    // cut by its parser, so its records are converted by the load.
+    const { typedColumns } = options;
+    const parsing: AsyncIterator<ConvertedRecordsChunk | ParsedRecordsChunk, ParseStreamSummary> =
+        typedColumns == null || parser.convertStream == null || STRUCTURED_DATA_FORMAT_IDS.has(options.dataFormatId)
+            ? parser.parseStream(countedSource.stream, parseStreamOptions)
+            : parser.convertStream(countedSource.stream, { ...parseStreamOptions, columnConfigs: typedColumns.columnConfigs, hasHeaders: typedColumns.hasHeaders });
     // The time the receiver holds each chunk, such as a store writing it, is not the parser's, so it is not counted.
     const parserReads = timeParserReads(parsing);
     const startDuration = performance.now() - startedAt;
@@ -321,7 +331,8 @@ export async function* retrieveRecordsWithParser(input: {
     try {
         let parsed = await parserReads.readNext();
         while (parsed.done !== true) {
-            yield { ...parsed.value, byteCount: countedSource.byteCount() }; // The parser may have read a little past these records, so the count runs slightly ahead.
+            const byteCount = countedSource.byteCount(); // The parser may have read a little past these records, so the count runs slightly ahead.
+            yield 'records' in parsed.value ? { ...parsed.value, byteCount } : { ...parsed.value, byteCount, typeId: 'convertedColumnArray' };
             parsed = await parserReads.readNext();
         }
         isParsingDone = true;
