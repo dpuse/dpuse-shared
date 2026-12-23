@@ -216,6 +216,7 @@ Every export, grouped by import path. This file is updated each time `npm run do
 - **`ConnectorItemTypeId`** (inferred from `connectorItemTypeIdSchema`)
 - **`ConnectorUsageId`** (inferred from `connectorUsageIdSchema`)
 - **`ConnectorUtilities`**
+- **`ConvertedColumnsChunk`** (extends `ConvertedRecordsChunk`)
 - **`CreateFolderOptions`** (extends `EngineConnectorActionOptions`)
 - **`CreateObjectOptions`** (extends `EngineConnectorActionOptions`)
 - **`DescribeConnectionOptions`**
@@ -269,6 +270,7 @@ Every export, grouped by import path. This file is updated each time `npm run do
 - **`RetrieveRecordsChunk`**
 - **`RetrieveRecordsOptions`** (extends `EngineConnectorActionOptions`)
 - **`RetrieveRecordsSummary`**
+- **`RetrieveRecordsTypedColumns`**
 - **`StoreChunk`**
 - **`StoreChunkLayoutId`**
 - **`StoreColumn`**
@@ -361,6 +363,9 @@ Every export, grouped by import path. This file is updated each time `npm run do
 - **`ChordDiagramOptions`**
 - **`ChordDiagramVisualiserInterface`**
 - **`CompleteStreamAuditOptions`**
+- **`ConvertedColumn`**
+- **`ConvertedRecordsChunk`**
+- **`ConvertStreamOptions`** (extends `ParseStreamOptions`)
 - **`DecoderInterface`**
 - **`DelimitedPreview`**
 - **`ErdDiagramData`**
