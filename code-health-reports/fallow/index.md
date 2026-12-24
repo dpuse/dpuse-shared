@@ -1,4 +1,4 @@
-## Fallow: 6 issues found
+## Fallow: 6 findings found
 
 ### Unused files (1)
 
@@ -24,14 +24,14 @@
 | Metric | Value |
 |:-------|------:|
 | Total LOC | 5337 |
-| Avg Cyclomatic | 2.8 |
+| Avg Cyclomatic | 2.9 |
 | P90 Cyclomatic | 6 |
 | Cyclomatic units | Functions: 222, module scopes: 2, templates: 0 |
 | Module-scope max cyclomatic (aggregate only) | 8 |
 | Dead Files | 1.8% |
 | Dead Exports | 0.2% |
 | Maintainability (avg) | 92.1 |
-| Hotspots (since 6 months) | 0 |
+| Hotspots (since 12 months) | 0 |
 | Circular Deps | 0 |
 | Unused Deps | 4 |
 
@@ -39,7 +39,9 @@
 
 | File | Function | Severity | Cyclomatic | Cognitive | CRAP | Lines |
 |:-----|:---------|:---------|:-----------|:----------|:-----|:------|
-| `src/component/module/connector/objectParsing.ts:55` | `buildPreviewObjectResult` | critical | 52 **!** | 26 **!** | 52.0 **!** | 197 |
+| `src/component/module/connector/objectParsing.ts:55` | `buildPreviewObjectResult` | critical | 57 **!** | 26 | 57.0 | 197 |
+| `src/component/module/connector/objectParsing.ts:55` | `buildPreviewObjectResult` | critical | 57 | 26 **!** | 57.0 | 197 |
+| `src/component/module/connector/objectParsing.ts:55` | `buildPreviewObjectResult` | critical | 57 | 26 | 57.0 **!** | 197 |
 | `src/component/module/tool/delimitedText.ts:58` | `determineValueDelimiter` | moderate | 15 | 17 **!** | - | 44 |
 | `src/component/module/connector/objectParsing.ts:363` | `auditObjectContentWithParser` | moderate | 14 | 18 **!** | - | 117 |
 | `scripts/documentEncodings.ts:17` | `rows` | moderate | 5 | 4 | 30.0 **!** | 2 |
@@ -52,19 +54,19 @@
 
 | File | Maintainability | Fan-in | Fan-out | Dead Code | Density | Risk |
 |:-----|:---------------|:-------|:--------|:----------|:--------|:-----|
-| `src/component/module/connector/objectParsing.ts` | 85.9 | 1 | 5 | 0% | 0.23 | 52.0 |
+| `src/component/module/connector/objectParsing.ts` | 85.6 | 1 | 5 | 0% | 0.24 | 57.0 |
 | `scripts/documentEncodings.ts` | 95.2 | 0 | 0 | 0% | 0.19 | 30.0 |
 | `src/utilities/index.ts` | 92.2 | 1 | 0 | 0% | 0.26 | 17.0 |
 | `src/component/module/tool/delimitedText.ts` | 86.6 | 1 | 2 | 0% | 0.30 | 15.0 |
 | `src/errors/index.ts` | 91.0 | 8 | 0 | 0% | 0.30 | 13.8 |
 | `scripts/checkBrowserDecoding.ts` | 93.1 | 0 | 0 | 0% | 0.23 | 12.0 |
 | `src/component/module/connector/index.ts` | 87.2 | 5 | 17 | 0% | 0.04 | 8.0 |
+| `src/component/module/connector/tableSchema.ts` | 89.6 | 1 | 2 | 0% | 0.20 | 7.0 |
 | `src/component/module/connector/webLock.ts` | 91.6 | 1 | 0 | 0% | 0.31 | 7.0 |
 | `src/component/module/connector/storePath.ts` | 95.8 | 1 | 0 | 0% | 0.39 | 7.0 |
 | `src/component/module/tool/index.ts` | 84.7 | 7 | 10 | 0% | 0.19 | 6.0 |
 | `src/locale/index.ts` | 86.4 | 5 | 1 | 0% | 0.36 | 6.0 |
-| `src/component/module/connector/tableSchema.ts` | 90.2 | 1 | 2 | 0% | 0.18 | 6.0 |
-| `src/component/module/connector/objectFetching.ts` | 90.9 | 1 | 1 | 0% | 0.21 | 6.0 |
+| `src/component/module/connector/objectFetching.ts` | 90.6 | 1 | 1 | 0% | 0.22 | 6.0 |
 | `src/component/module/connector/storeErrors.ts` | 93.0 | 1 | 1 | 0% | 0.25 | 6.0 |
 | `src/component/module/connector/nodeErrors.ts` | 93.7 | 1 | 1 | 0% | 0.18 | 5.0 |
 | `src/component/module/connector/localFolders.ts` | 92.2 | 1 | 0 | 0% | 0.26 | 4.0 |
@@ -80,28 +82,29 @@
 
 **Average maintainability index:** 92.1/100
 
-### Hotspots (16 files, since 6 months)
+### Hotspots (17 files, since 12 months)
 
 | File | Score | Commits | Churn | Density | Fan-in | Trend |
 |:-----|:------|:--------|:------|:--------|:-------|:------|
-| `src/component/module/connector/objectParsing.ts` | 43.8 | 45 | 1712 | 0.23 | 1 | cooling |
-| `src/component/module/tool/index.ts` | 18.0 | 26 | 212 | 0.19 | 7 | accelerating |
-| `src/component/module/connector/index.ts` | 11.1 | 76 | 1049 | 0.04 | 5 | accelerating |
-| `src/errors/index.ts` | 10.7 | 12 | 282 | 0.30 | 8 | accelerating |
-| `src/utilities/index.ts` | 10.5 | 13 | 551 | 0.26 | 1 | accelerating |
-| `src/component/module/tool/delimitedText.ts` | 9.6 | 8 | 185 | 0.30 | 1 | cooling |
-| `scripts/documentEncodings.ts` | 5.8 | 8 | 93 | 0.19 | 0 | cooling |
-| `src/component/dataView/index.ts` | 4.6 | 60 | 1629 | 0.02 | 10 | accelerating |
-| `src/locale/index.ts` | 4.5 | 6 | 98 | 0.36 | 5 | stable |
-| `src/component/module/connector/webLock.ts` | 3.8 | 3 | 70 | 0.31 | 1 | accelerating |
-| `scripts/checkBrowserDecoding.ts` | 3.0 | 4 | 171 | 0.23 | 0 | cooling |
-| `src/encoding/index.ts` | 2.5 | 12 | 927 | 0.06 | 7 | accelerating |
-| `src/component/index.ts` | 2.2 | 10 | 119 | 0.09 | 14 | stable |
-| `src/component/module/engine/index.ts` | 1.0 | 12 | 109 | 0.03 | 2 | stable |
-| `vite.config.ts` | 1.0 | 21 | 139 | 0.02 | 0 | stable |
-| `src/component/module/presenter/index.ts` | 0.8 | 11 | 100 | 0.03 | 1 | stable |
+| `src/component/module/connector/objectParsing.ts` | 43.8 | 45 | 1712 | 0.24 | 1 | cooling |
+| `src/errors/index.ts` | 17.8 | 63 | 1232 | 0.30 | 8 | cooling |
+| `src/component/module/tool/index.ts` | 17.6 | 28 | 240 | 0.19 | 7 | accelerating |
+| `src/utilities/index.ts` | 12.1 | 22 | 800 | 0.26 | 1 | stable |
+| `src/component/module/connector/index.ts` | 11.1 | 89 | 1736 | 0.04 | 5 | accelerating |
+| `src/locale/index.ts` | 10.4 | 27 | 341 | 0.36 | 5 | stable |
+| `src/component/module/tool/delimitedText.ts` | 9.2 | 8 | 185 | 0.30 | 1 | cooling |
+| `scripts/documentEncodings.ts` | 5.6 | 8 | 93 | 0.19 | 0 | cooling |
+| `src/component/dataView/index.ts` | 4.9 | 120 | 3386 | 0.02 | 10 | stable |
+| `src/component/module/connector/webLock.ts` | 3.6 | 3 | 70 | 0.31 | 1 | accelerating |
+| `src/component/index.ts` | 3.1 | 29 | 425 | 0.09 | 14 | cooling |
+| `scripts/checkBrowserDecoding.ts` | 2.8 | 4 | 171 | 0.23 | 0 | cooling |
+| `src/encoding/index.ts` | 2.6 | 20 | 1040 | 0.06 | 7 | stable |
+| `vite.config.ts` | 1.2 | 36 | 229 | 0.02 | 0 | stable |
+| `src/component/module/presenter/index.ts` | 1.0 | 18 | 171 | 0.03 | 1 | stable |
+| `src/component/module/engine/index.ts` | 0.9 | 12 | 109 | 0.03 | 2 | stable |
+| `src/schema.ts` | 0.8 | 5 | 24 | 0.18 | 6 | cooling |
 
-*9 files excluded (< 3 commits)*
+*8 files excluded (< 3 commits)*
 
 ### Hidden Change Coupling (14 pairs, since 12 months)
 

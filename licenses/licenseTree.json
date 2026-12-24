@@ -1,10 +1,10 @@
 {
-  "version": "1.0.289",
+  "version": "1.0.290",
   "name": "@dpuse/dpuse-shared",
   "dependencies": {
     "@dpuse/dpuse-development": {
-      "version": "1.1.126",
-      "resolved": "https://registry.npmjs.org/@dpuse/dpuse-development/-/dpuse-development-1.1.126.tgz",
+      "version": "1.1.127",
+      "resolved": "https://registry.npmjs.org/@dpuse/dpuse-development/-/dpuse-development-1.1.127.tgz",
       "overridden": false,
       "dependencies": {
         "@cyclonedx/cyclonedx-npm": {
@@ -125,8 +125,8 @@
           }
         },
         "@dpuse/dpuse-shared": {
-          "version": "1.0.285",
-          "resolved": "https://registry.npmjs.org/@dpuse/dpuse-shared/-/dpuse-shared-1.0.285.tgz",
+          "version": "1.0.290",
+          "resolved": "https://registry.npmjs.org/@dpuse/dpuse-shared/-/dpuse-shared-1.0.290.tgz",
           "overridden": false,
           "dependencies": {
             "file-type": {
@@ -1000,8 +1000,8 @@
       }
     },
     "@tanstack/oracles": {
-      "version": "0.0.9",
-      "resolved": "https://registry.npmjs.org/@tanstack/oracles/-/oracles-0.0.9.tgz",
+      "version": "0.0.11",
+      "resolved": "https://registry.npmjs.org/@tanstack/oracles/-/oracles-0.0.11.tgz",
       "overridden": false,
       "dependencies": {
         "fast-check": {
@@ -1692,13 +1692,13 @@
       "overridden": false
     },
     "fallow": {
-      "version": "3.59.1",
-      "resolved": "https://registry.npmjs.org/fallow/-/fallow-3.59.1.tgz",
+      "version": "4.0.0",
+      "resolved": "https://registry.npmjs.org/fallow/-/fallow-4.0.0.tgz",
       "overridden": false,
       "dependencies": {
         "@fallow-cli/darwin-arm64": {
-          "version": "3.59.1",
-          "resolved": "https://registry.npmjs.org/@fallow-cli/darwin-arm64/-/darwin-arm64-3.59.1.tgz",
+          "version": "4.0.0",
+          "resolved": "https://registry.npmjs.org/@fallow-cli/darwin-arm64/-/darwin-arm64-4.0.0.tgz",
           "overridden": false
         },
         "@fallow-cli/darwin-x64": {},
@@ -2017,7 +2017,7 @@
               }
             },
             "rolldown": {
-              "version": "1.5.1"
+              "version": "1.6.0"
             },
             "rollup": {},
             "typescript": {
@@ -2045,19 +2045,19 @@
               }
             },
             "vite": {
-              "version": "8.4.5"
+              "version": "8.4.6"
             },
             "webpack": {}
           }
         },
         "vite": {
-          "version": "8.4.5"
+          "version": "8.4.6"
         }
       }
     },
     "vite": {
-      "version": "8.4.5",
-      "resolved": "https://registry.npmjs.org/vite/-/vite-8.4.5.tgz",
+      "version": "8.4.6",
+      "resolved": "https://registry.npmjs.org/vite/-/vite-8.4.6.tgz",
       "overridden": false,
       "dependencies": {
         "@types/node": {
@@ -2124,20 +2124,20 @@
           }
         },
         "rolldown": {
-          "version": "1.5.1",
-          "resolved": "https://registry.npmjs.org/rolldown/-/rolldown-1.5.1.tgz",
+          "version": "1.6.0",
+          "resolved": "https://registry.npmjs.org/rolldown/-/rolldown-1.6.0.tgz",
           "overridden": false,
           "dependencies": {
             "@oxc-project/types": {
-              "version": "0.163.0",
-              "resolved": "https://registry.npmjs.org/@oxc-project/types/-/types-0.163.0.tgz",
+              "version": "0.164.0",
+              "resolved": "https://registry.npmjs.org/@oxc-project/types/-/types-0.164.0.tgz",
               "overridden": false
             },
             "@rolldown/binding-android-arm-eabi": {},
             "@rolldown/binding-android-arm64": {},
             "@rolldown/binding-darwin-arm64": {
-              "version": "1.5.1",
-              "resolved": "https://registry.npmjs.org/@rolldown/binding-darwin-arm64/-/binding-darwin-arm64-1.5.1.tgz",
+              "version": "1.6.0",
+              "resolved": "https://registry.npmjs.org/@rolldown/binding-darwin-arm64/-/binding-darwin-arm64-1.6.0.tgz",
               "overridden": false
             },
             "@rolldown/binding-darwin-x64": {},
@@ -2262,7 +2262,7 @@
             },
             "msw": {},
             "vite": {
-              "version": "8.4.5"
+              "version": "8.4.6"
             }
           }
         },
@@ -2319,7 +2319,7 @@
           "version": "0.2.17"
         },
         "vite": {
-          "version": "8.4.5"
+          "version": "8.4.6"
         },
         "why-is-node-running": {
           "version": "3.2.1",
