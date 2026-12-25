@@ -554,7 +554,7 @@ describe('objectParsing', () => {
             const convertStream = vi.fn(() => buildConverting(SUMMARY, [convertedChunk]));
             const parseStream = vi.fn(() => buildParsing(SUMMARY));
             tools.byName['rust-csv-core-parser'] = { convertStream, parseStream };
-            const typedColumns = { columnConfigs: [], hasHeaders: true };
+            const typedColumns = { columnConfigs: [], hasHeaders: true, requiresArrowColumns: true };
             const signal = new AbortController().signal;
 
             const retrieval = retrieveRecordsWithParser({
@@ -576,6 +576,7 @@ describe('objectParsing', () => {
                 dataFormatId: 'dtv',
                 encodingId: 'utf-8',
                 hasHeaders: true,
+                requiresArrowColumns: true,
                 valueDelimiterId: ';'
             });
             expect(parseStream).not.toHaveBeenCalled();
@@ -875,7 +876,7 @@ describe('objectParsing', () => {
             const { contentAuditConfig: auditConfig, hasHeaders } = await audit;
 
             expect(auditStream).toHaveBeenCalledWith(expect.any(ReadableStream), expect.objectContaining({ dataFormatId: 'dtv', encodingId: 'utf-8', hasHeaders: undefined, valueDelimiterId: ',' }));
-            expect(completeStreamAudit).toHaveBeenCalledWith(streamAudit, undefined, true);
+            expect(completeStreamAudit).toHaveBeenCalledWith(streamAudit, undefined, true, undefined);
             expect(hasHeaders).toBe(true);
             expect(auditConfig).toMatchObject({ columns: [{ id: 'streamed' }], invalidFieldLengthCount: 3, isComplete: true, lineCount: 5, recordCount: 3 });
             expect(onProgress.mock.calls).toEqual([
@@ -887,15 +888,15 @@ describe('objectParsing', () => {
             expect(streamAudit.discard).not.toHaveBeenCalled();
         });
 
-        it('audits the records itself when the columns are declared', async () => {
-            const { audit, auditStream, completeStreamAudit, parseStream } = runStreamAudit({ declaredColumnConfigs: [] });
+        it('hands the parser\'s audit the columns the source declares', async () => {
+            const { audit, auditStream, completeStreamAudit, parseStream, streamAudit } = runStreamAudit({ declaredColumnConfigs: [] });
 
             const { contentAuditConfig: auditConfig } = await audit;
 
-            expect(auditConfig.columns).toEqual([{ id: 'audited' }]);
-            expect(parseStream).toHaveBeenCalledTimes(1);
-            expect(auditStream).not.toHaveBeenCalled();
-            expect(completeStreamAudit).not.toHaveBeenCalled();
+            expect(auditConfig.columns).toEqual([{ id: 'streamed' }]);
+            expect(auditStream).toHaveBeenCalledTimes(1);
+            expect(completeStreamAudit).toHaveBeenCalledWith(streamAudit, undefined, true, []);
+            expect(parseStream).not.toHaveBeenCalled();
         });
 
         it("discards a parser's audit when its columns cannot be described", async () => {

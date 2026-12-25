@@ -2,6 +2,7 @@
 import type { InferOutput } from 'valibot';
 
 // ── DPUse Framework
+import type { ArrowColumn } from '@/component/module/tool';
 import type { ConvertedRecordsChunk } from '@/component/module/tool';
 import type { EncodingDetectionConfig } from '@/encoding';
 import type { EngineConnectorActionOptions } from '@/component/module/engine';
@@ -84,7 +85,8 @@ export type ConnectorConstructor = new (connectorUtilities: ConnectorUtilities, 
 // describes the columns of an audit that a parser made itself, as 'ColumnAuditor.completeAudit' describes those it
 // audited. An engine that cannot complete such an audit leaves it out, and the records are audited by a 'ColumnAuditor'.
 export interface ConnectorUtilities {
-    completeStreamAudit?: ((streamAudit: StreamAudit, hasHeaders: boolean | undefined, isComplete: boolean) => InferenceSummary) | undefined;
+    completeStreamAudit?:
+        ((streamAudit: StreamAudit, hasHeaders: boolean | undefined, isComplete: boolean, declaredColumnConfigs?: DeclaredColumnConfig[]) => InferenceSummary) | undefined;
     constructColumnAuditor: (hasHeaders: boolean | undefined, declaredColumnConfigs?: DeclaredColumnConfig[]) => ColumnAuditor;
     hasReadableStreamTransferSupport(): boolean;
     inferDataTypes: (parsedRecords: ParsedRecord[], hasHeaders?: boolean, declaredColumnConfigs?: DeclaredColumnConfig[], isComplete?: boolean) => InferenceSummary;
@@ -296,9 +298,10 @@ export type StoreValue = bigint | boolean | Date | number | string | null;
 
 // A chunk of a load as a store connector takes it: its records one by one, or the same values as one list for each
 // column, each as long as the chunk has records. A store that keeps its data by column, such as DuckDB, asks for
-// columns, which spares it turning records into them.
+// columns, which spares it turning records into them. 'arrowColumns' is 'packedColumns' with any column that the
+// source's parser read as its type handed over as an 'ArrowColumn'.
 export type StoreChunk = StoreColumnChunk | StoreRecord[];
-export type StoreChunkLayoutId = 'columns' | 'packedColumns' | 'records';
+export type StoreChunkLayoutId = 'arrowColumns' | 'columns' | 'packedColumns' | 'records';
 export interface StoreColumnChunk {
     columns: StoreColumn[]; // In the order of the data view's columns.
     recordCount: number;
@@ -306,8 +309,9 @@ export interface StoreColumnChunk {
 
 // A column of a chunk: its values as a list, or, for a store that asks for packed columns, a column of decimal numbers
 // as one block of 64-bit numbers. A store that reads such blocks, as DuckDB does through Arrow, takes the block as it
-// is, with no value to copy.
-export type StoreColumn = StorePackedNumberColumn | StoreValue[];
+// is, with no value to copy. A store that asks for Arrow columns takes any column as such blocks, when the source's
+// parser made them.
+export type StoreColumn = ArrowColumn | StorePackedNumberColumn | StoreValue[];
 export interface StorePackedNumberColumn {
     nullCount: number;
     typeId: 'packedNumbers';
@@ -436,6 +440,7 @@ export interface RetrieveRecordsOptions extends EngineConnectorActionOptions {
 export interface RetrieveRecordsTypedColumns {
     columnConfigs: ColumnReadingConfig[];
     hasHeaders: boolean; // The first record is a header, which is handed over apart from the values.
+    requiresArrowColumns?: boolean | undefined; // The store asks for Arrow columns, so the parser hands each column over as an 'ArrowColumn'.
 }
 // What every connector can say about a retrieval. A parser's counts of lines and bytes are in 'ParseStreamSummary'.
 // What a parser could not read is passed on, because a load reports it as errors against the data view's definition, and

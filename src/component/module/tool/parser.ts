@@ -1,6 +1,6 @@
 // ── DPUse Framework
 import type { ColumnAuditConfig, ColumnReadingConfig, DataFormatId, DateOrderId, DecimalSeparatorId } from '@/component/dataView';
-import type { ParsedRecord, RecordDelimiterId, SampleIssue, ValueDelimiterId } from '@/component/dataView';
+import type { DeclaredColumnConfig, ParsedRecord, RecordDelimiterId, SampleIssue, ValueDelimiterId } from '@/component/dataView';
 import type { ParsedRecordsChunk, RetrieveRecordsSummary } from '@/component/module/connector';
 
 // ── Types ────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -99,6 +99,7 @@ export interface CompleteStreamAuditOptions {
     countsLeadingRecord: boolean; // The record held back is data, not a header.
     dateOrderId: DateOrderId; // The locale's, which settles a column whose dates prove neither order.
     decimalSeparatorId: DecimalSeparatorId; // The locale's, which settles a column whose numbers prove neither separator.
+    declaredColumnConfigs: DeclaredColumnConfig[] | undefined; // The columns the item's source states, by position, whose types are taken in place of the ones the values suggest.
     labels: string[]; // The columns' names, by position, which can support a column's holding categories.
 }
 
@@ -119,6 +120,7 @@ export interface StreamAuditColumn extends Partial<Omit<ColumnAuditConfig, 'hasM
 export interface ConvertStreamOptions extends ParseStreamOptions {
     columnConfigs: ColumnReadingConfig[];
     hasHeaders: boolean; // The first record is a header, so it is left out.
+    requiresArrowColumns?: boolean | undefined; // The store takes a column as Apache Arrow keeps it, so each column is handed over as an 'ArrowColumn'.
 }
 
 // The records read from one part of the stream, a column at a time, each value already read as its column's type.
@@ -133,11 +135,26 @@ export interface ConvertedRecordsChunk {
 // and 2 for false. A number's 2 means a whole number too large to be exact as a number, held in 'bigInts', which has
 // only those, in record order.
 export type ConvertedColumn =
+    | ArrowColumn
     | { states: Uint8Array; typeId: 'boolean' }
     | { bigInts: BigInt64Array; numbers: Float64Array; states: Uint8Array; typeId: 'numeric' }
     | { milliseconds: Float64Array; states: Uint8Array; typeId: 'temporal' }
     | { typeId: 'text'; values: (string | null)[] }
     | { typeId: 'unknown' };
+
+// A column's values as Apache Arrow keeps them, for a store that takes Arrow, as DuckDB does: one block of values in
+// the column's Arrow type, with a bit for each value that says whether it is present. The store takes the blocks as
+// they are, so no value is read or copied one at a time. A date is its day number since 1970, a time the milliseconds
+// of its day, and a date and time the milliseconds since 1970. Text is one run of UTF-8 bytes, and 'valueOffsets'
+// says where each value starts and the last one ends.
+export type ArrowColumn = { nullCount: number; typeId: 'arrow'; validity: Uint8Array } & (
+    | { arrowTypeId: 'bool'; data: Uint8Array } // A bit for each value, lowest bit first, set for true.
+    | { arrowTypeId: 'dateDay' | 'timeMillisecond'; data: Int32Array }
+    | { arrowTypeId: 'float64'; data: Float64Array }
+    | { arrowTypeId: 'int64' | 'timestampMillisecond'; data: BigInt64Array }
+    | { arrowTypeId: 'utf-8'; data: Uint8Array; valueOffsets: Int32Array }
+);
+export type ArrowTypeId = ArrowColumn['arrowTypeId'];
 
 // ── Structure ─ How an item is built, read from its start. A preview reads only the start, so its index covers only what
 // it read, and a viewer reads further one page at a time.

@@ -350,6 +350,8 @@ Every export, grouped by import path. This file is updated each time `npm run do
 
 #### Types
 
+- **`ArrowColumn`**
+- **`ArrowTypeId`**
 - **`AuditStreamOptions`** (extends `ParseStreamOptions`)
 - **`BarChartData`**
 - **`BarChartSeries`**

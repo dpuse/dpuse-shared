@@ -30,7 +30,7 @@ export type { HighlightingMarkdownParserInterface, MarkdownParserInterface, Mark
 
 // ── Parser
 export type { AuditStreamOptions, BuildStructureIndexOptions, CompleteStreamAuditOptions, ListStructureEntriesOptions } from './parser';
-export type { ConvertedColumn, ConvertedRecordsChunk, ConvertStreamOptions } from './parser';
+export type { ArrowColumn, ArrowTypeId, ConvertedColumn, ConvertedRecordsChunk, ConvertStreamOptions } from './parser';
 export type { ListStructureEntriesResult, ParserInterface } from './parser';
 export type { ParsePreviewOptions, ParsePreviewResult, ParseStreamOptions, ParseStreamSummary, StructureCheckpoint } from './parser';
 export type { StreamAudit, StreamAuditColumn, StreamAuditResult } from './parser';
