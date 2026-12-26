@@ -23,7 +23,7 @@
 
 | Metric | Value |
 |:-------|------:|
-| Total LOC | 5447 |
+| Total LOC | 5448 |
 | Avg Cyclomatic | 2.9 |
 | P90 Cyclomatic | 6 |
 | Cyclomatic units | Functions: 224, module scopes: 2, templates: 0 |
@@ -59,7 +59,7 @@
 | `src/component/module/tool/delimitedText.ts` | 86.6 | 1 | 2 | 0% | 0.30 | 15.0 |
 | `src/errors/index.ts` | 91.0 | 8 | 0 | 0% | 0.30 | 13.8 |
 | `scripts/checkBrowserDecoding.ts` | 93.1 | 0 | 0 | 0% | 0.23 | 12.0 |
-| `src/component/module/connector/objectFetching.ts` | 90.3 | 1 | 1 | 0% | 0.23 | 9.0 |
+| `src/component/module/connector/objectFetching.ts` | 90.6 | 1 | 1 | 0% | 0.22 | 9.0 |
 | `src/component/module/connector/index.ts` | 87.5 | 5 | 17 | 0% | 0.03 | 8.0 |
 | `src/component/module/connector/tableSchema.ts` | 89.6 | 1 | 2 | 0% | 0.20 | 7.0 |
 | `src/component/module/connector/webLock.ts` | 91.6 | 1 | 0 | 0% | 0.31 | 7.0 |
@@ -94,8 +94,8 @@
 | `src/component/module/connector/index.ts` | 8.3 | 92 | 1756 | 0.03 | 5 | accelerating |
 | `scripts/documentEncodings.ts` | 5.2 | 8 | 93 | 0.19 | 0 | cooling |
 | `src/component/dataView/index.ts` | 4.8 | 121 | 3387 | 0.02 | 10 | stable |
+| `src/component/module/connector/objectFetching.ts` | 3.9 | 4 | 199 | 0.22 | 1 | stable |
 | `src/component/module/connector/webLock.ts` | 3.4 | 3 | 70 | 0.31 | 1 | accelerating |
-| `src/component/module/connector/objectFetching.ts` | 2.9 | 3 | 183 | 0.23 | 1 | cooling |
 | `src/component/index.ts` | 2.8 | 25 | 272 | 0.09 | 14 | cooling |
 | `scripts/checkBrowserDecoding.ts` | 2.7 | 4 | 171 | 0.23 | 0 | cooling |
 | `src/encoding/index.ts` | 2.5 | 20 | 1040 | 0.06 | 7 | stable |

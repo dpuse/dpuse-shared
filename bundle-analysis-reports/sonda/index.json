@@ -1,7 +1,7 @@
 {
   "metadata": {
     "version": "0.14.0",
-    "generatedAt": "2026-12-26T17:04:51.639Z",
+    "generatedAt": "2026-12-26T17:18:16.128Z",
     "integration": "vite",
     "sources": false,
     "gzip": true,
@@ -30,8 +30,8 @@
       "kind": "asset",
       "name": "dist/dpuse-shared.es.js",
       "type": "script",
-      "uncompressed": 83568,
-      "gzip": 20683,
+      "uncompressed": 83567,
+      "gzip": 20680,
       "brotli": 0
     },
     {
@@ -269,15 +269,15 @@
       "name": "src/component/module/connector/objectFetching.ts",
       "type": "script",
       "format": "esm",
-      "uncompressed": 3070
+      "uncompressed": 3069
     },
     {
       "kind": "chunk",
       "name": "src/component/module/connector/objectFetching.ts",
       "type": "script",
       "format": "esm",
-      "uncompressed": 1706,
-      "gzip": 711,
+      "uncompressed": 1705,
+      "gzip": 709,
       "brotli": 0,
       "parent": "dist/dpuse-shared.es.js"
     },
