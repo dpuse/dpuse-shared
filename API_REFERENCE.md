@@ -334,6 +334,7 @@ Every export, grouped by import path. This file is updated each time `npm run do
 - **`constructIssueCollector`**`()`
 - **`constructTextDecoder`**`(encodingId: string, toolConfigs: ToolConfig[])`
 - **`countReplacementCharacters`**`(text: string)`
+- **`listParserReaderConfigs`**`(parserId: string | undefined)`
 - **`listParserToolConfigs`**`(toolConfigs: ToolConfig[], dataFormatId: DataFormatId)`
 - **`loadTool`**`(toolConfigs: ToolConfig[], toolId: string)`
 - **`parseDelimitedPreview`**`(bytes: Uint8Array, options: ParsePreviewOptions, decoder: TextDecoderLike, parseWithDelimiter: ParsePreviewWithDelimiter)`
@@ -407,6 +408,7 @@ Every export, grouped by import path. This file is updated each time `npm run do
 - **`ParsePreviewWithDelimiter`**
 - **`ParserConfig`** (inferred from `parserConfigSchema`)
 - **`ParserInterface`**
+- **`ParserReaderConfig`**
 - **`ParseStreamOptions`**
 - **`ParseStreamSummary`** (extends `RetrieveRecordsSummary`)
 - **`PeriodFlowBoundariesChartVisualiserInterface`**

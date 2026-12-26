@@ -319,6 +319,7 @@ export async function* retrieveRecordsWithParser(input: {
         chunkSize: options.chunkSize,
         dataFormatId: options.dataFormatId,
         encodingId,
+        readerId: options.readerId,
         structurePath: options.structurePath,
         valueDelimiterId
     };
@@ -400,6 +401,7 @@ export async function auditObjectContentWithParser(input: {
         chunkSize: options.chunkSize,
         dataFormatId: options.dataFormatId,
         encodingId,
+        readerId: options.readerId,
         stopSignal: isStructured ? options.stopSignal : undefined,
         structurePath: options.structurePath,
         valueDelimiterId

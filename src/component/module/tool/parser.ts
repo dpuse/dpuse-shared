@@ -58,6 +58,7 @@ export interface ParseStreamOptions {
     chunkSize: number | undefined; // Records per chunk. The parser's own default when undefined.
     dataFormatId: DataFormatId;
     encodingId: string;
+    readerId?: string | undefined; // The reader the user chose, for a parser with more than one. The parser's default when undefined, or when it has no such reader.
     stopSignal?: AbortSignal | undefined; // A structured parser stops at the end of the next item and keeps its counts, unlike an abort. Delimited text is cut by the caller instead.
     structurePath?: StructurePath | undefined; // The part to read as the table, in a nested format. The top of the item when undefined. Other formats ignore it.
     valueDelimiterId: ValueDelimiterId;
