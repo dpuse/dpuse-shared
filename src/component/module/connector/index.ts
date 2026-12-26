@@ -446,6 +446,7 @@ export interface RetrieveRecordsTypedColumns {
 // What a parser could not read is passed on, because a load reports it as errors against the data view's definition, and
 // so are its uneven records.
 export interface RetrieveRecordsSummary {
+    conversionDuration?: number | undefined; // In milliseconds, the time the parser spent reading each value as its column's type. Undefined when the parser hands the values over as text.
     invalidFieldLengthCount?: number | undefined; // Records with a different number of values from the first record. Undefined when the connector does not parse.
     issueCount?: number | undefined; // Records the parser could not read, which were not retrieved. Undefined when the connector does not parse.
     issues?: SampleIssue[] | undefined; // The first 'MAX_KEPT_ISSUE_COUNT' of them, in the order found. Undefined when the connector does not parse.
@@ -453,7 +454,7 @@ export interface RetrieveRecordsSummary {
     replacementCharacterCount?: number | undefined; // '\uFFFD' characters decoding put in place of bytes the encoding cannot read. Undefined when the connector does not parse.
     startDuration?: number | undefined; // In milliseconds, the time spent getting ready to read, such as loading the parser. Undefined when the connector does not time it.
     sourceWaitDuration?: number | undefined; // In milliseconds, the time spent waiting for the item's bytes, such as while it downloads. Undefined when the connector does not time it.
-    parseDuration?: number | undefined; // In milliseconds, the parser's time, without the wait for bytes. Undefined when the connector does not parse, or does not time it.
+    parseDuration?: number | undefined; // In milliseconds, the parser's time, without the wait for bytes or 'conversionDuration'. Undefined when the connector does not parse, or does not time it.
 }
 
 export type RecordRetrievalTypeId = 'convertedColumnArray' | 'parsingRecordArray' | 'storeRecordArray';

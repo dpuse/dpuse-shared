@@ -684,6 +684,36 @@ describe('objectParsing', () => {
             expect((result.value as RetrieveRecordsSummary).sourceWaitDuration).toBeGreaterThanOrEqual(125); // The 25 ms the request took to answer, then the item's 100 ms.
         });
 
+        it('times the values a parser converts apart from its parsing', async () => {
+            vi.useFakeTimers();
+            tools.byName['rust-csv-core-parser'] = {
+                parseStream: vi.fn(async function* (sourceStream: ReadableStream<Uint8Array>): AsyncGenerator<ParsedRecordsChunk, ParseStreamSummary> {
+                    await sourceStream.getReader().read();
+                    vi.advanceTimersByTime(30); // The parser reads for 30 ms, 10 ms of it converting the values.
+                    yield { records: RECORDS, typeId: 'parsingRecordArray' };
+                    return { ...SUMMARY, conversionDuration: 10 };
+                })
+            };
+
+            const retrieval = retrieveRecordsWithParser({
+                options: RETRIEVE_OPTIONS as never,
+                requestWaitDuration: 0,
+                signal: new AbortController().signal,
+                stream: new ReadableStream<Uint8Array>({
+                    start: (controller) => {
+                        controller.close();
+                    }
+                }),
+                toolConfigs: TOOL_CONFIGS
+            });
+            await retrieval.next();
+            const result = await retrieval.next();
+            vi.useRealTimers();
+
+            expect((result.value as RetrieveRecordsSummary).conversionDuration).toBe(10);
+            expect((result.value as RetrieveRecordsSummary).parseDuration).toBeCloseTo(20, 0);
+        });
+
         it('loads the decoder for an encoding the browser cannot read while getting ready, so the parser does not wait for it', async () => {
             vi.useFakeTimers();
             delayDecoderLoad();
@@ -849,12 +879,14 @@ describe('objectParsing', () => {
         type CompleteStreamAudit = NonNullable<ConnectorUtilities['completeStreamAudit']>;
 
         // A parser that audits the values itself, and the engine's function that completes its audit.
-        function runStreamAudit(input: { completeStreamAudit?: CompleteStreamAudit; declaredColumnConfigs?: [] } = {}) {
-            const streamAudit: StreamAudit = { complete: vi.fn(), discard: vi.fn(), inferenceCounts: [], leadingRecord: ['a'], summary: SUMMARY };
+        function runStreamAudit(input: { auditDuration?: number; completeStreamAudit?: CompleteStreamAudit; declaredColumnConfigs?: []; readDuration?: number } = {}) {
+            const summary = { ...SUMMARY, auditDuration: input.auditDuration };
+            const streamAudit: StreamAudit = { complete: vi.fn(), discard: vi.fn(), inferenceCounts: [], leadingRecord: ['a'], summary };
             const auditStream = vi.fn(async function* (sourceStream: ReadableStream<Uint8Array>): AsyncGenerator<{ recordCount: number }, StreamAudit> {
                 const reader = sourceStream.getReader();
                 let result = await reader.read();
                 while (!result.done) result = await reader.read(); // Reads the stream through, as a parser does, so the audit is of the whole item.
+                if (input.readDuration != null) vi.advanceTimersByTime(input.readDuration);
                 yield { recordCount: 1 };
                 yield { recordCount: 3 };
                 return streamAudit;
@@ -909,6 +941,17 @@ describe('objectParsing', () => {
             expect(auditStream).toHaveBeenCalledTimes(1);
             expect(completeStreamAudit).toHaveBeenCalledWith(streamAudit, undefined, true, []);
             expect(parseStream).not.toHaveBeenCalled();
+        });
+
+        it('times the values a parser audits apart from its parsing', async () => {
+            vi.useFakeTimers();
+            const { audit } = runStreamAudit({ auditDuration: 20, readDuration: 30 }); // The parser reads for 30 ms, 20 ms of it auditing the values.
+
+            const { contentAuditConfig: auditConfig } = await audit;
+            vi.useRealTimers();
+
+            expect(auditConfig.parseDuration).toBeCloseTo(10, 0);
+            expect(auditConfig.columnAuditDuration).toBeCloseTo(20, 0);
         });
 
         it("discards a parser's audit when its columns cannot be described", async () => {

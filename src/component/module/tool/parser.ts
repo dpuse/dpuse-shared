@@ -68,6 +68,7 @@ export interface ParseStreamOptions {
 // A format that cannot be read past a problem, such as a JSON document with a syntax error, stops there, reports the
 // issue and is not complete.
 export interface ParseStreamSummary extends RetrieveRecordsSummary {
+    auditDuration?: number | undefined; // In milliseconds, the part of the parser's time spent auditing the values. Only from 'auditStream', where the parser audits them itself.
     byteCount: number; // Bytes read.
     commentLineCount: number; // Lines that are wholly a comment.
     emptyLineCount: number; // Lines with nothing on them.

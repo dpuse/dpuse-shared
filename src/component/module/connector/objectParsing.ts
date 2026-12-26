@@ -349,8 +349,9 @@ export async function* retrieveRecordsWithParser(input: {
         const sourceWaitDuration = timedSource.waitDuration();
         // The parser's counts of lines and bytes are for an audit, so they are not passed on. What it could not read is,
         // because a load reports it as errors against the data view's definition, and so are its uneven records.
-        const { issueCount, issues, nonUniformRecordCount, recordCount, replacementCharacterCount } = parsed.value;
+        const { conversionDuration, issueCount, issues, nonUniformRecordCount, recordCount, replacementCharacterCount } = parsed.value;
         return {
+            conversionDuration,
             invalidFieldLengthCount: nonUniformRecordCount,
             issueCount,
             issues,
@@ -358,7 +359,7 @@ export async function* retrieveRecordsWithParser(input: {
             replacementCharacterCount,
             startDuration,
             sourceWaitDuration: requestWaitDuration + sourceWaitDuration,
-            parseDuration: Math.max(0, parserReads.duration() - sourceWaitDuration)
+            parseDuration: Math.max(0, parserReads.duration() - sourceWaitDuration - (conversionDuration ?? 0)) // A parser that converts the values does so inside its reads.
         };
     } finally {
         if (!isParsingDone) await parsing.return?.(); // A receiver that stops early, or a failure, also stops the parser's read.
@@ -449,7 +450,9 @@ export async function auditObjectContentWithParser(input: {
         }
         const streamAudit = audited.value;
         ({ summary } = streamAudit);
-        parseDuration = parserReads.duration(); // The parser's time includes auditing the values, which cannot be told apart from reading them.
+        // The parser audits the values inside its reads, and says how long that took, so it counts as auditing.
+        parseDuration = parserReads.duration() - (summary.auditDuration ?? 0);
+        columnAuditDuration += summary.auditDuration ?? 0;
         completeColumns = (isComplete) => {
             try {
                 return completeStreamAudit(streamAudit, options.hasHeaders, isComplete, declaredColumnConfigs);

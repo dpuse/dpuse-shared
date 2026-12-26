@@ -23,7 +23,7 @@
 
 | Metric | Value |
 |:-------|------:|
-| Total LOC | 5402 |
+| Total LOC | 5407 |
 | Avg Cyclomatic | 2.9 |
 | P90 Cyclomatic | 6 |
 | Cyclomatic units | Functions: 223, module scopes: 2, templates: 0 |
@@ -40,9 +40,9 @@
 | File | Function | Severity | Cyclomatic | Cognitive | CRAP | Lines |
 |:-----|:---------|:---------|:-----------|:----------|:-----|:------|
 | `src/component/module/connector/objectParsing.ts:60` | `buildPreviewObjectResult` | critical | 57 **!** | 26 **!** | 57.0 **!** | 197 |
+| `src/component/module/connector/objectParsing.ts:374` | `auditObjectContentWithParser` | moderate | 15 | 20 **!** | - | 119 |
 | `src/component/module/tool/delimitedText.ts:58` | `determineValueDelimiter` | moderate | 15 | 17 **!** | - | 44 |
-| `src/component/module/connector/objectParsing.ts:373` | `auditObjectContentWithParser` | moderate | 13 | 18 **!** | - | 117 |
-| `src/component/module/connector/objectParsing.ts:670` | `<arrow>` | moderate | 10 | 17 **!** | - | 32 |
+| `src/component/module/connector/objectParsing.ts:673` | `<arrow>` | moderate | 10 | 17 **!** | - | 32 |
 | `scripts/documentEncodings.ts:17` | `rows` | moderate | 5 | 4 | 30.0 **!** | 2 |
 
 **!** marks the dimension that breached.
@@ -85,8 +85,8 @@
 
 | File | Score | Commits | Churn | Density | Fan-in | Trend |
 |:-----|:------|:--------|:------|:--------|:-------|:------|
-| `src/component/module/connector/objectParsing.ts` | 44.2 | 46 | 1771 | 0.24 | 1 | cooling |
-| `src/component/module/tool/index.ts` | 18.2 | 29 | 242 | 0.19 | 7 | accelerating |
+| `src/component/module/connector/objectParsing.ts` | 45.5 | 47 | 1823 | 0.24 | 1 | cooling |
+| `src/component/module/tool/index.ts` | 18.3 | 29 | 242 | 0.19 | 7 | accelerating |
 | `src/errors/index.ts` | 17.5 | 63 | 1232 | 0.30 | 8 | cooling |
 | `src/utilities/index.ts` | 11.9 | 22 | 800 | 0.26 | 1 | stable |
 | `src/locale/index.ts` | 10.2 | 27 | 341 | 0.36 | 5 | stable |
