@@ -170,6 +170,18 @@ function delayToolLoad(): void {
     });
 }
 
+// Where the first record to end at or after 'searchFrom' ends, worked out a character at a time: the plain way, to
+// check the audit's faster one against.
+function findRecordEnd(text: string, searchFrom: number): number {
+    let quoteIsOpen = false;
+    for (let index = 0; index < text.length; index++) {
+        const character = text[index];
+        if (character === '"') quoteIsOpen = !quoteIsOpen;
+        else if (!quoteIsOpen && index >= searchFrom && (character === '\n' || (character === '\r' && text[index + 1] !== '\n'))) return index + 1;
+    }
+    return text.length;
+}
+
 function buildStructuredAuditOptions(overrides: Partial<AuditObjectContentOptions> = {}): AuditObjectContentOptions {
     return {
         byteLimit: 100,
@@ -963,6 +975,28 @@ describe('objectParsing', () => {
             await audit;
 
             expect(parsedText()).toBe('a\r\n');
+        });
+
+        // Bytes are checked four at a time from the first whole word of a piece's buffer, so where the piece starts decides
+        // which bytes share a word.
+        it.each([0, 1, 2, 3])('finds the same end of a record when a piece starts %i bytes into its buffer', async (offset) => {
+            const text = 'ab,"c\nd""e\r\n",fgh\r\nij,klmnop,"q"\nrstuvwxyz,1\r"\n",2\n3';
+            const buffer = new Uint8Array(offset + text.length);
+            buffer.set(new TextEncoder().encode(text), offset);
+
+            for (let byteLimit = 1; byteLimit <= text.length; byteLimit++) {
+                const stream = new ReadableStream<Uint8Array>({
+                    start: (controller) => {
+                        controller.enqueue(buffer.subarray(offset));
+                        controller.close();
+                    }
+                });
+                const { audit, parsedText } = runAudit(true, stream, { byteLimit });
+
+                await audit;
+
+                expect(parsedText()).toBe(text.slice(0, findRecordEnd(text, byteLimit)));
+            }
         });
 
         it('finds the end of a record in UTF-16', async () => {

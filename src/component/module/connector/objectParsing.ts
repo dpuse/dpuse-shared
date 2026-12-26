@@ -38,6 +38,11 @@ const CARRIAGE_RETURN_BYTE = 0x0d;
 const LINE_FEED_BYTE = 0x0a;
 const QUOTE_BYTE = 0x22;
 
+// For finding the quotes in four bytes at once.
+const BYTES_PER_WORD = 4;
+const WORD_OF_LOW_BITS = 0x7f_7f_7f_7f;
+const WORD_OF_QUOTES = 0x22_22_22_22;
+
 // The most an audit hands its parser at a time. WebKit reads an item in pieces of about 18 MB, against about 2 MB in
 // Chromium, and the bytes audited are counted as the parser takes them, so a whole piece at once made the progress jump
 // in large steps and reach 100% while the parser was still reading.
@@ -651,15 +656,48 @@ function constructRecordEndFinder(encodingId: string): (bytes: Uint8Array, posit
     };
     let quoteIsOpen = false;
 
+    // Where the record ends if the byte at 'index' ends it, noting a quote that opens or closes on the way.
+    const checkByte = (bytes: Uint8Array, index: number, position: number, searchFrom: number): number | undefined => {
+        const byte = bytes[index];
+        if (byte !== QUOTE_BYTE && byte !== LINE_FEED_BYTE && byte !== CARRIAGE_RETURN_BYTE) return undefined;
+        if (unitByteCount > 1 && ((position + index) % unitByteCount !== lowByteOffset || !isOtherUnitByteZero(bytes, index - lowByteOffset))) return undefined;
+        if (byte === QUOTE_BYTE) quoteIsOpen = !quoteIsOpen;
+        else if (!quoteIsOpen && index >= searchFrom && (byte === LINE_FEED_BYTE || bytes[index + unitByteCount] !== LINE_FEED_BYTE))
+            return index + unitByteCount - lowByteOffset;
+        return undefined;
+    };
+
     return (bytes, position, searchFrom): number | undefined => {
-        for (let index = 0; index < bytes.length; index++) {
-            const byte = bytes[index];
-            if (byte !== QUOTE_BYTE && byte !== LINE_FEED_BYTE && byte !== CARRIAGE_RETURN_BYTE) continue;
-            if (unitByteCount > 1 && ((position + index) % unitByteCount !== lowByteOffset || !isOtherUnitByteZero(bytes, index - lowByteOffset))) continue;
-            if (byte === QUOTE_BYTE) quoteIsOpen = !quoteIsOpen;
-            else if (!quoteIsOpen && index >= searchFrom && (byte === LINE_FEED_BYTE || bytes[index + unitByteCount] !== LINE_FEED_BYTE))
-                return index + unitByteCount - lowByteOffset;
+        let index = 0;
+        // A whole item is checked even when it is read to its end, because a stop can come at any byte. Before
+        // 'searchFrom' no record can end, so all that matters there is whether a quote is left open, which an encoding of
+        // one-byte units lets be worked out four bytes at a time. The bytes before the first whole word of the buffer are
+        // checked one at a time, as are those from the word that holds 'searchFrom' on.
+        if (unitByteCount === 1) {
+            const headByteCount = Math.min(bytes.length, (BYTES_PER_WORD - (bytes.byteOffset % BYTES_PER_WORD)) % BYTES_PER_WORD);
+            for (; index < headByteCount; index++) {
+                const recordEnd = checkByte(bytes, index, position, searchFrom);
+                if (recordEnd !== undefined) return recordEnd;
+            }
+            const words = new Uint32Array(bytes.buffer, bytes.byteOffset + headByteCount, Math.floor((bytes.length - headByteCount) / BYTES_PER_WORD));
+            const wordCount = Math.min(words.length, Math.max(0, Math.floor((searchFrom - headByteCount) / BYTES_PER_WORD)));
+            let quoteParity = 0;
+            for (let wordIndex = 0; wordIndex < wordCount; wordIndex++) {
+                const differences = (words[wordIndex] ?? 0) ^ WORD_OF_QUOTES; // A byte of zero where the word holds a quote.
+                // The high bit of each byte that is zero, and of no other.
+                const quoteMarks = ~(((differences & WORD_OF_LOW_BITS) + WORD_OF_LOW_BITS) | differences | WORD_OF_LOW_BITS);
+                if (quoteMarks === 0) continue;
+                const quoteBits = quoteMarks >>> 7; // One bit a byte, so folding the bytes together leaves whether the count is odd.
+                quoteParity ^= quoteBits ^ (quoteBits >>> 8) ^ (quoteBits >>> 16) ^ (quoteBits >>> 24);
+            }
+            if ((quoteParity & 1) === 1) quoteIsOpen = !quoteIsOpen;
+            index += wordCount * BYTES_PER_WORD;
         }
+        for (; index < bytes.length; index++) {
+            const recordEnd = checkByte(bytes, index, position, searchFrom);
+            if (recordEnd !== undefined) return recordEnd;
+        }
+        return undefined;
     };
 }
 

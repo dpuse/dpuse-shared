@@ -23,10 +23,10 @@
 
 | Metric | Value |
 |:-------|------:|
-| Total LOC | 5364 |
+| Total LOC | 5402 |
 | Avg Cyclomatic | 2.9 |
 | P90 Cyclomatic | 6 |
-| Cyclomatic units | Functions: 222, module scopes: 2, templates: 0 |
+| Cyclomatic units | Functions: 223, module scopes: 2, templates: 0 |
 | Module-scope max cyclomatic (aggregate only) | 8 |
 | Dead Files | 1.8% |
 | Dead Exports | 0.2% |
@@ -35,18 +35,19 @@
 | Circular Deps | 0 |
 | Unused Deps | 4 |
 
-## Fallow: 4 high complexity functions
+## Fallow: 5 high complexity functions
 
 | File | Function | Severity | Cyclomatic | Cognitive | CRAP | Lines |
 |:-----|:---------|:---------|:-----------|:----------|:-----|:------|
-| `src/component/module/connector/objectParsing.ts:55` | `buildPreviewObjectResult` | critical | 57 **!** | 26 **!** | 57.0 **!** | 197 |
+| `src/component/module/connector/objectParsing.ts:60` | `buildPreviewObjectResult` | critical | 57 **!** | 26 **!** | 57.0 **!** | 197 |
 | `src/component/module/tool/delimitedText.ts:58` | `determineValueDelimiter` | moderate | 15 | 17 **!** | - | 44 |
-| `src/component/module/connector/objectParsing.ts:368` | `auditObjectContentWithParser` | moderate | 13 | 18 **!** | - | 117 |
+| `src/component/module/connector/objectParsing.ts:373` | `auditObjectContentWithParser` | moderate | 13 | 18 **!** | - | 117 |
+| `src/component/module/connector/objectParsing.ts:670` | `<arrow>` | moderate | 10 | 17 **!** | - | 32 |
 | `scripts/documentEncodings.ts:17` | `rows` | moderate | 5 | 4 | 30.0 **!** | 2 |
 
 **!** marks the dimension that breached.
 
-**57** files, **222** functions analyzed (thresholds: cyclomatic > 20, cognitive > 15, CRAP >= 30.0)
+**57** files, **223** functions analyzed (thresholds: cyclomatic > 20, cognitive > 15, CRAP >= 30.0)
 
 ### File Health Scores (25 files)
 
@@ -84,22 +85,22 @@
 
 | File | Score | Commits | Churn | Density | Fan-in | Trend |
 |:-----|:------|:--------|:------|:--------|:-------|:------|
-| `src/component/module/connector/objectParsing.ts` | 43.8 | 45 | 1712 | 0.24 | 1 | cooling |
-| `src/errors/index.ts` | 17.8 | 63 | 1232 | 0.30 | 8 | cooling |
-| `src/component/module/tool/index.ts` | 17.6 | 28 | 240 | 0.19 | 7 | accelerating |
-| `src/utilities/index.ts` | 12.1 | 22 | 800 | 0.26 | 1 | stable |
-| `src/locale/index.ts` | 10.4 | 27 | 341 | 0.36 | 5 | stable |
-| `src/component/module/tool/delimitedText.ts` | 9.2 | 8 | 185 | 0.30 | 1 | cooling |
-| `src/component/module/connector/index.ts` | 8.3 | 89 | 1736 | 0.03 | 5 | accelerating |
-| `scripts/documentEncodings.ts` | 5.6 | 8 | 93 | 0.19 | 0 | cooling |
-| `src/component/dataView/index.ts` | 4.9 | 120 | 3386 | 0.02 | 10 | stable |
+| `src/component/module/connector/objectParsing.ts` | 44.2 | 46 | 1771 | 0.24 | 1 | cooling |
+| `src/component/module/tool/index.ts` | 18.2 | 29 | 242 | 0.19 | 7 | accelerating |
+| `src/errors/index.ts` | 17.5 | 63 | 1232 | 0.30 | 8 | cooling |
+| `src/utilities/index.ts` | 11.9 | 22 | 800 | 0.26 | 1 | stable |
+| `src/locale/index.ts` | 10.2 | 27 | 341 | 0.36 | 5 | stable |
+| `src/component/module/tool/delimitedText.ts` | 9.1 | 8 | 185 | 0.30 | 1 | cooling |
+| `src/component/module/connector/index.ts` | 8.3 | 90 | 1751 | 0.03 | 5 | accelerating |
+| `scripts/documentEncodings.ts` | 5.5 | 8 | 93 | 0.19 | 0 | cooling |
+| `src/component/dataView/index.ts` | 4.8 | 120 | 3386 | 0.02 | 10 | stable |
 | `src/component/module/connector/webLock.ts` | 3.6 | 3 | 70 | 0.31 | 1 | accelerating |
-| `src/component/index.ts` | 3.0 | 25 | 272 | 0.09 | 14 | cooling |
+| `src/component/index.ts` | 2.9 | 25 | 272 | 0.09 | 14 | cooling |
 | `scripts/checkBrowserDecoding.ts` | 2.8 | 4 | 171 | 0.23 | 0 | cooling |
 | `src/encoding/index.ts` | 2.6 | 20 | 1040 | 0.06 | 7 | stable |
 | `vite.config.ts` | 1.2 | 36 | 229 | 0.02 | 0 | stable |
-| `src/component/module/engine/index.ts` | 1.0 | 12 | 109 | 0.03 | 2 | stable |
 | `src/component/module/presenter/index.ts` | 1.0 | 18 | 171 | 0.03 | 1 | stable |
+| `src/component/module/engine/index.ts` | 0.9 | 12 | 109 | 0.03 | 2 | stable |
 | `src/schema.ts` | 0.8 | 5 | 24 | 0.18 | 6 | cooling |
 
 *8 files excluded (< 3 commits)*
