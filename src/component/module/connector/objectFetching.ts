@@ -20,9 +20,11 @@ interface UserAgentData {
 
 // ── Constants ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-// An object is fetched 16 MiB at a time where the browser would otherwise hold all of it. One range is fetched ahead of
-// the reader, so at most two ranges, 32 MiB, are held.
+// An object is fetched 16 MiB at a time where the browser would otherwise hold all of it. Three ranges are fetched at
+// once ahead of the reader, so a reader faster than one download is not left waiting for the next range. At most four
+// ranges, 64 MiB, are held: the one being read and the three ahead of it.
 const RANGE_BYTE_COUNT = 16_777_216;
+const RANGES_AHEAD_COUNT = 3;
 const RANGE_NOT_SATISFIABLE_STATUS = 416;
 
 // ── Actions ──────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -31,12 +33,14 @@ const RANGE_NOT_SATISFIABLE_STATUS = 416;
 // pauses a download while the page is not reading it, so there the object is fetched in one request. Firefox and WebKit,
 // which every browser on iOS uses, download a response as fast as the network allows and hold the unread bytes in
 // memory, about 1.5 times the size of a 200 MB file in Safari. Elsewhere, then, the object is fetched a range at a time.
-// Each range the reader takes starts the fetch of the one after it, so that range downloads while the reader works. A
-// range fetched only when asked for left the reader waiting for the whole download: 4.5 seconds of a 13 second audit of
-// a 190 MB file on an iPhone. The object ends at the first range that comes back short, or that starts past the end, so
+// Once the reader takes the first range, the next three are fetched at once, and each range it takes after that starts
+// the fetch of one more, so three download while the reader works. A range fetched only when asked for left the reader
+// waiting for the whole download: 4.5 seconds of a 13 second audit of a 190 MB file on an iPhone. One fetched ahead
+// still left it waiting over 2 seconds. Nothing is fetched ahead of the first range, so an object that fits in it takes
+// one request. The object ends at the first range that comes back short, or that starts past the end, so
 // a server that does not let the page read 'Content-Range' still works. A server that ignores ranges sends the whole
 // object in one response, which is read as it is. Aborting the signal stops the fetch and the reading of the stream it
-// returns, and cancelling the stream stops the range being fetched ahead.
+// returns, and cancelling the stream stops the ranges being fetched ahead.
 export async function fetchObjectContentStream(url: string, options: FetchObjectContentStreamOptions): Promise<ReadableStream<Uint8Array>> {
     if (doesFetchPauseUnreadDownloads()) {
         const response = await fetch(url, { headers: options.headers ?? {}, signal: options.signal });
@@ -47,27 +51,35 @@ export async function fetchObjectContentStream(url: string, options: FetchObject
     const rangeOptions = { ...options, signal: AbortSignal.any([options.signal, readAhead.signal]) };
     const firstResponse = await fetchObjectRange(url, 0, rangeOptions);
     if (firstResponse.status !== 206 && firstResponse.status !== RANGE_NOT_SATISFIABLE_STATUS) return establishResponseBody(firstResponse, options);
-    let nextOffset = 0;
-    let pendingRange = holdObjectRange(Promise.resolve(firstResponse), options);
+    let nextOffset = RANGE_BYTE_COUNT;
+    const pendingRanges = [holdObjectRange(Promise.resolve(firstResponse), options)];
     return new ReadableStream<Uint8Array>(
         {
             pull: async (controller): Promise<void> => {
-                const heldRange = await pendingRange;
-                if ('error' in heldRange) throw heldRange.error;
-                const { bytes } = heldRange;
+                const heldRange = await pendingRanges.shift();
+                if (heldRange != null && 'error' in heldRange) {
+                    readAhead.abort(); // The ranges after a failed one are never read.
+                    throw heldRange.error;
+                }
+                const bytes = heldRange?.bytes;
                 if (bytes != null && bytes.length > 0) controller.enqueue(bytes);
                 if (bytes == null || bytes.length < RANGE_BYTE_COUNT) {
+                    readAhead.abort(); // The ranges fetched ahead start past the object's end.
                     controller.close();
                     return;
                 }
-                nextOffset += bytes.length;
-                pendingRange = holdObjectRange(fetchObjectRange(url, nextOffset, rangeOptions), options);
+                // Each range starts where a full one before it ends. One that turns out to start past the end comes
+                // back empty, and is never reached, because the short range before it ends the object.
+                while (pendingRanges.length < RANGES_AHEAD_COUNT) {
+                    pendingRanges.push(holdObjectRange(fetchObjectRange(url, nextOffset, rangeOptions), options));
+                    nextOffset += RANGE_BYTE_COUNT;
+                }
             },
             cancel: (): void => {
                 readAhead.abort();
             }
         },
-        { highWaterMark: 0 } // Takes a range only when the reader asks, so no more than one is fetched ahead.
+        { highWaterMark: 0 } // Takes a range only when the reader asks, so no more than three are fetched ahead.
     );
 }
 

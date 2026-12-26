@@ -28,7 +28,7 @@ describe('fetchObjectContentStream', () => {
         expect(fetchMock).toHaveBeenCalledExactlyOnceWith(OBJECT_URL, { headers: { Authorization: 'Bearer token' }, signal: expect.any(AbortSignal) as AbortSignal });
     });
 
-    it('fetches a range at a time elsewhere, and the next one as the reader takes each', async () => {
+    it('fetches a range at a time elsewhere, three at once ahead of the reader, and one more as the reader takes each', async () => {
         const fetchMock = stubRangeFetch(RANGE_BYTE_COUNT * 2 + 3);
         const stream = await fetchObjectContentStream(OBJECT_URL, buildOptions({ headers: { Authorization: 'Bearer token' } }));
         const reader = stream.getReader();
@@ -41,20 +41,36 @@ describe('fetchObjectContentStream', () => {
         });
         const firstRead = await reader.read();
         expect(firstRead.value?.length).toBe(RANGE_BYTE_COUNT);
-        expect(fetchMock).toHaveBeenCalledTimes(2); // The second range is fetched while the reader works on the first.
-        expect(fetchMock).toHaveBeenLastCalledWith(OBJECT_URL, expect.objectContaining({ headers: { Authorization: 'Bearer token', Range: 'bytes=16777216-33554431' } }));
+        expect(fetchMock).toHaveBeenCalledTimes(4); // The next three ranges are fetched while the reader works on the first.
+        expect(fetchMock).toHaveBeenNthCalledWith(2, OBJECT_URL, expect.objectContaining({ headers: { Authorization: 'Bearer token', Range: 'bytes=16777216-33554431' } }));
+        expect(fetchMock).toHaveBeenNthCalledWith(3, OBJECT_URL, expect.objectContaining({ headers: { Authorization: 'Bearer token', Range: 'bytes=33554432-50331647' } }));
+        expect(fetchMock).toHaveBeenNthCalledWith(4, OBJECT_URL, expect.objectContaining({ headers: { Authorization: 'Bearer token', Range: 'bytes=50331648-67108863' } }));
         const secondRead = await reader.read();
         expect(secondRead.value?.length).toBe(RANGE_BYTE_COUNT);
-        expect(fetchMock).toHaveBeenLastCalledWith(OBJECT_URL, expect.objectContaining({ headers: { Authorization: 'Bearer token', Range: 'bytes=33554432-50331647' } }));
+        expect(fetchMock).toHaveBeenCalledTimes(5); // One more, so three are still ahead of the reader.
+        expect(fetchMock).toHaveBeenLastCalledWith(OBJECT_URL, expect.objectContaining({ headers: { Authorization: 'Bearer token', Range: 'bytes=67108864-83886079' } }));
         const thirdRead = await reader.read();
         expect(thirdRead.value?.length).toBe(3);
         const lastRead = await reader.read();
         expect(lastRead.done).toBe(true);
-        expect(fetchMock).toHaveBeenCalledTimes(3);
+        expect(fetchMock).toHaveBeenCalledTimes(5); // The short range ends the object, so nothing more is fetched.
     });
 
-    it('fetches no more than one range ahead of the reader', async () => {
-        const fetchMock = stubRangeFetch(RANGE_BYTE_COUNT * 4);
+    it('fetches nothing ahead of the first range until the reader takes it, so a small object takes one request', async () => {
+        const fetchMock = stubRangeFetch(RANGE_BYTE_COUNT - 1);
+        const stream = await fetchObjectContentStream(OBJECT_URL, buildOptions());
+        const reader = stream.getReader();
+
+        expect(fetchMock).toHaveBeenCalledOnce();
+        const firstRead = await reader.read();
+        expect(firstRead.value?.length).toBe(RANGE_BYTE_COUNT - 1);
+        const lastRead = await reader.read();
+        expect(lastRead.done).toBe(true);
+        expect(fetchMock).toHaveBeenCalledOnce();
+    });
+
+    it('fetches no more than three ranges ahead of the reader', async () => {
+        const fetchMock = stubRangeFetch(RANGE_BYTE_COUNT * 8);
         const stream = await fetchObjectContentStream(OBJECT_URL, buildOptions());
         const reader = stream.getReader();
 
@@ -63,20 +79,20 @@ describe('fetchObjectContentStream', () => {
             setTimeout(resolve, 0); // Time for a further range to be fetched, were one going to be.
         });
 
-        expect(fetchMock).toHaveBeenCalledTimes(2);
+        expect(fetchMock).toHaveBeenCalledTimes(4);
     });
 
-    it('stops the range being fetched ahead when the stream is cancelled', async () => {
-        const fetchMock = stubRangeFetch(RANGE_BYTE_COUNT * 4);
+    it('stops the ranges being fetched ahead when the stream is cancelled', async () => {
+        const fetchMock = stubRangeFetch(RANGE_BYTE_COUNT * 8);
         const stream = await fetchObjectContentStream(OBJECT_URL, buildOptions());
         const reader = stream.getReader();
 
         await reader.read();
-        const aheadSignal = (fetchMock.mock.lastCall?.[1] as RequestInit).signal;
-        expect(aheadSignal?.aborted).toBe(false);
+        const aheadSignals = fetchMock.mock.calls.slice(1).map((call) => (call[1] as RequestInit).signal);
+        expect(aheadSignals.map((signal) => signal?.aborted)).toEqual([false, false, false]);
         await reader.cancel();
 
-        expect(aheadSignal?.aborted).toBe(true);
+        expect(aheadSignals.map((signal) => signal?.aborted)).toEqual([true, true, true]);
     });
 
     it('raises a failure in a range fetched ahead only when the reader asks for that range', async () => {
@@ -99,7 +115,7 @@ describe('fetchObjectContentStream', () => {
         expect(firstRead.value?.length).toBe(RANGE_BYTE_COUNT);
         const lastRead = await reader.read();
         expect(lastRead.done).toBe(true);
-        expect(fetchMock).toHaveBeenCalledTimes(2);
+        expect(fetchMock).toHaveBeenCalledTimes(4); // The first range and the three fetched ahead of it, which all start past the end.
     });
 
     it('ends an empty object at once', async () => {
