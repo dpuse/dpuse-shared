@@ -81,20 +81,21 @@
 
 **Average maintainability index:** 92.1/100
 
-### Hotspots (17 files, since 12 months)
+### Hotspots (18 files, since 12 months)
 
 | File | Score | Commits | Churn | Density | Fan-in | Trend |
 |:-----|:------|:--------|:------|:--------|:-------|:------|
 | `src/component/module/connector/objectParsing.ts` | 46.3 | 49 | 1834 | 0.24 | 1 | cooling |
-| `src/component/module/tool/index.ts` | 18.5 | 30 | 264 | 0.19 | 7 | accelerating |
+| `src/component/module/tool/index.ts` | 18.6 | 30 | 264 | 0.19 | 7 | accelerating |
 | `src/errors/index.ts` | 16.8 | 63 | 1232 | 0.30 | 8 | cooling |
 | `src/utilities/index.ts` | 11.4 | 22 | 800 | 0.26 | 1 | stable |
 | `src/locale/index.ts` | 9.9 | 27 | 341 | 0.36 | 5 | stable |
 | `src/component/module/tool/delimitedText.ts` | 8.7 | 8 | 185 | 0.30 | 1 | cooling |
 | `src/component/module/connector/index.ts` | 8.3 | 92 | 1756 | 0.03 | 5 | accelerating |
-| `scripts/documentEncodings.ts` | 5.3 | 8 | 93 | 0.19 | 0 | cooling |
+| `scripts/documentEncodings.ts` | 5.2 | 8 | 93 | 0.19 | 0 | cooling |
 | `src/component/dataView/index.ts` | 4.8 | 121 | 3387 | 0.02 | 10 | stable |
 | `src/component/module/connector/webLock.ts` | 3.4 | 3 | 70 | 0.31 | 1 | accelerating |
+| `src/component/module/connector/objectFetching.ts` | 2.9 | 3 | 183 | 0.23 | 1 | cooling |
 | `src/component/index.ts` | 2.8 | 25 | 272 | 0.09 | 14 | cooling |
 | `scripts/checkBrowserDecoding.ts` | 2.7 | 4 | 171 | 0.23 | 0 | cooling |
 | `src/encoding/index.ts` | 2.5 | 20 | 1040 | 0.06 | 7 | stable |
@@ -103,7 +104,7 @@
 | `src/component/module/presenter/index.ts` | 0.9 | 18 | 171 | 0.03 | 1 | stable |
 | `src/schema.ts` | 0.8 | 5 | 24 | 0.18 | 6 | cooling |
 
-*8 files excluded (< 3 commits)*
+*7 files excluded (< 3 commits)*
 
 ### Hidden Change Coupling (14 pairs, since 12 months)
 

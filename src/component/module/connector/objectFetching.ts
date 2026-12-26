@@ -20,11 +20,11 @@ interface UserAgentData {
 
 // ── Constants ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-// An object is fetched 16 MiB at a time where the browser would otherwise hold all of it. Three ranges are fetched at
-// once ahead of the reader, so a reader faster than one download is not left waiting for the next range. At most four
-// ranges, 64 MiB, are held: the one being read and the three ahead of it.
+// An object is fetched 16 MiB at a time where the browser would otherwise hold all of it. Six ranges are fetched at
+// once ahead of the reader, so a reader faster than one download is not left waiting for the next range. At most seven
+// ranges, 112 MiB, are held: the one being read and the six ahead of it.
 const RANGE_BYTE_COUNT = 16_777_216;
-const RANGES_AHEAD_COUNT = 3;
+const RANGES_AHEAD_COUNT = 6;
 const RANGE_NOT_SATISFIABLE_STATUS = 416;
 
 // ── Actions ──────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -33,10 +33,10 @@ const RANGE_NOT_SATISFIABLE_STATUS = 416;
 // pauses a download while the page is not reading it, so there the object is fetched in one request. Firefox and WebKit,
 // which every browser on iOS uses, download a response as fast as the network allows and hold the unread bytes in
 // memory, about 1.5 times the size of a 200 MB file in Safari. Elsewhere, then, the object is fetched a range at a time.
-// Once the reader takes the first range, the next three are fetched at once, and each range it takes after that starts
-// the fetch of one more, so three download while the reader works. A range fetched only when asked for left the reader
+// Once the reader takes the first range, the next six are fetched at once, and each range it takes after that starts
+// the fetch of one more, so six download while the reader works. A range fetched only when asked for left the reader
 // waiting for the whole download: 4.5 seconds of a 13 second audit of a 190 MB file on an iPhone. One fetched ahead
-// still left it waiting over 2 seconds. Nothing is fetched ahead of the first range, so an object that fits in it takes
+// still left it waiting over 2 seconds, and three about half that. Nothing is fetched ahead of the first range, so an object that fits in it takes
 // one request. The object ends at the first range that comes back short, or that starts past the end, so
 // a server that does not let the page read 'Content-Range' still works. A server that ignores ranges sends the whole
 // object in one response, which is read as it is. Aborting the signal stops the fetch and the reading of the stream it
@@ -79,7 +79,7 @@ export async function fetchObjectContentStream(url: string, options: FetchObject
                 readAhead.abort();
             }
         },
-        { highWaterMark: 0 } // Takes a range only when the reader asks, so no more than three are fetched ahead.
+        { highWaterMark: 0 } // Takes a range only when the reader asks, so no more than six are fetched ahead.
     );
 }
 
