@@ -170,8 +170,8 @@ Every export, grouped by import path. This file is updated each time `npm run do
 
 - **`acquireWebLock`**`(name: string, options?: AcquireWebLockOptions)`
 - **`addLocalFolder`**`(handle: FileSystemDirectoryHandle)`
-- **`auditObjectContentWithParser`**`(input: { completeStreamAudit?: ConnectorUtilities['completeStreamAudit']; constructColumnAuditor: ConnectorUtilities['constructColumnAuditor']; declaredColumnConfigs?: DeclaredColumnConfig[] | undefined; onProgress: (recordCount: number, byteCount: number) => void; options: AuditObjectContentOptions; requestWaitDuration: number; signal: AbortSignal; stream: ReadableStream<Uint8Array>; toolConfigs: ToolConfig[]; })`
-- **`buildPreviewObjectResult`**`(input: { asAt: number; declaredColumnConfigs?: DeclaredColumnConfig[] | undefined; declaredReadingConfig?: DeclaredReadingConfig | undefined; filePreview: FilePreviewResult; inferDataTypes: ConnectorUtilities['inferDataTypes']; readingChoiceConfig: ReadingChoiceConfig | undefined; // The previewer has already decoded the text with the chosen encoding. sourceWaitDuration: number; // The connector's wait for data before the preview, such as fetching the item's resource. The previewer's own fetch is added to it. startDuration: number; // The connector's time getting ready before the preview, such as loading the file previewer. The previewer's load of its decoder and loading the parsers are added to it. startedAt: number; // From 'performance.now()', before the item was fetched. toolConfigs: ToolConfig[]; })`
+- **`auditObjectContentWithParser`**`(input: { declaredColumnConfigs?: DeclaredColumnConfig[] | undefined; onProgress: (recordCount: number, byteCount: number) => void; options: AuditObjectContentOptions; requestWaitDuration: number; signal: AbortSignal; stream: ReadableStream<Uint8Array>; toolConfigs: ToolConfig[]; })`
+- **`buildPreviewObjectResult`**`(input: { asAt: number; declaredColumnConfigs?: DeclaredColumnConfig[] | undefined; declaredReadingConfig?: DeclaredReadingConfig | undefined; filePreview: FilePreviewResult; readingChoiceConfig: ReadingChoiceConfig | undefined; // The previewer has already decoded the text with the chosen encoding. sourceWaitDuration: number; // The connector's wait for data before the preview, such as fetching the item's resource. The previewer's own fetch is added to it. startDuration: number; // The connector's time getting ready before the preview, such as loading the file previewer. The previewer's load of its decoder and loading the parsers are added to it. startedAt: number; // From 'performance.now()', before the item was fetched. toolConfigs: ToolConfig[]; })`
 - **`constructConnectorCategoryConfig`**`(id: string, localeId?: LocaleId)`
 - **`constructConnectorItemTypeConfig`**`(id: string, localeId?: LocaleId)`
 - **`constructConnectorUsageConfig`**`(id: string, localeId?: LocaleId)`
@@ -338,6 +338,7 @@ Every export, grouped by import path. This file is updated each time `npm run do
 - **`findValueDelimiterIssue`**`(parserConfig: ParserConfig | undefined, delimiters: string[])`
 - **`listParserReaderConfigs`**`(parserId: string | undefined)`
 - **`listParserToolConfigs`**`(toolConfigs: ToolConfig[], dataFormatId: DataFormatId)`
+- **`loadReaderShared`**`(toolConfigs: ToolConfig[])`
 - **`loadTool`**`(toolConfigs: ToolConfig[], toolId: string)`
 - **`parseDelimitedPreview`**`(bytes: Uint8Array, options: ParsePreviewOptions, decoder: TextDecoderLike, parseWithDelimiter: ParsePreviewWithDelimiter)`
     > Reads delimited text for a preview: detects its record delimiter, and which of the candidate value delimiters splits it best. The value delimiter is undefined when the text is not delimited: the best one found does not split most records into the same number of values, more than one, as a table's rows would be. The records parsed with it are still returned, so the text can be shown as a table if the user chooses. A delimiter whose parse has issues is only used when every delimiter's does, because a wrong delimiter can itself cause a quote error. Then the one with the fewest issues is used, the first on a tie, and its issues are returned, so the user learns why the text cannot be read. The bytes are decoded once, with a decoder the parser builds as its 'parseStream' does, both to find the record delimiter and for a parser that reads text.
@@ -418,6 +419,7 @@ Every export, grouped by import path. This file is updated each time `npm run do
 - **`PolarChartVisualiserInterface`**
 - **`RangeChartOptions`**
 - **`RangeChartVisualiserInterface`**
+- **`ReaderSharedInterface`**
 - **`RenderVisual`**
 - **`ReversibleMarkdownParserInterface`** (extends `MarkdownParserInterface`)
 - **`SankeyDiagramData`**
@@ -427,6 +429,7 @@ Every export, grouped by import path. This file is updated each time `npm run do
 - **`SankeyDiagramVisualiserInterface`**
 - **`StreamAudit`**
 - **`StreamAuditColumn`** (extends `Partial<Omit<ColumnAuditConfig, 'hasMissingValues' | 'label' | 'leadingInferenceCounts'>>`)
+- **`StreamAuditor`**
 - **`StreamAuditResult`**
 - **`StructureCheckpoint`**
 - **`StructureContainerKindId`**
