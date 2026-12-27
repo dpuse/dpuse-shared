@@ -1,6 +1,6 @@
 {
     "name": "@dpuse/dpuse-shared",
-    "version": "1.0.300",
+    "version": "1.0.301",
     "private": false,
     "description": "Common constants, types and utilities used across DPUse projects.",
     "license": "MIT",
@@ -64,7 +64,7 @@
         "valibot": "^1.6.0"
     },
     "devDependencies": {
-        "@dpuse/dpuse-development": "^1.1.129",
+        "@dpuse/dpuse-development": "^1.1.131",
         "@dpuse/eslint-config-dpuse": "^1.1.112",
         "@tanstack/oracles": "^0.0.11",
         "@types/node": "^26.6.12",
@@ -72,7 +72,7 @@
         "@vitest/coverage-v8": "^5.1.2",
         "eslint": "^10.17.0",
         "fake-indexeddb": "^6.2.9",
-        "fallow": "^4.0.1",
+        "fallow": "^4.1.0",
         "fast-check": "^4.11.1",
         "iconv-lite": "1.0.0-beta.1",
         "jschardet": "^4.1.0",

@@ -84,24 +84,24 @@
 
 | File | Score | Commits | Churn | Density | Fan-in | Trend |
 |:-----|:------|:--------|:------|:--------|:-------|:------|
-| `src/component/module/connector/objectParsing.ts` | 46.7 | 50 | 1935 | 0.24 | 1 | cooling |
-| `src/component/module/tool/index.ts` | 24.4 | 32 | 318 | 0.23 | 7 | accelerating |
-| `src/errors/index.ts` | 16.3 | 60 | 1193 | 0.30 | 8 | cooling |
-| `src/utilities/index.ts` | 11.2 | 22 | 800 | 0.26 | 1 | stable |
-| `src/component/module/connector/index.ts` | 11.1 | 93 | 1768 | 0.04 | 6 | accelerating |
-| `src/locale/index.ts` | 9.7 | 27 | 341 | 0.36 | 5 | stable |
-| `src/component/module/tool/delimitedText.ts` | 8.6 | 8 | 185 | 0.30 | 1 | cooling |
-| `src/component/dataView/index.ts` | 7.2 | 121 | 3419 | 0.03 | 11 | stable |
-| `scripts/documentEncodings.ts` | 5.2 | 8 | 93 | 0.19 | 0 | cooling |
-| `src/component/module/connector/objectFetching.ts` | 5.0 | 5 | 222 | 0.22 | 1 | stable |
-| `src/component/module/connector/webLock.ts` | 3.4 | 3 | 70 | 0.31 | 1 | accelerating |
+| `src/component/module/connector/objectParsing.ts` | 47.0 | 51 | 1937 | 0.24 | 1 | stable |
+| `src/component/module/tool/index.ts` | 25.1 | 33 | 340 | 0.23 | 7 | accelerating |
+| `src/errors/index.ts` | 16.0 | 60 | 1193 | 0.30 | 8 | cooling |
+| `src/component/module/connector/index.ts` | 11.1 | 94 | 1770 | 0.04 | 6 | accelerating |
+| `src/utilities/index.ts` | 11.0 | 22 | 800 | 0.26 | 1 | stable |
+| `src/locale/index.ts` | 9.5 | 27 | 341 | 0.36 | 5 | stable |
+| `src/component/module/tool/delimitedText.ts` | 8.4 | 8 | 185 | 0.30 | 1 | cooling |
+| `src/component/dataView/index.ts` | 7.2 | 122 | 3420 | 0.03 | 11 | stable |
+| `scripts/documentEncodings.ts` | 5.1 | 8 | 93 | 0.19 | 0 | cooling |
+| `src/component/module/connector/objectFetching.ts` | 4.9 | 5 | 222 | 0.22 | 1 | stable |
+| `src/component/module/connector/webLock.ts` | 3.3 | 3 | 70 | 0.31 | 1 | accelerating |
 | `src/component/index.ts` | 2.7 | 24 | 262 | 0.09 | 14 | stable |
 | `scripts/checkBrowserDecoding.ts` | 2.6 | 4 | 171 | 0.23 | 0 | cooling |
 | `src/encoding/index.ts` | 2.4 | 20 | 1040 | 0.06 | 7 | stable |
 | `vite.config.ts` | 1.1 | 36 | 229 | 0.02 | 0 | stable |
 | `src/component/module/engine/index.ts` | 0.9 | 12 | 109 | 0.03 | 2 | stable |
 | `src/component/module/presenter/index.ts` | 0.9 | 18 | 171 | 0.03 | 1 | stable |
-| `src/schema.ts` | 0.8 | 5 | 24 | 0.18 | 6 | cooling |
+| `src/schema.ts` | 0.7 | 5 | 24 | 0.18 | 6 | cooling |
 
 *7 files excluded (< 3 commits)*
 
