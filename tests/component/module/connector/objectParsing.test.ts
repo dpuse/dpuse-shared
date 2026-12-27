@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { constructTextDecoder } from '@/component/module/tool';
 import { loadTool } from '@/component/module/tool';
 import { parseSampleRecords } from '@/component/module/connector';
-import type { AuditObjectContentOptions, ConnectorUtilities, ParsedRecordsChunk, RetrieveRecordsSummary } from '@/component/module/connector';
+import type { AuditObjectContentOptions, ParsedRecordsChunk, RetrieveRecordsSummary } from '@/component/module/connector';
 import { auditObjectContentWithParser, buildPreviewObjectResult, countPreviewLines, indexObjectStructureWithParser } from '@/component/module/connector';
 import type { ConvertedRecordsChunk, FilePreviewResult, ParseStreamSummary, StreamAudit, StructureIndex, ToolConfig } from '@/component/module/tool';
 import { listObjectStructureEntriesWithParser, retrieveRecordsWithParser } from '@/component/module/connector';
@@ -16,9 +16,12 @@ import type { ParsedRecord, ReadingChoiceConfig } from '@/component/dataView';
 // Tools are loaded from the network, so each test supplies the ones it needs, by the id 'loadTool' takes. The decoder
 // tool is one of them, so a test times its load through 'constructTextDecoder'.
 const tools = vi.hoisted((): { byName: Record<string, unknown> } => ({ byName: {} }));
+// The shared reader library is loaded from the network too. A test says what its functions return.
+const readerShared = vi.hoisted(() => ({ completeStreamAudit: vi.fn(), inferDataTypes: vi.fn() }));
 vi.mock('@/component/module/tool', async (importOriginal) => ({
     ...(await importOriginal<object>()),
     constructTextDecoder: vi.fn(() => Promise.resolve(new TextDecoder())),
+    loadReaderShared: vi.fn(() => Promise.resolve(readerShared)),
     loadTool: vi.fn((_toolConfigs: unknown, name: string) => Promise.resolve(tools.byName[name]))
 }));
 
@@ -134,14 +137,26 @@ async function retrieveFirstChunk(tool: object, options: object): Promise<unknow
 }
 
 const INFERENCE_SUMMARY = { columnConfigs: [{ id: 'a' }], hasHeaders: true };
-const inferDataTypes = vi.fn(() => INFERENCE_SUMMARY);
+const { inferDataTypes } = readerShared;
+inferDataTypes.mockImplementation(() => INFERENCE_SUMMARY);
+
+// What a parser hands back from 'auditStream', for the shared reader library to describe the columns from.
+function buildStreamAudit(summary: ParseStreamSummary): StreamAudit {
+    return { complete: vi.fn(), discard: vi.fn(), inferenceCounts: [], leadingRecord: ['a'], summary };
+}
+
+// A parser's audit of an item with no records, which returns its audit a turn later, as a parser reading a stream does.
+async function* buildAuditing(streamAudit: StreamAudit): AsyncGenerator<{ recordCount: number }, StreamAudit> {
+    await Promise.resolve();
+    yield* [];
+    return streamAudit;
+}
 
 function buildPreviewInput(filePreview: FilePreviewResult, choices: Partial<ReadingChoiceConfig> = {}, toolConfigs = TOOL_CONFIGS): Parameters<typeof buildPreviewObjectResult>[0] {
     const readingChoiceConfig = { dataFormatId: undefined, encodingId: undefined, hasHeaders: undefined, parserId: undefined, valueDelimiterId: undefined, ...choices };
     return {
         asAt: 1000,
         filePreview,
-        inferDataTypes: inferDataTypes as never,
         readingChoiceConfig,
         sourceWaitDuration: 0,
         startDuration: 0,
@@ -266,6 +281,7 @@ describe('objectParsing', () => {
     afterEach(() => {
         tools.byName = {};
         inferDataTypes.mockClear();
+        readerShared.completeStreamAudit.mockReset().mockReturnValue({ columnConfigs: [], hasHeaders: false });
     });
 
     describe('buildPreviewObjectResult', () => {
@@ -805,23 +821,23 @@ describe('objectParsing', () => {
             auditOptions: { byteLimit?: number; encodingId?: string; stopSignal?: AbortSignal } = {},
             auditedHasHeaders = hasHeaders === true // What the auditor finds. It checks again when the preview found no header.
         ) {
-            const columnAuditor = { auditRecords: vi.fn(), completeAudit: vi.fn().mockReturnValue({ columnConfigs: [{ id: 'a' }], hasHeaders: auditedHasHeaders }) };
+            readerShared.completeStreamAudit.mockReturnValue({ columnConfigs: [{ id: 'a' }], hasHeaders: auditedHasHeaders });
+            const streamAudit = buildStreamAudit(SUMMARY);
             const parsedBytes: number[] = [];
-            const parseStream = vi.fn(async function* (sourceStream: ReadableStream<Uint8Array>): AsyncGenerator<ParsedRecordsChunk, ParseStreamSummary> {
+            const auditStream = vi.fn(async function* (sourceStream: ReadableStream<Uint8Array>): AsyncGenerator<{ recordCount: number }, StreamAudit> {
                 const reader = sourceStream.getReader();
                 let result = await reader.read();
                 while (!result.done) {
                     parsedBytes.push(...result.value); // Reads the stream through, as a parser does.
                     result = await reader.read();
                 }
-                yield { records: RECORDS, typeId: 'parsingRecordArray' };
-                yield { records: [...RECORDS, ...RECORDS], typeId: 'parsingRecordArray' };
-                return SUMMARY;
+                yield { recordCount: 1 };
+                yield { recordCount: 2 };
+                return streamAudit;
             });
-            tools.byName['rust-csv-core-parser'] = { parseStream };
+            tools.byName['rust-csv-core-parser'] = { auditStream };
             const onProgress = vi.fn();
             const audit = auditObjectContentWithParser({
-                constructColumnAuditor: vi.fn().mockReturnValue(columnAuditor),
                 onProgress,
                 options: {
                     chunkSize: undefined,
@@ -838,16 +854,15 @@ describe('objectParsing', () => {
                 stream,
                 toolConfigs: TOOL_CONFIGS
             });
-            return { audit, columnAuditor, onProgress, parsedText: (): string => new TextDecoder().decode(new Uint8Array(parsedBytes)) };
+            return { audit, onProgress, parsedText: (): string => new TextDecoder().decode(new Uint8Array(parsedBytes)), streamAudit };
         }
 
         it('reports the issues and unreadable characters its parser found in all it read', async () => {
             const issue = { id: 'CSV_QUOTE_NOT_CLOSED', lineNumber: 250_113, severityId: 'error' };
             const summary = { ...SUMMARY, issueCount: 12, issues: [issue], replacementCharacterCount: 37 } as unknown as ParseStreamSummary;
-            tools.byName['rust-csv-core-parser'] = { parseStream: vi.fn(() => buildParsing(summary)) };
+            tools.byName['rust-csv-core-parser'] = { auditStream: vi.fn(() => buildAuditing(buildStreamAudit(summary))) };
 
             const { contentAuditConfig } = await auditObjectContentWithParser({
-                constructColumnAuditor: vi.fn().mockReturnValue({ auditRecords: vi.fn(), completeAudit: vi.fn().mockReturnValue({ columnConfigs: [], hasHeaders: false }) }),
                 onProgress: vi.fn(),
                 options: { chunkSize: undefined, dataFormatId: 'dtv', encodingId: 'utf-8', hasHeaders: false, parserId: undefined, path: '/a.csv', valueDelimiterId: ',' } as never,
                 requestWaitDuration: 0,
@@ -863,8 +878,8 @@ describe('objectParsing', () => {
             expect(contentAuditConfig).toMatchObject({ issueCount: 12, issues: [issue], replacementCharacterCount: 37 });
         });
 
-        it("audits each chunk's records, reports progress, and describes the columns and counts", async () => {
-            const { audit, columnAuditor, onProgress } = runAudit(true);
+        it('reports progress as the parser audits, and describes the columns and counts', async () => {
+            const { audit, onProgress } = runAudit(true);
 
             const { contentAuditConfig: auditConfig, hasHeaders } = await audit;
 
@@ -882,19 +897,15 @@ describe('objectParsing', () => {
                 recordCount: 3,
                 replacementCharacterCount: 0
             });
-            expect(columnAuditor.auditRecords).toHaveBeenCalledTimes(2);
             expect(onProgress.mock.calls).toEqual([
                 [1, 0],
                 [2, 0]
             ]);
         });
 
-        type CompleteStreamAudit = NonNullable<ConnectorUtilities['completeStreamAudit']>;
-
-        // A parser that audits the values itself, and the engine's function that completes its audit.
-        function runStreamAudit(input: { auditDuration?: number; completeStreamAudit?: CompleteStreamAudit; declaredColumnConfigs?: []; readDuration?: number; readerId?: string } = {}) {
-            const summary = { ...SUMMARY, auditDuration: input.auditDuration };
-            const streamAudit: StreamAudit = { complete: vi.fn(), discard: vi.fn(), inferenceCounts: [], leadingRecord: ['a'], summary };
+        // A parser's audit of a whole item, and the shared reader library's function that completes it.
+        function runStreamAudit(input: { auditDuration?: number; declaredColumnConfigs?: []; readDuration?: number; readerId?: string } = {}) {
+            const streamAudit = buildStreamAudit({ ...SUMMARY, auditDuration: input.auditDuration });
             const auditStream = vi.fn(async function* (sourceStream: ReadableStream<Uint8Array>): AsyncGenerator<{ recordCount: number }, StreamAudit> {
                 const reader = sourceStream.getReader();
                 let result = await reader.read();
@@ -904,14 +915,11 @@ describe('objectParsing', () => {
                 yield { recordCount: 3 };
                 return streamAudit;
             });
-            const parseStream = vi.fn(() => buildParsing(SUMMARY));
-            tools.byName['rust-csv-core-parser'] = { auditStream, parseStream };
-            const columnAuditor = { auditRecords: vi.fn(), completeAudit: vi.fn().mockReturnValue({ columnConfigs: [{ id: 'audited' }], hasHeaders: false }) };
-            const completeStreamAudit = input.completeStreamAudit ?? vi.fn<CompleteStreamAudit>().mockReturnValue({ columnConfigs: [{ id: 'streamed' }], hasHeaders: true } as never);
+            tools.byName['rust-csv-core-parser'] = { auditStream };
+            const { completeStreamAudit } = readerShared;
+            completeStreamAudit.mockReturnValue({ columnConfigs: [{ id: 'streamed' }], hasHeaders: true });
             const onProgress = vi.fn();
             const audit = auditObjectContentWithParser({
-                completeStreamAudit,
-                constructColumnAuditor: vi.fn().mockReturnValue(columnAuditor),
                 declaredColumnConfigs: input.declaredColumnConfigs,
                 onProgress,
                 options: { chunkSize: undefined, dataFormatId: 'dtv', encodingId: 'utf-8', hasHeaders: undefined, parserId: undefined, path: '/a.csv', readerId: input.readerId, valueDelimiterId: ',' } as never,
@@ -924,7 +932,7 @@ describe('objectParsing', () => {
                 }),
                 toolConfigs: TOOL_CONFIGS
             });
-            return { audit, auditStream, columnAuditor, completeStreamAudit, onProgress, parseStream, streamAudit };
+            return { audit, auditStream, completeStreamAudit, onProgress, streamAudit };
         }
 
         it('hands the parser the reader the user chose', async () => {
@@ -935,8 +943,8 @@ describe('objectParsing', () => {
             expect(auditStream).toHaveBeenCalledWith(expect.any(ReadableStream), expect.objectContaining({ readerId: 'simdCsv' }));
         });
 
-        it('lets a parser that audits the values do so, and has the engine describe the columns', async () => {
-            const { audit, auditStream, columnAuditor, completeStreamAudit, onProgress, parseStream, streamAudit } = runStreamAudit();
+        it('has the parser audit the values, and the shared reader library describe the columns', async () => {
+            const { audit, auditStream, completeStreamAudit, onProgress, streamAudit } = runStreamAudit();
 
             const { contentAuditConfig: auditConfig, hasHeaders } = await audit;
 
@@ -948,20 +956,17 @@ describe('objectParsing', () => {
                 [1, 0],
                 [3, 0]
             ]);
-            expect(parseStream).not.toHaveBeenCalled();
-            expect(columnAuditor.auditRecords).not.toHaveBeenCalled();
             expect(streamAudit.discard).not.toHaveBeenCalled();
         });
 
         it('hands the parser\'s audit the columns the source declares', async () => {
-            const { audit, auditStream, completeStreamAudit, parseStream, streamAudit } = runStreamAudit({ declaredColumnConfigs: [] });
+            const { audit, auditStream, completeStreamAudit, streamAudit } = runStreamAudit({ declaredColumnConfigs: [] });
 
             const { contentAuditConfig: auditConfig } = await audit;
 
             expect(auditConfig.columns).toEqual([{ id: 'streamed' }]);
             expect(auditStream).toHaveBeenCalledTimes(1);
             expect(completeStreamAudit).toHaveBeenCalledWith(streamAudit, undefined, true, []);
-            expect(parseStream).not.toHaveBeenCalled();
         });
 
         it('times the values a parser audits apart from its parsing', async () => {
@@ -976,10 +981,10 @@ describe('objectParsing', () => {
         });
 
         it("discards a parser's audit when its columns cannot be described", async () => {
-            const completeStreamAudit = vi.fn<CompleteStreamAudit>(() => {
+            const { audit, completeStreamAudit, streamAudit } = runStreamAudit();
+            completeStreamAudit.mockImplementation(() => {
                 throw new Error('No columns.');
             });
-            const { audit, streamAudit } = runStreamAudit({ completeStreamAudit });
 
             await expect(audit).rejects.toThrow('No columns.');
             expect(streamAudit.discard).toHaveBeenCalledTimes(1);
@@ -992,25 +997,25 @@ describe('objectParsing', () => {
         });
 
         it('leaves out a header the auditor finds when the preview found none', async () => {
-            const { audit, columnAuditor } = runAudit(undefined, undefined, {}, true);
+            const { audit, streamAudit } = runAudit(undefined, undefined, {}, true);
 
             const { contentAuditConfig: auditConfig, hasHeaders } = await audit;
 
             expect(hasHeaders).toBe(true);
             expect(auditConfig.recordCount).toBe(3);
-            expect(columnAuditor.completeAudit).toHaveBeenCalledOnce();
-            expect(columnAuditor.completeAudit).toHaveBeenCalledWith(true); // The whole item was audited.
+            expect(readerShared.completeStreamAudit).toHaveBeenCalledOnce();
+            expect(readerShared.completeStreamAudit).toHaveBeenCalledWith(streamAudit, undefined, true, undefined); // The whole item was audited.
         });
 
         it('ends at the first record to finish past the byte limit, and stops reading the item', async () => {
             const { cancel, stream } = buildStream('a,b\n1,2\n', '3,4\n5,6\n');
-            const { audit, columnAuditor, parsedText } = runAudit(true, stream, { byteLimit: 5 });
+            const { audit, parsedText, streamAudit } = runAudit(true, stream, { byteLimit: 5 });
 
             const { contentAuditConfig: auditConfig } = await audit;
 
             expect(parsedText()).toBe('a,b\n1,2\n');
             expect(auditConfig).toMatchObject({ byteCount: 8, isComplete: false });
-            expect(columnAuditor.completeAudit).toHaveBeenCalledWith(false); // So the auditor does not take what it did not see as not there.
+            expect(readerShared.completeStreamAudit).toHaveBeenCalledWith(streamAudit, true, false, undefined); // So what the audit did not see is not taken as not there.
             expect(cancel).toHaveBeenCalledOnce();
         });
 
@@ -1139,21 +1144,20 @@ describe('objectParsing', () => {
             });
             const readByteCounts: number[] = [];
             tools.byName['rust-csv-core-parser'] = {
-                parseStream: vi.fn(async function* (sourceStream: ReadableStream<Uint8Array>): AsyncGenerator<ParsedRecordsChunk, ParseStreamSummary> {
+                auditStream: vi.fn(async function* (sourceStream: ReadableStream<Uint8Array>): AsyncGenerator<{ recordCount: number }, StreamAudit> {
                     const reader = sourceStream.getReader();
                     let result = await reader.read();
                     while (!result.done) {
                         readByteCounts.push(result.value.length);
-                        yield { records: RECORDS, typeId: 'parsingRecordArray' }; // Records come out of each read, as they do from a parser.
+                        yield { recordCount: 1 }; // Records come out of each read, as they do from a parser.
                         result = await reader.read();
                     }
-                    return SUMMARY;
+                    return buildStreamAudit(SUMMARY);
                 })
             };
             const onProgress = vi.fn<(recordCount: number, byteCount: number) => void>();
 
             const { contentAuditConfig: auditConfig } = await auditObjectContentWithParser({
-                constructColumnAuditor: vi.fn().mockReturnValue({ auditRecords: vi.fn(), completeAudit: vi.fn().mockReturnValue({ columnConfigs: [], hasHeaders: false }) }),
                 onProgress,
                 options: { chunkSize: undefined, dataFormatId: 'dtv', encodingId: 'utf-8', hasHeaders: false, parserId: undefined, path: '/a.csv', valueDelimiterId: ',' } as never,
                 requestWaitDuration: 0,
@@ -1179,7 +1183,7 @@ describe('objectParsing', () => {
             });
             let parsedByteCount = 0;
             tools.byName['rust-csv-core-parser'] = {
-                parseStream: vi.fn(async function* (sourceStream: ReadableStream<Uint8Array>): AsyncGenerator<ParsedRecordsChunk, ParseStreamSummary> {
+                auditStream: vi.fn(async function* (sourceStream: ReadableStream<Uint8Array>): AsyncGenerator<{ recordCount: number }, StreamAudit> {
                     const reader = sourceStream.getReader();
                     let result = await reader.read();
                     while (!result.done) {
@@ -1187,12 +1191,11 @@ describe('objectParsing', () => {
                         yield* []; // Yields no records, so only the bytes read are checked.
                         result = await reader.read();
                     }
-                    return SUMMARY;
+                    return buildStreamAudit(SUMMARY);
                 })
             };
 
             const { contentAuditConfig: auditConfig } = await auditObjectContentWithParser({
-                constructColumnAuditor: vi.fn().mockReturnValue({ auditRecords: vi.fn(), completeAudit: vi.fn().mockReturnValue({ columnConfigs: [], hasHeaders: false }) }),
                 onProgress: vi.fn(),
                 options: {
                     byteLimit: 1,
@@ -1235,30 +1238,32 @@ describe('objectParsing', () => {
         it('times loading the parser, the wait for the item, the parser and the column audit apart', async () => {
             vi.useFakeTimers();
             delayToolLoad();
-            const stream = new ReadableStream<Uint8Array>({
-                async pull(controller): Promise<void> {
-                    await new Promise((resolve) => setTimeout(resolve, 100)); // The item takes 100 ms to arrive.
-                    controller.enqueue(new Uint8Array([1]));
-                    controller.close();
-                }
-            });
+            // Nothing is asked of the item until the parser reads it, so its wait starts once the parser has loaded.
+            const stream = new ReadableStream<Uint8Array>(
+                {
+                    async pull(controller): Promise<void> {
+                        await new Promise((resolve) => setTimeout(resolve, 100)); // The item takes 100 ms to arrive.
+                        controller.enqueue(new Uint8Array([1]));
+                        controller.close();
+                    }
+                },
+                { highWaterMark: 0 }
+            );
             tools.byName['rust-csv-core-parser'] = {
-                parseStream: vi.fn(async function* (sourceStream: ReadableStream<Uint8Array>): AsyncGenerator<ParsedRecordsChunk, ParseStreamSummary> {
+                auditStream: vi.fn(async function* (sourceStream: ReadableStream<Uint8Array>): AsyncGenerator<{ recordCount: number }, StreamAudit> {
                     const reader = sourceStream.getReader();
                     let result = await reader.read();
                     while (!result.done) result = await reader.read();
-                    vi.advanceTimersByTime(30); // The parser reads for 30 ms.
-                    yield { records: RECORDS, typeId: 'parsingRecordArray' };
-                    return SUMMARY;
+                    vi.advanceTimersByTime(80); // The parser reads for 30 ms and audits the values for 50 ms.
+                    yield { recordCount: 1 };
+                    return buildStreamAudit({ ...SUMMARY, auditDuration: 50 });
                 })
             };
-            const auditRecords = vi.fn(() => vi.advanceTimersByTime(50)); // The auditor takes 50 ms over the records.
-            const completeAudit = vi.fn(() => {
+            readerShared.completeStreamAudit.mockImplementation(() => {
                 vi.advanceTimersByTime(20); // Then 20 ms settling each column's type.
                 return { columnConfigs: [], hasHeaders: false };
             });
             const audit = auditObjectContentWithParser({
-                constructColumnAuditor: vi.fn().mockReturnValue({ auditRecords, completeAudit }),
                 onProgress: vi.fn(),
                 options: { chunkSize: undefined, dataFormatId: 'dtv', encodingId: 'utf-8', hasHeaders: false, parserId: undefined, path: '/a.csv', valueDelimiterId: ',' } as never,
                 requestWaitDuration: 25, // The request takes 25 ms to answer, before the audit has the stream.
@@ -1281,10 +1286,9 @@ describe('objectParsing', () => {
         it('loads the decoder for an encoding the browser cannot read while getting ready, so the parser does not wait for it', async () => {
             vi.useFakeTimers();
             delayDecoderLoad();
-            tools.byName['rust-csv-core-parser'] = { parseStream: vi.fn(() => buildParsing(SUMMARY)) };
+            tools.byName['rust-csv-core-parser'] = { auditStream: vi.fn(() => buildAuditing(buildStreamAudit(SUMMARY))) };
 
             const { contentAuditConfig: auditConfig } = await auditObjectContentWithParser({
-                constructColumnAuditor: vi.fn().mockReturnValue({ auditRecords: vi.fn(), completeAudit: vi.fn().mockReturnValue({ columnConfigs: [], hasHeaders: false }) }),
                 onProgress: vi.fn(),
                 options: {
                     chunkSize: undefined,
@@ -1306,27 +1310,13 @@ describe('objectParsing', () => {
             expect(auditConfig.startDuration).toBeCloseTo(10, 0);
         });
 
-        it('hands the auditor the columns the source states', async () => {
-            tools.byName['rust-csv-core-parser'] = {
-                parseStream: vi.fn(() =>
-                    buildParsing({
-                        byteCount: 0,
-                        commentLineCount: 0,
-                        emptyLineCount: 0,
-                        issueCount: 0,
-                        issues: [],
-                        lineCount: 0,
-                        nonUniformRecordCount: 0,
-                        recordCount: 0,
-                        replacementCharacterCount: 0
-                    })
-                )
-            };
-            const constructColumnAuditor = vi.fn().mockReturnValue({ auditRecords: vi.fn(), completeAudit: () => ({ columnConfigs: [], hasHeaders: true }) });
+        it('hands the shared reader library the columns the source states', async () => {
+            const streamAudit = buildStreamAudit({ ...SUMMARY, recordCount: 0 });
+            tools.byName['rust-csv-core-parser'] = { auditStream: vi.fn(() => buildAuditing(streamAudit)) };
+            readerShared.completeStreamAudit.mockReturnValue({ columnConfigs: [], hasHeaders: true });
             const declaredColumnConfigs = [{ dataSubtypeId: 'date' as const, dataTypeId: 'temporal' as const, label: undefined, name: 'hireDate' }];
 
             await auditObjectContentWithParser({
-                constructColumnAuditor,
                 declaredColumnConfigs,
                 onProgress: vi.fn(),
                 options: { chunkSize: undefined, dataFormatId: 'dtv', encodingId: 'utf-8', hasHeaders: true, parserId: undefined, path: '/a.csv', valueDelimiterId: ',' } as never,
@@ -1340,7 +1330,7 @@ describe('objectParsing', () => {
                 toolConfigs: TOOL_CONFIGS
             });
 
-            expect(constructColumnAuditor).toHaveBeenCalledWith(true, declaredColumnConfigs);
+            expect(readerShared.completeStreamAudit).toHaveBeenCalledWith(streamAudit, true, false, declaredColumnConfigs); // The stand-in parser does not read the item to its end.
         });
     });
 
@@ -1416,26 +1406,28 @@ describe('objectParsing', () => {
         });
 
         it('hands the parser the limit, the stop signal and the part, rather than cutting the stream itself', async () => {
-            const parseStream = vi.fn(() =>
-                buildParsing({
-                    byteCount: 7,
-                    commentLineCount: 0,
-                    emptyLineCount: 0,
-                    isComplete: false,
-                    issueCount: 0,
-                    issues: [],
-                    lineCount: 1,
-                    nonUniformRecordCount: 0,
-                    recordCount: 3,
-                    replacementCharacterCount: 0
-                })
+            const auditStream = vi.fn(() =>
+                buildAuditing(
+                    buildStreamAudit({
+                        byteCount: 7,
+                        commentLineCount: 0,
+                        emptyLineCount: 0,
+                        isComplete: false,
+                        issueCount: 0,
+                        issues: [],
+                        lineCount: 1,
+                        nonUniformRecordCount: 0,
+                        recordCount: 3,
+                        replacementCharacterCount: 0
+                    })
+                )
             );
-            tools.byName['streamparser-json-parser'] = { parseStream };
+            tools.byName['streamparser-json-parser'] = { auditStream };
+            readerShared.completeStreamAudit.mockReturnValue({ columnConfigs: [], hasHeaders: true });
             const options = buildStructuredAuditOptions();
             const { stream } = buildStream('{"rows":[', '{"a":1}]}');
 
             const { contentAuditConfig } = await auditObjectContentWithParser({
-                constructColumnAuditor: vi.fn().mockReturnValue({ auditRecords: vi.fn(), completeAudit: () => ({ columnConfigs: [], hasHeaders: true }) }),
                 onProgress: vi.fn(),
                 options,
                 requestWaitDuration: 0,
@@ -1444,7 +1436,7 @@ describe('objectParsing', () => {
                 toolConfigs: STRUCTURED_TOOL_CONFIGS
             });
 
-            expect(parseStream).toHaveBeenCalledWith(
+            expect(auditStream).toHaveBeenCalledWith(
                 expect.any(ReadableStream),
                 expect.objectContaining({ byteLimit: 100, stopSignal: options.stopSignal, structurePath: ['rows'], valueDelimiterId: '' })
             );

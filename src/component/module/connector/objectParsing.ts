@@ -7,12 +7,12 @@ import type { ParseStreamOptions } from '@/component/module/tool';
 import { resolveDecoderId } from '@/encoding';
 import type { RetrieveRecordsSummary } from '@/component/module/connector';
 import { AppError, ignoreErrors } from '@/errors';
-import type { AuditObjectContentOptions, AuditObjectContentResult, ConnectorUtilities, IndexObjectStructureOptions } from '@/component/module/connector';
+import type { AuditObjectContentOptions, AuditObjectContentResult, IndexObjectStructureOptions } from '@/component/module/connector';
 import type { ContentAuditConfig, DataFormatId, DeclaredColumnConfig, DeclaredReadingConfig, ParsedRecord } from '@/component/dataView';
 import { DATA_FORMAT_CONFIGS, MAX_KEPT_ISSUE_COUNT, VALUE_DELIMITER_CONFIGS } from '@/component/dataView';
 import type { FilePreviewResult, ListStructureEntriesResult, ParsePreviewResult, ParserInterface, ParseStreamSummary, StructuredParserInterface } from '@/component/module/tool';
 import type { ListObjectStructureEntriesOptions, ParsedRecordsChunk, ParseSampleRecordsOptions } from '@/component/module/connector';
-import { listParserToolConfigs, loadTool, resolveParserToolConfig, TOOL_NAME_PREFIX } from '@/component/module/tool';
+import { listParserToolConfigs, loadReaderShared, loadTool, resolveParserToolConfig, TOOL_NAME_PREFIX } from '@/component/module/tool';
 import type { PreviewObjectResult, RetrieveRecordsOptions } from '@/component/module/connector';
 import type { ReadingChoiceConfig, RecordDelimiterId, SampleIssue, ValueDelimiterId } from '@/component/dataView';
 import type { StructureIndex, StructurePath, ToolConfig } from '@/component/module/tool';
@@ -62,14 +62,13 @@ export async function buildPreviewObjectResult(input: {
     declaredColumnConfigs?: DeclaredColumnConfig[] | undefined;
     declaredReadingConfig?: DeclaredReadingConfig | undefined;
     filePreview: FilePreviewResult;
-    inferDataTypes: ConnectorUtilities['inferDataTypes'];
     readingChoiceConfig: ReadingChoiceConfig | undefined; // The previewer has already decoded the text with the chosen encoding.
     sourceWaitDuration: number; // The connector's wait for data before the preview, such as fetching the item's resource. The previewer's own fetch is added to it.
     startDuration: number; // The connector's time getting ready before the preview, such as loading the file previewer. The previewer's load of its decoder and loading the parsers are added to it.
     startedAt: number; // From 'performance.now()', before the item was fetched.
     toolConfigs: ToolConfig[];
 }): Promise<PreviewObjectResult> {
-    const { asAt, declaredColumnConfigs, declaredReadingConfig, filePreview, inferDataTypes, readingChoiceConfig, startedAt, toolConfigs } = input;
+    const { asAt, declaredColumnConfigs, declaredReadingConfig, filePreview, readingChoiceConfig, startedAt, toolConfigs } = input;
     const sourceWaitDuration = input.sourceWaitDuration + filePreview.fetchDuration;
     const startDuration = input.startDuration + filePreview.startDuration;
     const { isComplete, text } = filePreview;
@@ -191,6 +190,7 @@ export async function buildPreviewObjectResult(input: {
     // known not to be there.
     const sampleRecords = sampleParse?.parsePreviewResult.parsedRecords ?? [];
     const sampleHasHeaders = sampleParse?.parsePreviewResult.hasHeaders ?? declaredReadingConfig?.hasHeaders;
+    const { inferDataTypes } = await addDuration(startTiming, () => loadReaderShared(toolConfigs)); // Loading the shared reader library is getting ready, not auditing.
     const columnAuditStartedAt = performance.now();
     const sampleInference = sampleParse == null ? undefined : inferDataTypes(sampleRecords, sampleHasHeaders, declaredColumnConfigs, isComplete);
     const detectedInference =
@@ -373,8 +373,6 @@ export async function* retrieveRecordsWithParser(input: {
 // columns passes them on, so the audit takes their types rather than inferring them. The caller's wait for the item's
 // request to answer, before it had the stream, counts as waiting for the item's bytes and is part of the duration.
 export async function auditObjectContentWithParser(input: {
-    completeStreamAudit?: ConnectorUtilities['completeStreamAudit'];
-    constructColumnAuditor: ConnectorUtilities['constructColumnAuditor'];
     declaredColumnConfigs?: DeclaredColumnConfig[] | undefined;
     onProgress: (recordCount: number, byteCount: number) => void;
     options: AuditObjectContentOptions;
@@ -383,11 +381,11 @@ export async function auditObjectContentWithParser(input: {
     stream: ReadableStream<Uint8Array>;
     toolConfigs: ToolConfig[];
 }): Promise<AuditObjectContentResult> {
-    const { completeStreamAudit, constructColumnAuditor, declaredColumnConfigs, onProgress, options, requestWaitDuration, signal, stream, toolConfigs } = input;
+    const { declaredColumnConfigs, onProgress, options, requestWaitDuration, signal, stream, toolConfigs } = input;
     const { encodingId, valueDelimiterId } = establishFileReading(options);
     const asAt = Date.now();
     const startedAt = performance.now();
-    const columnAuditor = constructColumnAuditor(options.hasHeaders, declaredColumnConfigs);
+    const { completeStreamAudit } = await loadReaderShared(toolConfigs);
     const { parser } = await loadParser(toolConfigs, options.dataFormatId, options.parserId);
     await constructTextDecoder(encodingId, toolConfigs); // Loads the decoder tool for an encoding the browser cannot read, so the parser's own load of it is instant and the wait counts as getting ready.
     const timedSource = timeSourceWaits(stream);
@@ -406,66 +404,37 @@ export async function auditObjectContentWithParser(input: {
         structurePath: options.structurePath,
         valueDelimiterId
     };
-    let summary: ParseStreamSummary;
-    let completeColumns: (isComplete: boolean) => InferenceSummary;
-    let parseDuration: number;
-    let columnAuditDuration = 0;
-    let startDuration: number;
-    // A parser that audits the values itself hands over no records, which is much the faster. A nested format is cut by
-    // its parser, so it is audited from the records.
-    if (completeStreamAudit == null || isStructured || parser.auditStream == null) {
-        const parsing = parser.parseStream(auditSource.stream, parseStreamOptions);
-        // The parser and the column auditor are timed apart, so the cost of each can be measured. Read with 'next' rather
-        // than 'for await', which drops the summary the parser returns at the end.
-        const parserReads = timeParserReads(parsing);
-        startDuration = performance.now() - startedAt; // Getting ready to read: loading the parser and its decoder, and setting up the column auditor.
-        let parsed = await parserReads.readNext();
-        while (parsed.done !== true) {
-            try {
-                const auditStartedAt = performance.now();
-                columnAuditor.auditRecords(parsed.value.records);
-                columnAuditDuration += performance.now() - auditStartedAt;
-                onProgress(parsed.value.records.length, auditSource.byteCount());
-            } catch (error) {
-                await parsing.throw(error); // Lets the parser stop its read, then rethrows the error.
-                throw error;
-            }
-            parsed = await parserReads.readNext();
+    // The parser audits the values itself and hands over no records, so the same code audits an item whichever parser
+    // reads it.
+    const auditing = parser.auditStream(auditSource.stream, { ...parseStreamOptions, hasHeaders: options.hasHeaders });
+    // Read with 'next' rather than 'for await', which drops the audit the parser returns at the end.
+    const parserReads = timeParserReads(auditing);
+    const startDuration = performance.now() - startedAt; // Getting ready to read: loading the shared reader library, the parser and its decoder.
+    let audited = await parserReads.readNext();
+    while (audited.done !== true) {
+        try {
+            onProgress(audited.value.recordCount, auditSource.byteCount());
+        } catch (error) {
+            await auditing.throw(error); // Lets the parser stop its read, then rethrows the error.
+            throw error;
         }
-        summary = parsed.value;
-        parseDuration = parserReads.duration();
-        completeColumns = (isComplete) => columnAuditor.completeAudit(isComplete);
-    } else {
-        const auditing = parser.auditStream(auditSource.stream, { ...parseStreamOptions, hasHeaders: options.hasHeaders });
-        // Read with 'next' rather than 'for await', which drops the audit the parser returns at the end.
-        const parserReads = timeParserReads(auditing);
-        startDuration = performance.now() - startedAt; // Getting ready to read: loading the parser and its decoder.
-        let audited = await parserReads.readNext();
-        while (audited.done !== true) {
-            try {
-                onProgress(audited.value.recordCount, auditSource.byteCount());
-            } catch (error) {
-                await auditing.throw(error); // Lets the parser stop its read, then rethrows the error.
-                throw error;
-            }
-            audited = await parserReads.readNext();
-        }
-        const streamAudit = audited.value;
-        ({ summary } = streamAudit);
-        // The parser audits the values inside its reads, and says how long that took, so it counts as auditing.
-        parseDuration = parserReads.duration() - (summary.auditDuration ?? 0);
-        columnAuditDuration += summary.auditDuration ?? 0;
-        completeColumns = (isComplete) => {
-            try {
-                return completeStreamAudit(streamAudit, options.hasHeaders, isComplete, declaredColumnConfigs);
-            } catch (error) {
-                ignoreErrors(() => {
-                    streamAudit.discard();
-                }); // Frees the columns the parser holds, which completing them would have done.
-                throw error;
-            }
-        };
+        audited = await parserReads.readNext();
     }
+    const streamAudit = audited.value;
+    const { summary } = streamAudit;
+    // The parser audits the values inside its reads, and says how long that took, so it counts as auditing.
+    const parseDuration = parserReads.duration() - (summary.auditDuration ?? 0);
+    let columnAuditDuration = summary.auditDuration ?? 0;
+    const completeColumns = (isComplete: boolean): InferenceSummary => {
+        try {
+            return completeStreamAudit(streamAudit, options.hasHeaders, isComplete, declaredColumnConfigs);
+        } catch (error) {
+            ignoreErrors(() => {
+                streamAudit.discard();
+            }); // Frees the columns the parser holds, which completing them would have done.
+            throw error;
+        }
+    };
     const sourceWaitDuration = timedSource.waitDuration();
     const completeStartedAt = performance.now();
     const isComplete = summary.isComplete ?? auditSource.isComplete();

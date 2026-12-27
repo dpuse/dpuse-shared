@@ -7,14 +7,12 @@ import type { ConvertedRecordsChunk } from '@/component/module/tool';
 import type { EncodingDetectionConfig } from '@/encoding';
 import type { EngineConnectorActionOptions } from '@/component/module/engine';
 import type { LocalisedConfig } from '@/locale';
-import type { StreamAudit } from '@/component/module/tool';
 import type { ToolConfig } from '@/component/module/tool';
 import type {
     ColumnAuditConfig,
     ColumnReadingConfig,
     ContentAuditConfig,
     DataFormatId,
-    DeclaredColumnConfig,
     ParsedRecord,
     PreviewSampleConfig,
     ReadingConfig,
@@ -79,17 +77,9 @@ export type ConnectorActionName = InferOutput<typeof connectorActionNameSchema>;
 
 export type ConnectorConstructor = new (connectorUtilities: ConnectorUtilities, toolConfigs: ToolConfig[]) => ConnectorInterface;
 
-// 'declaredColumnConfigs' are the columns the item's source states, matched to the item's columns by position. Each
-// declared type is taken in place of the one the values suggest. 'isComplete' says the records are every record of the
-// item, as for 'ColumnAuditor'. Without it they are taken to be the first part of the item. 'completeStreamAudit'
-// describes the columns of an audit that a parser made itself, as 'ColumnAuditor.completeAudit' describes those it
-// audited. An engine that cannot complete such an audit leaves it out, and the records are audited by a 'ColumnAuditor'.
+// What the engine hands every connector as it constructs it.
 export interface ConnectorUtilities {
-    completeStreamAudit?:
-        ((streamAudit: StreamAudit, hasHeaders: boolean | undefined, isComplete: boolean, declaredColumnConfigs?: DeclaredColumnConfig[]) => InferenceSummary) | undefined;
-    constructColumnAuditor: (hasHeaders: boolean | undefined, declaredColumnConfigs?: DeclaredColumnConfig[]) => ColumnAuditor;
     hasReadableStreamTransferSupport(): boolean;
-    inferDataTypes: (parsedRecords: ParsedRecord[], hasHeaders?: boolean, declaredColumnConfigs?: DeclaredColumnConfig[], isComplete?: boolean) => InferenceSummary;
     isLogged: boolean; // Informational console messages. A connector is prebuilt, so it cannot tell a dev app from a prod one.
 }
 

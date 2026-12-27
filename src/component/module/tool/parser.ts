@@ -17,9 +17,9 @@ export interface ParserInterface {
     // audit and a load.
     parsePreview: (bytes: Uint8Array, options: ParsePreviewOptions) => Promise<ParsePreviewResult>;
     // Reads the records as 'parseStream' does and audits their values itself, so no record is handed over to be audited.
-    // Yields the number of records each part of the stream held, then returns what the audit read. Only a parser that
-    // can audit has it, and an audit without it reads the records with 'parseStream'.
-    auditStream?: (stream: ReadableStream<Uint8Array>, options: AuditStreamOptions) => AsyncGenerator<{ recordCount: number }, StreamAudit, undefined>;
+    // Yields the number of records each part of the stream held, then returns what the audit read. A parser written in
+    // JavaScript audits with the shared reader library, 'dpuse-reader-shared', as it reads.
+    auditStream: (stream: ReadableStream<Uint8Array>, options: AuditStreamOptions) => AsyncGenerator<{ recordCount: number }, StreamAudit, undefined>;
     // Reads the records as 'parseStream' does and reads each value as its column's type itself, so a load is handed
     // values a column at a time and no text to convert. Only a parser that can convert has it, and a load without it
     // reads the records with 'parseStream'.

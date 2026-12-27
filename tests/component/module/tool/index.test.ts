@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { AppError } from '@/errors';
 import type { SampleIssue } from '@/component/dataView';
 import { constructIssueCollector, constructTextDecoder, countReplacementCharacters, findValueDelimiterIssue, listParserReaderConfigs } from '@/component/module/tool';
-import { listParserToolConfigs, loadTool, resolveParserToolConfig } from '@/component/module/tool';
+import { listParserToolConfigs, loadReaderShared, loadTool, resolveParserToolConfig } from '@/component/module/tool';
 import type { ParserConfig, TextDecoderLike, ToolConfig } from '@/component/module/tool';
 
 // Only 'id', 'version' and 'parser' are read; the rest satisfies the shared module config shape.
@@ -44,6 +44,13 @@ const decoderToolModule = vi.hoisted(() => {
     return { constructedWith, Tool, url };
 });
 vi.mock(decoderToolModule.url, () => ({ Tool: decoderToolModule.Tool }));
+
+// Stands in for the shared reader library's module at the URL 'loadReaderShared' imports it from.
+const readerSharedModule = vi.hoisted(() => ({
+    inferDataTypes: (): string => 'inferred',
+    url: 'https://engine-eu.dpuse.app/tools/reader-shared_v2.0.0/dpuse-reader-shared.es.js'
+}));
+vi.mock(readerSharedModule.url, () => ({ inferDataTypes: readerSharedModule.inferDataTypes }));
 
 describe('constructTextDecoder', () => {
     const toolConfigs = [buildToolConfig('dpuse-tool-iconv-lite-decoder', '1.2.3')];
@@ -124,6 +131,37 @@ describe('loadTool', () => {
             data: { toolName: 'dpuse-tool-broken', version: '9.9.9' },
             locator: 'dpuse-shared.component.module.tool.loadTool',
             message: "Failed to load tool 'dpuse-tool-broken' v9.9.9."
+        });
+    });
+});
+
+describe('loadReaderShared', () => {
+    it('gives the module itself, from the folder and version its config names', async () => {
+        const toolConfigs = [buildToolConfig('dpuse-tool-d3-visualiser', '1.0.0'), buildToolConfig('dpuse-reader-shared', '2.0.0')];
+
+        const readerShared = await loadReaderShared(toolConfigs);
+
+        expect(readerShared.inferDataTypes).toBe(readerSharedModule.inferDataTypes);
+    });
+
+    it('reports the ids that were available when the library is not configured', async () => {
+        const toolConfigs = [buildToolConfig('dpuse-tool-d3-visualiser', '1.0.0')];
+
+        await expect(loadReaderShared(toolConfigs)).rejects.toThrow(AppError);
+        await expect(loadReaderShared(toolConfigs)).rejects.toMatchObject({
+            data: { availableToolIds: ['dpuse-tool-d3-visualiser'] },
+            locator: 'dpuse-shared.component.module.tool.loadReaderShared',
+            message: "Module 'dpuse-reader-shared' not found."
+        });
+    });
+
+    it('names the library and version when the module cannot be imported', async () => {
+        const toolConfigs = [buildToolConfig('dpuse-reader-shared', '9.9.9')];
+
+        await expect(loadReaderShared(toolConfigs)).rejects.toMatchObject({
+            data: { url: 'https://engine-eu.dpuse.app/tools/reader-shared_v9.9.9/dpuse-reader-shared.es.js', version: '9.9.9' },
+            locator: 'dpuse-shared.component.module.tool.loadReaderShared',
+            message: "Failed to load module 'dpuse-reader-shared' v9.9.9."
         });
     });
 });

@@ -3,6 +3,7 @@ import type { InferOutput } from 'valibot';
 
 // ── DPUse Framework
 import { AppError } from '@/errors';
+import type { ReaderSharedInterface } from './readerShared';
 import { type DataFormatId, MAX_KEPT_ISSUE_COUNT, type SampleIssue } from '@/component/dataView';
 import type { DecoderInterface, TextDecoderLike } from './decoder';
 import { ENCODING_TYPE_CONFIG_MAP, isEncodingTypeId, resolveDecoderId } from '@/encoding';
@@ -28,9 +29,7 @@ export interface ParserReaderConfig {
 
 // Why a parser cannot read with the value delimiters the user typed.
 export type ValueDelimiterIssue =
-    | { character: string; delimiter: string; reasonId: 'disallowedCharacter' }
-    | { delimiter: string; maxByteLength: number; reasonId: 'tooLong' }
-    | { reasonId: 'tooMany' };
+    { character: string; delimiter: string; reasonId: 'disallowedCharacter' } | { delimiter: string; maxByteLength: number; reasonId: 'tooLong' } | { reasonId: 'tooMany' };
 
 // ── Decoder
 export type { DecoderInterface, TextDecoderLike } from './decoder';
@@ -49,6 +48,9 @@ export type { ParsePreviewOptions, ParsePreviewResult, ParseStreamOptions, Parse
 export type { StreamAudit, StreamAuditColumn, StreamAuditResult } from './parser';
 export type { StructureContainerKindId, StructureEntry, StructureIndex, StructureKindId, StructureNode } from './parser';
 export type { StructuredParserInterface, StructureLocator, StructurePath } from './parser';
+
+// ── Reader Shared
+export type { ReaderSharedInterface, StreamAuditor } from './readerShared';
 export { type DelimitedPreview, parseDelimitedPreview, type ParsePreviewWithDelimiter } from './delimitedText';
 
 // ── Visualiser
@@ -72,6 +74,11 @@ export type { NetworkTopologyVisualiserInterface, RenderVisual, VisualiserView }
 const LOAD_URL_PREFIX = 'https://engine-eu.dpuse.app/tools';
 
 const DECODER_TOOL_ID = 'iconv-lite-decoder';
+
+// The shared reader library is published as a tool is, but its id has no tool prefix and its module is the library
+// itself, with no 'Tool' to construct.
+const READER_SHARED_ID = 'dpuse-reader-shared';
+const READER_SHARED_FOLDER_NAME = 'reader-shared';
 
 const REPLACEMENT_CHARACTER = '\u{FFFD}';
 
@@ -140,6 +147,27 @@ export async function constructTextDecoder(encodingId: string, toolConfigs: Tool
     if (encodingTypeConfig?.textDecoderId != null || encodingTypeConfig?.iconvLiteDecoderId == null) return new TextDecoder(resolveDecoderId(encodingId));
     const decoderTool = await loadTool<DecoderInterface>(toolConfigs, DECODER_TOOL_ID);
     return decoderTool.constructDecoder(encodingId);
+}
+
+// Loads the shared reader library, which the engine, the connectors and the parser tools infer, audit and convert
+// values with. It is its own module, not part of this library, for the same reason the decoder tool is: the browser
+// loads one module URL once, so every caller reads values with the same code at the same version.
+export async function loadReaderShared(toolConfigs: ToolConfig[]): Promise<ReaderSharedInterface> {
+    const moduleConfig = toolConfigs.find((config) => config.id === READER_SHARED_ID);
+    // Carries a locator and the ids that were available, because the caller can only report what the error says.
+    if (!moduleConfig) {
+        const data = { availableToolIds: toolConfigs.map((config) => config.id) };
+        throw new AppError(`Module '${READER_SHARED_ID}' not found.`, 'dpuse-shared.component.module.tool.loadReaderShared', { data });
+    }
+
+    const url = `${LOAD_URL_PREFIX}/${READER_SHARED_FOLDER_NAME}_v${moduleConfig.version}/${READER_SHARED_ID}.es.js`;
+    try {
+        return (await import(/* @vite-ignore */ url)) as ReaderSharedInterface;
+    } catch (error) {
+        // A bare import rejection names neither the module nor the version, so both are attached here.
+        const data = { url, version: moduleConfig.version };
+        throw new AppError(`Failed to load module '${READER_SHARED_ID}' v${moduleConfig.version}.`, 'dpuse-shared.component.module.tool.loadReaderShared', { data, cause: error });
+    }
 }
 
 // Collects the issues of a whole read of an item for its parser's summary: every issue is counted, and the first
