@@ -55,12 +55,22 @@ describe('parserConfigSchema', () => {
     });
 
     it('accepts the longest value delimiter a parser can read, and no limit', () => {
-        expect(safeParse(parserConfigSchema, { dataFormatIds: ['dtv'], maxValueDelimiterLength: 1 }).success).toBe(true);
+        expect(safeParse(parserConfigSchema, { dataFormatIds: ['dtv'], maxValueDelimiterByteLength: 1 }).success).toBe(true);
         expect(safeParse(parserConfigSchema, { dataFormatIds: ['dtv'] }).success).toBe(true);
     });
 
-    it.each([0, 1.5])('rejects %s as the longest value delimiter', (maxValueDelimiterLength) => {
-        expect(safeParse(parserConfigSchema, { dataFormatIds: ['dtv'], maxValueDelimiterLength }).success).toBe(false);
+    it.each([0, 1.5])('rejects %s as the longest value delimiter', (maxValueDelimiterByteLength) => {
+        expect(safeParse(parserConfigSchema, { dataFormatIds: ['dtv'], maxValueDelimiterByteLength }).success).toBe(false);
+    });
+
+    it('accepts the characters no value delimiter may hold, and rejects an empty one', () => {
+        expect(safeParse(parserConfigSchema, { dataFormatIds: ['dtv'], disallowedValueDelimiterCharacters: ['\n', '"'] }).success).toBe(true);
+        expect(safeParse(parserConfigSchema, { dataFormatIds: ['dtv'], disallowedValueDelimiterCharacters: [''] }).success).toBe(false);
+    });
+
+    it('accepts whether several value delimiters can split values at once', () => {
+        expect(safeParse(parserConfigSchema, { allowsMultipleValueDelimiters: true, dataFormatIds: ['dtv'] }).success).toBe(true);
+        expect(safeParse(parserConfigSchema, { allowsMultipleValueDelimiters: 'yes', dataFormatIds: ['dtv'] }).success).toBe(false);
     });
 });
 

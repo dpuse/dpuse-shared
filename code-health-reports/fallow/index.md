@@ -23,14 +23,14 @@
 
 | Metric | Value |
 |:-------|------:|
-| Total LOC | 5448 |
-| Avg Cyclomatic | 2.9 |
-| P90 Cyclomatic | 6 |
-| Cyclomatic units | Functions: 224, module scopes: 2, templates: 0 |
+| Total LOC | 5489 |
+| Avg Cyclomatic | 3.0 |
+| P90 Cyclomatic | 7 |
+| Cyclomatic units | Functions: 227, module scopes: 2, templates: 0 |
 | Module-scope max cyclomatic (aggregate only) | 8 |
 | Dead Files | 1.8% |
 | Dead Exports | 0.2% |
-| Maintainability (avg) | 92.1 |
+| Maintainability (avg) | 92.0 |
 | Hotspots (since 12 months) | 0 |
 | Circular Deps | 0 |
 | Unused Deps | 4 |
@@ -47,7 +47,7 @@
 
 **!** marks the dimension that breached.
 
-**57** files, **224** functions analyzed (thresholds: cyclomatic > 20, cognitive > 15, CRAP >= 30.0)
+**57** files, **227** functions analyzed (thresholds: cyclomatic > 20, cognitive > 15, CRAP >= 30.0)
 
 ### File Health Scores (25 files)
 
@@ -59,18 +59,18 @@
 | `src/component/module/tool/delimitedText.ts` | 86.6 | 1 | 2 | 0% | 0.30 | 15.0 |
 | `src/errors/index.ts` | 91.0 | 8 | 0 | 0% | 0.30 | 13.8 |
 | `scripts/checkBrowserDecoding.ts` | 93.1 | 0 | 0 | 0% | 0.23 | 12.0 |
+| `src/component/module/tool/index.ts` | 83.5 | 7 | 10 | 0% | 0.23 | 11.0 |
 | `src/component/module/connector/objectFetching.ts` | 90.6 | 1 | 1 | 0% | 0.22 | 9.0 |
 | `src/component/module/connector/index.ts` | 87.5 | 5 | 17 | 0% | 0.03 | 8.0 |
 | `src/component/module/connector/tableSchema.ts` | 89.6 | 1 | 2 | 0% | 0.20 | 7.0 |
 | `src/component/module/connector/webLock.ts` | 91.6 | 1 | 0 | 0% | 0.31 | 7.0 |
 | `src/component/module/connector/storePath.ts` | 95.8 | 1 | 0 | 0% | 0.39 | 7.0 |
-| `src/component/module/tool/index.ts` | 84.7 | 7 | 10 | 0% | 0.19 | 6.0 |
 | `src/locale/index.ts` | 86.4 | 5 | 1 | 0% | 0.36 | 6.0 |
 | `src/component/module/connector/storeErrors.ts` | 93.0 | 1 | 1 | 0% | 0.25 | 6.0 |
+| `src/component/dataView/index.ts` | 92.7 | 10 | 4 | 0% | 0.03 | 5.0 |
 | `src/component/module/connector/nodeErrors.ts` | 93.7 | 1 | 1 | 0% | 0.18 | 5.0 |
 | `src/component/module/connector/localFolders.ts` | 92.2 | 1 | 0 | 0% | 0.26 | 4.0 |
 | `src/component/index.ts` | 92.9 | 14 | 2 | 0% | 0.09 | 4.0 |
-| `src/component/dataView/index.ts` | 93.0 | 10 | 4 | 0% | 0.02 | 4.0 |
 | `src/component/module/connector/storeValues.ts` | 92.6 | 1 | 2 | 0% | 0.28 | 3.0 |
 | `src/encoding/index.ts` | 95.4 | 7 | 1 | 0% | 0.06 | 3.0 |
 | `src/locale/label.ts` | 97.6 | 11 | 0 | 0% | 0.12 | 3.0 |
@@ -79,22 +79,22 @@
 | `vite.config.ts` | 99.5 | 0 | 0 | 0% | 0.02 | 2.0 |
 | `src/schema.ts` | 98.8 | 6 | 0 | 0% | 0.18 | 1.0 |
 
-**Average maintainability index:** 92.1/100
+**Average maintainability index:** 92.0/100
 
 ### Hotspots (18 files, since 12 months)
 
 | File | Score | Commits | Churn | Density | Fan-in | Trend |
 |:-----|:------|:--------|:------|:--------|:-------|:------|
 | `src/component/module/connector/objectParsing.ts` | 46.3 | 49 | 1834 | 0.24 | 1 | cooling |
-| `src/component/module/tool/index.ts` | 18.6 | 30 | 264 | 0.19 | 7 | accelerating |
-| `src/errors/index.ts` | 16.8 | 63 | 1232 | 0.30 | 8 | cooling |
+| `src/component/module/tool/index.ts` | 22.5 | 30 | 264 | 0.23 | 7 | accelerating |
+| `src/errors/index.ts` | 16.7 | 62 | 1221 | 0.30 | 8 | cooling |
 | `src/utilities/index.ts` | 11.4 | 22 | 800 | 0.26 | 1 | stable |
 | `src/locale/index.ts` | 9.9 | 27 | 341 | 0.36 | 5 | stable |
 | `src/component/module/tool/delimitedText.ts` | 8.7 | 8 | 185 | 0.30 | 1 | cooling |
 | `src/component/module/connector/index.ts` | 8.3 | 92 | 1756 | 0.03 | 5 | accelerating |
+| `src/component/dataView/index.ts` | 7.1 | 121 | 3387 | 0.03 | 10 | stable |
 | `scripts/documentEncodings.ts` | 5.2 | 8 | 93 | 0.19 | 0 | cooling |
-| `src/component/dataView/index.ts` | 4.8 | 121 | 3387 | 0.02 | 10 | stable |
-| `src/component/module/connector/objectFetching.ts` | 3.9 | 4 | 199 | 0.22 | 1 | stable |
+| `src/component/module/connector/objectFetching.ts` | 5.1 | 5 | 222 | 0.22 | 1 | stable |
 | `src/component/module/connector/webLock.ts` | 3.4 | 3 | 70 | 0.31 | 1 | accelerating |
 | `src/component/index.ts` | 2.8 | 25 | 272 | 0.09 | 14 | cooling |
 | `scripts/checkBrowserDecoding.ts` | 2.7 | 4 | 171 | 0.23 | 0 | cooling |

@@ -99,9 +99,10 @@ Every export, grouped by import path. This file is updated each time `npm run do
 
 #### Functions
 
-- **`constructOtherValueDelimiterId`**`(text: string)`
+- **`constructOtherValueDelimiterId`**`(texts: string[])`
 - **`getValueDelimiterCharacter`**`(valueDelimiterId: ValueDelimiterId)`
 - **`isOtherValueDelimiterId`**`(valueDelimiterId: ValueDelimiterId)`
+- **`listValueDelimiterCharacters`**`(valueDelimiterId: ValueDelimiterId)`
 
 #### Constants
 
@@ -334,6 +335,7 @@ Every export, grouped by import path. This file is updated each time `npm run do
 - **`constructIssueCollector`**`()`
 - **`constructTextDecoder`**`(encodingId: string, toolConfigs: ToolConfig[])`
 - **`countReplacementCharacters`**`(text: string)`
+- **`findValueDelimiterIssue`**`(parserConfig: ParserConfig | undefined, delimiters: string[])`
 - **`listParserReaderConfigs`**`(parserId: string | undefined)`
 - **`listParserToolConfigs`**`(toolConfigs: ToolConfig[], dataFormatId: DataFormatId)`
 - **`loadTool`**`(toolConfigs: ToolConfig[], toolId: string)`
@@ -442,6 +444,7 @@ Every export, grouped by import path. This file is updated each time `npm run do
 - **`TreeDiagramNodeRoleId`**
 - **`TreeDiagramOptions`**
 - **`TreeDiagramVisualiserInterface`**
+- **`ValueDelimiterIssue`**
 - **`VendorOptionsVisualiserInterface`**
 - **`VisualiserColorModeId`**
 - **`VisualiserView`** (extends `PresentationView`)

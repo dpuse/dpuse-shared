@@ -2,8 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { AppError } from '@/errors';
 import type { SampleIssue } from '@/component/dataView';
-import { constructIssueCollector, constructTextDecoder, countReplacementCharacters, listParserReaderConfigs, listParserToolConfigs } from '@/component/module/tool';
-import { loadTool, resolveParserToolConfig } from '@/component/module/tool';
+import { constructIssueCollector, constructTextDecoder, countReplacementCharacters, findValueDelimiterIssue, listParserReaderConfigs } from '@/component/module/tool';
+import { listParserToolConfigs, loadTool, resolveParserToolConfig } from '@/component/module/tool';
 import type { ParserConfig, TextDecoderLike, ToolConfig } from '@/component/module/tool';
 
 // Only 'id', 'version' and 'parser' are read; the rest satisfies the shared module config shape.
@@ -161,6 +161,34 @@ describe('listParserReaderConfigs', () => {
     it('lists nothing for a parser with one way to read, or when no parser is chosen', () => {
         expect(listParserReaderConfigs('dpuse-tool-adaltas-csv-parser')).toEqual([]);
         expect(listParserReaderConfigs(undefined)).toEqual([]);
+    });
+});
+
+describe('findValueDelimiterIssue', () => {
+    it('finds no issue for a parser with no limits, or with no config', () => {
+        expect(findValueDelimiterIssue({ dataFormatIds: ['dtv'] }, ['||'])).toBeUndefined();
+        expect(findValueDelimiterIssue(undefined, ['||'])).toBeUndefined();
+    });
+
+    it('reports several delimiters unless the parser reads with several at once', () => {
+        expect(findValueDelimiterIssue({ dataFormatIds: ['dtv'] }, ['|', ';'])).toEqual({ reasonId: 'tooMany' });
+        expect(findValueDelimiterIssue({ allowsMultipleValueDelimiters: true, dataFormatIds: ['dtv'] }, ['|', ';'])).toBeUndefined();
+    });
+
+    it('measures a delimiter in bytes of UTF-8, so one character can be too long', () => {
+        const parserConfig: ParserConfig = { dataFormatIds: ['dtv'], maxValueDelimiterByteLength: 1 };
+        expect(findValueDelimiterIssue(parserConfig, ['|'])).toBeUndefined();
+        expect(findValueDelimiterIssue(parserConfig, ['§'])).toEqual({ delimiter: '§', maxByteLength: 1, reasonId: 'tooLong' });
+    });
+
+    it('reports a character the parser does not allow, wherever it is in the delimiter', () => {
+        const parserConfig: ParserConfig = { dataFormatIds: ['dtv'], disallowedValueDelimiterCharacters: ['\n', '"'] };
+        expect(findValueDelimiterIssue(parserConfig, ['|"|'])).toEqual({ character: '"', delimiter: '|"|', reasonId: 'disallowedCharacter' });
+    });
+
+    it('reports the first delimiter with an issue', () => {
+        const parserConfig: ParserConfig = { allowsMultipleValueDelimiters: true, dataFormatIds: ['dtv'], maxValueDelimiterByteLength: 2 };
+        expect(findValueDelimiterIssue(parserConfig, ['||', '|||', '||||'])).toEqual({ delimiter: '|||', maxByteLength: 2, reasonId: 'tooLong' });
     });
 });
 

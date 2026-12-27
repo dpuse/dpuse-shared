@@ -26,6 +26,12 @@ export interface ParserReaderConfig {
     label: string;
 }
 
+// Why a parser cannot read with the value delimiters the user typed.
+export type ValueDelimiterIssue =
+    | { character: string; delimiter: string; reasonId: 'disallowedCharacter' }
+    | { delimiter: string; maxByteLength: number; reasonId: 'tooLong' }
+    | { reasonId: 'tooMany' };
+
 // ── Decoder
 export type { DecoderInterface, TextDecoderLike } from './decoder';
 
@@ -95,6 +101,20 @@ export function listParserToolConfigs(toolConfigs: ToolConfig[], dataFormatId: D
 // The labels are the names of the libraries that do the reading, so they are the same in every language.
 export function listParserReaderConfigs(parserId: string | undefined): ParserReaderConfig[] {
     return parserId == null ? [] : (PARSER_READER_CONFIGS[parserId] ?? []);
+}
+
+// The first reason the parser cannot read with the typed value delimiters, from the limits in its config. Undefined
+// when it can read with them all. A parser with no config has no limits.
+export function findValueDelimiterIssue(parserConfig: ParserConfig | undefined, delimiters: string[]): ValueDelimiterIssue | undefined {
+    if (delimiters.length > 1 && parserConfig?.allowsMultipleValueDelimiters !== true) return { reasonId: 'tooMany' };
+    const maxByteLength = parserConfig?.maxValueDelimiterByteLength;
+    const textEncoder = new TextEncoder();
+    for (const delimiter of delimiters) {
+        const character = parserConfig?.disallowedValueDelimiterCharacters?.find((disallowedCharacter) => delimiter.includes(disallowedCharacter));
+        if (character !== undefined) return { character, delimiter, reasonId: 'disallowedCharacter' };
+        if (maxByteLength !== undefined && textEncoder.encode(delimiter).length > maxByteLength) return { delimiter, maxByteLength, reasonId: 'tooLong' };
+    }
+    return undefined;
 }
 
 // The tool that reads the data format: the one the user chose, or the format's default when none is chosen or the chosen
