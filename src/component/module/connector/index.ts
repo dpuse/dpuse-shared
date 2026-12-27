@@ -117,7 +117,6 @@ export interface AuditObjectContentOptions extends EngineConnectorActionOptions 
     hasHeaders: boolean | undefined; // From the preview. A header record names the columns and is not audited as data. Undefined when it was detected as absent, so the audit checks again with more records.
     parserId: string | undefined; // From the preview. The tool that read it, so the audit reads the item the same way.
     path: string;
-    readerId?: string | undefined; // A reader the user chose, for a parser with more than one. The parser's default when undefined.
     stopSignal: AbortSignal | undefined; // Stops at the end of the next record and keeps the result, unlike an abort. The engine adds it, because a signal cannot cross into the worker.
     structurePath?: StructurePath | undefined; // From the preview. The part of a nested item read as the table.
     supportsTransferableStreams: boolean;
@@ -422,7 +421,6 @@ export interface RetrieveRecordsOptions extends EngineConnectorActionOptions {
     encodingId: string | undefined; // Only a file has one.
     parserId: string | undefined; // From the preview. The tool that read it, so the records are read the same way.
     path: string;
-    readerId?: string | undefined; // A reader the user chose, for a parser with more than one. The parser's default when undefined.
     structurePath?: StructurePath | undefined; // From the preview. The part of a nested item read as the table.
     typedColumns?: RetrieveRecordsTypedColumns | undefined; // Set by a load, which can take values already read as their columns' types.
     valueDelimiterId: ValueDelimiterId | undefined; // Only a file has one.

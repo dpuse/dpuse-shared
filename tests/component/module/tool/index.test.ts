@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { AppError } from '@/errors';
 import type { SampleIssue } from '@/component/dataView';
-import { constructIssueCollector, constructTextDecoder, countReplacementCharacters, findValueDelimiterIssue, listParserReaderConfigs } from '@/component/module/tool';
+import { constructIssueCollector, constructTextDecoder, countReplacementCharacters, findValueDelimiterIssue } from '@/component/module/tool';
 import { listParserToolConfigs, loadReaderShared, loadTool, resolveParserToolConfig } from '@/component/module/tool';
 import type { ParserConfig, TextDecoderLike, ToolConfig } from '@/component/module/tool';
 
@@ -185,20 +185,6 @@ describe('listParserToolConfigs', () => {
     it('lists nothing for a format no tool reads, or for a tool that has no parser', () => {
         expect(listParserToolConfigs([adaltas, visualiser], 'xlsx')).toEqual([]);
         expect(listParserToolConfigs([visualiser], 'dtv')).toEqual([]);
-    });
-});
-
-describe('listParserReaderConfigs', () => {
-    it('lists the readers of a parser with more than one, and says which is its default', () => {
-        expect(listParserReaderConfigs('dpuse-tool-rust-csv-core-parser')).toEqual([
-            { id: 'csvCore', isDefault: true, label: 'csv-core' },
-            { id: 'simdCsv', isDefault: false, label: 'simd-csv' }
-        ]);
-    });
-
-    it('lists nothing for a parser with one way to read, or when no parser is chosen', () => {
-        expect(listParserReaderConfigs('dpuse-tool-adaltas-csv-parser')).toEqual([]);
-        expect(listParserReaderConfigs(undefined)).toEqual([]);
     });
 });
 

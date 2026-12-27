@@ -577,19 +577,6 @@ describe('objectParsing', () => {
             expect(parseStream).toHaveBeenCalledWith(expect.any(ReadableStream), { abortSignal: signal, chunkSize: 500, dataFormatId: 'dtv', encodingId: 'utf-8', valueDelimiterId: ';' });
         });
 
-        it('hands the parser the reader the user chose', async () => {
-            const parseStream = vi.fn(() => buildParsing(SUMMARY, []));
-            tools.byName['rust-csv-core-parser'] = { parseStream };
-            const options = { ...RETRIEVE_OPTIONS, readerId: 'simdCsv' };
-            const stream = new ReadableStream<Uint8Array>();
-            const signal = new AbortController().signal;
-
-            const retrieval = retrieveRecordsWithParser({ options: options as never, requestWaitDuration: 0, signal, stream, toolConfigs: TOOL_CONFIGS });
-            await retrieval.next();
-
-            expect(parseStream).toHaveBeenCalledWith(expect.any(ReadableStream), expect.objectContaining({ readerId: 'simdCsv' }));
-        });
-
         it('hands a load its values typed when the parser can read them as their columns’ types', async () => {
             const convertedChunk: ConvertedRecordsChunk = { columns: [{ typeId: 'text', values: ['a'] }], headerRecord: ['Name'], invalidValueCounts: [0], recordCount: 1 };
             const convertStream = vi.fn(() => buildConverting(SUMMARY, [convertedChunk]));
@@ -904,7 +891,7 @@ describe('objectParsing', () => {
         });
 
         // A parser's audit of a whole item, and the shared reader library's function that completes it.
-        function runStreamAudit(input: { auditDuration?: number; declaredColumnConfigs?: []; readDuration?: number; readerId?: string } = {}) {
+        function runStreamAudit(input: { auditDuration?: number; declaredColumnConfigs?: []; readDuration?: number } = {}) {
             const streamAudit = buildStreamAudit({ ...SUMMARY, auditDuration: input.auditDuration });
             const auditStream = vi.fn(async function* (sourceStream: ReadableStream<Uint8Array>): AsyncGenerator<{ recordCount: number }, StreamAudit> {
                 const reader = sourceStream.getReader();
@@ -922,7 +909,7 @@ describe('objectParsing', () => {
             const audit = auditObjectContentWithParser({
                 declaredColumnConfigs: input.declaredColumnConfigs,
                 onProgress,
-                options: { chunkSize: undefined, dataFormatId: 'dtv', encodingId: 'utf-8', hasHeaders: undefined, parserId: undefined, path: '/a.csv', readerId: input.readerId, valueDelimiterId: ',' } as never,
+                options: { chunkSize: undefined, dataFormatId: 'dtv', encodingId: 'utf-8', hasHeaders: undefined, parserId: undefined, path: '/a.csv', valueDelimiterId: ',' } as never,
                 requestWaitDuration: 0,
                 signal: new AbortController().signal,
                 stream: new ReadableStream<Uint8Array>({
@@ -934,14 +921,6 @@ describe('objectParsing', () => {
             });
             return { audit, auditStream, completeStreamAudit, onProgress, streamAudit };
         }
-
-        it('hands the parser the reader the user chose', async () => {
-            const { audit, auditStream } = runStreamAudit({ readerId: 'simdCsv' });
-
-            await audit;
-
-            expect(auditStream).toHaveBeenCalledWith(expect.any(ReadableStream), expect.objectContaining({ readerId: 'simdCsv' }));
-        });
 
         it('has the parser audit the values, and the shared reader library describe the columns', async () => {
             const { audit, auditStream, completeStreamAudit, onProgress, streamAudit } = runStreamAudit();

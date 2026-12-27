@@ -20,13 +20,6 @@ export type ToolConfig = InferOutput<typeof toolConfigSchema>;
 
 export type ParserConfig = InferOutput<typeof parserConfigSchema>;
 
-// One of the ways a parser tool can split an item into records.
-export interface ParserReaderConfig {
-    id: string;
-    isDefault: boolean; // The one the tool reads with when none is chosen.
-    label: string;
-}
-
 // Why a parser cannot read with the value delimiters the user typed.
 export type ValueDelimiterIssue =
     { character: string; delimiter: string; reasonId: 'disallowedCharacter' } | { delimiter: string; maxByteLength: number; reasonId: 'tooLong' } | { reasonId: 'tooMany' };
@@ -84,15 +77,6 @@ const REPLACEMENT_CHARACTER = '\u{FFFD}';
 
 const DEFAULT_PARSER_TOOL_IDS: Partial<Record<DataFormatId, string>> = { dtv: 'dpuse-tool-rust-csv-core-parser' }; // The tool used for a format with several, when the user has not chosen one.
 
-// The readers of a parser tool that has more than one way to split an item into records, by the tool's config id. Each
-// gives the same records, so the choice only changes how fast an item is read.
-const PARSER_READER_CONFIGS: Partial<Record<string, ParserReaderConfig[]>> = {
-    'dpuse-tool-rust-csv-core-parser': [
-        { id: 'csvCore', isDefault: true, label: 'csv-core' },
-        { id: 'simdCsv', isDefault: false, label: 'simd-csv' }
-    ]
-};
-
 export const TOOL_NAME_PREFIX = 'dpuse-tool-'; // A tool's config id is this followed by the id 'loadTool' takes.
 
 // ── Actions ──────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -102,12 +86,6 @@ export function listParserToolConfigs(toolConfigs: ToolConfig[], dataFormatId: D
     return toolConfigs
         .filter((config) => config.parser?.dataFormatIds.some((id) => id === dataFormatId) === true)
         .toSorted((first, second) => first.id.localeCompare(second.id, 'en'));
-}
-
-// The readers the user can choose between for a parser tool. Empty for a tool with one way to read.
-// The labels are the names of the libraries that do the reading, so they are the same in every language.
-export function listParserReaderConfigs(parserId: string | undefined): ParserReaderConfig[] {
-    return parserId == null ? [] : (PARSER_READER_CONFIGS[parserId] ?? []);
 }
 
 // The first reason the parser cannot read with the typed value delimiters, from the limits in its config. Undefined

@@ -62,7 +62,6 @@ export interface ReadingChoiceConfig {
     encodingId: string | undefined;
     hasHeaders: boolean | undefined;
     parserId: string | undefined;
-    readerId?: string | undefined; // One of the chosen parser's readers. Only an audit and a load use it, because a preview is too small for the reader to matter.
     structurePath?: StructurePath | undefined;
     valueDelimiterId: ValueDelimiterId | undefined;
 }
