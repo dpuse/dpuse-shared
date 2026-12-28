@@ -1,4 +1,5 @@
 // ── DPUse Framework
+import type { DelimitedTextReadingConfig } from '@/component/dataView';
 import type { ColumnAuditConfig, ColumnReadingConfig, DataFormatId, DateOrderId, DecimalSeparatorId } from '@/component/dataView';
 import type { DeclaredColumnConfig, ParsedRecord, RecordDelimiterId, SampleIssue, ValueDelimiterId } from '@/component/dataView';
 import type { ParsedRecordsChunk, RetrieveRecordsSummary } from '@/component/module/connector';
@@ -37,6 +38,7 @@ export interface StructuredParserInterface extends ParserInterface {
 // ── Parse Preview ─ Reads the bytes of a preview.
 export interface ParsePreviewOptions {
     dataFormatId: DataFormatId;
+    delimitedTextReadingConfig?: DelimitedTextReadingConfig | undefined; // The settings the user chose for delimited text. Its defaults when undefined. Other formats ignore them.
     encodingId: string; // The encoding the preview's text was decoded with.
     isComplete: boolean; // Whether the preview is the whole item. A quote left open at the end of a preview cut short is a value the preview stopped in, not an error.
     structurePath?: StructurePath | undefined; // The part to read as the table, in a nested format. The top of the item when undefined. Other formats ignore it.
@@ -57,6 +59,7 @@ export interface ParseStreamOptions {
     byteLimit?: number | undefined; // A structured parser stops at the first item to end after this many bytes. Delimited text is cut by the caller instead.
     chunkSize: number | undefined; // Records per chunk. The parser's own default when undefined.
     dataFormatId: DataFormatId;
+    delimitedTextReadingConfig?: DelimitedTextReadingConfig | undefined; // The settings the user chose for delimited text. Its defaults when undefined. Other formats ignore them.
     encodingId: string;
     stopSignal?: AbortSignal | undefined; // A structured parser stops at the end of the next item and keeps its counts, unlike an abort. Delimited text is cut by the caller instead.
     structurePath?: StructurePath | undefined; // The part to read as the table, in a nested format. The top of the item when undefined. Other formats ignore it.
@@ -72,7 +75,7 @@ export interface ParseStreamSummary extends RetrieveRecordsSummary {
     byteCount: number; // Bytes read.
     commentLineCount: number; // Lines that are wholly a comment.
     emptyLineCount: number; // Lines with nothing on them.
-    isComplete?: boolean | undefined; // Set by a structured parser that stopped early at 'byteLimit', 'stopSignal' or a problem it cannot read past. Delimited text leaves the caller to tell.
+    isComplete?: boolean | undefined; // Set by a structured parser that stopped early at 'byteLimit', 'stopSignal' or a problem it cannot read past, and false from a delimited text parser that stopped at its record limit. Otherwise delimited text leaves the caller to tell.
     issueCount: number; // Records the parser could not read.
     issues: SampleIssue[]; // The first 'MAX_KEPT_ISSUE_COUNT' of them, in the order found.
     lineCount: number; // Lines read.

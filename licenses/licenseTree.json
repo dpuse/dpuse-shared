@@ -1,10 +1,10 @@
 {
-  "version": "1.0.300",
+  "version": "1.0.301",
   "name": "@dpuse/dpuse-shared",
   "dependencies": {
     "@dpuse/dpuse-development": {
-      "version": "1.1.131",
-      "resolved": "https://registry.npmjs.org/@dpuse/dpuse-development/-/dpuse-development-1.1.131.tgz",
+      "version": "1.1.133",
+      "resolved": "https://registry.npmjs.org/@dpuse/dpuse-development/-/dpuse-development-1.1.133.tgz",
       "overridden": false,
       "dependencies": {
         "@cyclonedx/cyclonedx-npm": {
@@ -125,8 +125,8 @@
           }
         },
         "@dpuse/dpuse-shared": {
-          "version": "1.0.300",
-          "resolved": "https://registry.npmjs.org/@dpuse/dpuse-shared/-/dpuse-shared-1.0.300.tgz",
+          "version": "1.0.301",
+          "resolved": "https://registry.npmjs.org/@dpuse/dpuse-shared/-/dpuse-shared-1.0.301.tgz",
           "overridden": false,
           "dependencies": {
             "file-type": {
@@ -1805,8 +1805,8 @@
       "overridden": false
     },
     "sonda": {
-      "version": "0.14.0",
-      "resolved": "https://registry.npmjs.org/sonda/-/sonda-0.14.0.tgz",
+      "version": "0.15.0",
+      "resolved": "https://registry.npmjs.org/sonda/-/sonda-0.15.0.tgz",
       "overridden": false,
       "dependencies": {
         "@jridgewell/remapping": {

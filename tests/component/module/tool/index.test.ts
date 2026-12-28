@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { AppError } from '@/errors';
+import { DEFAULT_DELIMITED_TEXT_READING_CONFIG } from '@/component/dataView';
 import type { SampleIssue } from '@/component/dataView';
+import { canParserUseSetting, isCharacterTooLong, resolveDelimitedTextReadingConfig } from '@/component/module/tool';
 import { constructIssueCollector, constructTextDecoder, countReplacementCharacters, findValueDelimiterIssue } from '@/component/module/tool';
 import { listParserToolConfigs, loadReaderShared, loadTool, resolveParserToolConfig } from '@/component/module/tool';
 import type { ParserConfig, TextDecoderLike, ToolConfig } from '@/component/module/tool';
@@ -185,6 +187,48 @@ describe('listParserToolConfigs', () => {
     it('lists nothing for a format no tool reads, or for a tool that has no parser', () => {
         expect(listParserToolConfigs([adaltas, visualiser], 'xlsx')).toEqual([]);
         expect(listParserToolConfigs([visualiser], 'dtv')).toEqual([]);
+    });
+});
+
+describe('canParserUseSetting', () => {
+    it('takes only the settings the parser lists, and none for a parser with no list or no config', () => {
+        const parserConfig: ParserConfig = { dataFormatIds: ['dtv'], delimitedTextSettingIds: ['quotes'] };
+        expect(canParserUseSetting(parserConfig, 'quotes')).toBe(true);
+        expect(canParserUseSetting(parserConfig, 'trimSpaces')).toBe(false);
+        expect(canParserUseSetting({ dataFormatIds: ['dtv'] }, 'quotes')).toBe(false);
+        expect(canParserUseSetting(undefined, 'quotes')).toBe(false);
+    });
+});
+
+describe('isCharacterTooLong', () => {
+    it('measures a character in bytes of UTF-8 against the parser’s limit, and allows any with no limit', () => {
+        const parserConfig: ParserConfig = { dataFormatIds: ['dtv'], maxCharacterByteLength: 1 };
+        expect(isCharacterTooLong(parserConfig, "'")).toBe(false);
+        expect(isCharacterTooLong(parserConfig, '’')).toBe(true);
+        expect(isCharacterTooLong({ dataFormatIds: ['dtv'] }, '’')).toBe(false);
+        expect(isCharacterTooLong(undefined, '’')).toBe(false);
+    });
+});
+
+describe('resolveDelimitedTextReadingConfig', () => {
+    const chosenConfig = { ...DEFAULT_DELIMITED_TEXT_READING_CONFIG, commentCharacter: '#', quoteCharacter: "'", skippedLineCount: 2 };
+
+    it('keeps the settings the parser takes and puts the others back to their defaults', () => {
+        const parserConfig: ParserConfig = { dataFormatIds: ['dtv'], delimitedTextSettingIds: ['commentCharacter', 'quotes'] };
+        expect(resolveDelimitedTextReadingConfig(parserConfig, chosenConfig)).toEqual({ ...DEFAULT_DELIMITED_TEXT_READING_CONFIG, commentCharacter: '#', quoteCharacter: "'" });
+    });
+
+    it('gives no settings when every one is its default, or the parser takes none of those chosen', () => {
+        const parserConfig: ParserConfig = { dataFormatIds: ['dtv'], delimitedTextSettingIds: ['trimSpaces'] };
+        expect(resolveDelimitedTextReadingConfig(parserConfig, chosenConfig)).toBeUndefined();
+        expect(resolveDelimitedTextReadingConfig(undefined, chosenConfig)).toBeUndefined();
+        expect(resolveDelimitedTextReadingConfig({ dataFormatIds: ['dtv'], delimitedTextSettingIds: ['quotes'] }, DEFAULT_DELIMITED_TEXT_READING_CONFIG)).toBeUndefined();
+    });
+
+    it('leaves the escape character and relaxed quotes at their defaults when reading with no quote character', () => {
+        const parserConfig: ParserConfig = { dataFormatIds: ['dtv'], delimitedTextSettingIds: ['quotes', 'relaxedQuotes'] };
+        const config = { ...DEFAULT_DELIMITED_TEXT_READING_CONFIG, escapeCharacter: '\\', hasRelaxedQuotes: true, quoteCharacter: '' };
+        expect(resolveDelimitedTextReadingConfig(parserConfig, config)).toEqual({ ...DEFAULT_DELIMITED_TEXT_READING_CONFIG, quoteCharacter: '' });
     });
 });
 

@@ -1,7 +1,7 @@
 import { safeParse } from 'valibot';
 import { describe, expect, it } from 'vitest';
 
-import { DATA_FORMAT_CONFIGS } from '@/component/dataView';
+import { DATA_FORMAT_CONFIGS, DELIMITED_TEXT_SETTING_IDS } from '@/component/dataView';
 import { parserConfigSchema, parserDataFormatIdSchema, toolConfigSchema } from '@/component/module/tool/toolConfig.schema';
 
 // Every field the schema requires. The tools' own configurations omit several of them, so the build checks only their 'parser' block.
@@ -66,6 +66,16 @@ describe('parserConfigSchema', () => {
     it('accepts the characters no value delimiter may hold, and rejects an empty one', () => {
         expect(safeParse(parserConfigSchema, { dataFormatIds: ['dtv'], disallowedValueDelimiterCharacters: ['\n', '"'] }).success).toBe(true);
         expect(safeParse(parserConfigSchema, { dataFormatIds: ['dtv'], disallowedValueDelimiterCharacters: [''] }).success).toBe(false);
+    });
+
+    it('accepts the settings for delimited text a parser takes, and rejects one that does not exist', () => {
+        expect(safeParse(parserConfigSchema, { dataFormatIds: ['dtv'], delimitedTextSettingIds: [...DELIMITED_TEXT_SETTING_IDS] }).success).toBe(true);
+        expect(safeParse(parserConfigSchema, { dataFormatIds: ['dtv'], delimitedTextSettingIds: ['fastMode'] }).success).toBe(false);
+    });
+
+    it.each([0, 1.5])('rejects %s as the longest quote, escape or comment character', (maxCharacterByteLength) => {
+        expect(safeParse(parserConfigSchema, { dataFormatIds: ['dtv'], maxCharacterByteLength }).success).toBe(false);
+        expect(safeParse(parserConfigSchema, { dataFormatIds: ['dtv'], maxCharacterByteLength: 1 }).success).toBe(true);
     });
 
     it('accepts whether several value delimiters can split values at once', () => {

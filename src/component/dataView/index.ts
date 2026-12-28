@@ -59,12 +59,43 @@ export type DataFormatId = (typeof DATA_FORMAT_CONFIGS)[number]['id'];
 // is one, and otherwise the detected reading.
 export interface ReadingChoiceConfig {
     dataFormatId: DataFormatId | undefined;
+    delimitedTextReadingConfig?: DelimitedTextReadingConfig | undefined; // Undefined when every setting is as 'DEFAULT_DELIMITED_TEXT_READING_CONFIG' has it.
     encodingId: string | undefined;
     hasHeaders: boolean | undefined;
     parserId: string | undefined;
     structurePath?: StructurePath | undefined;
     valueDelimiterId: ValueDelimiterId | undefined;
 }
+
+// ── Delimited Text Reading ─ How delimited text is read, apart from its encoding, value delimiter and headers. Nothing
+// here is detected: each setting is what the user chose, or its default. The settings travel together, so a new one is
+// added here and in the parsers, and nothing between them changes. A parser reads only the settings its config lists
+// in 'delimitedTextSettingIds', and reads the others as their defaults.
+export interface DelimitedTextReadingConfig {
+    commentCharacter: string; // A line that starts with it is left out and counted as a comment line. '' for no comments.
+    escapeCharacter: string | undefined; // Written before a quote character inside a quoted value. Undefined for the quote character itself, written twice.
+    hasRelaxedQuotes: boolean; // A quote character inside a value that is not quoted is read as part of the value, not reported as an issue.
+    maxRecordLength: number | undefined; // In characters. A longer record stops the read with an issue. No limit when undefined.
+    quoteCharacter: string; // '' to read with no quote character, so one in the text is part of its value.
+    recordDelimiter: string | undefined; // The characters that end a record. Undefined for the line endings the parser finds.
+    recordLimit: number | undefined; // The read stops after this many records, a header record included. Every record when undefined.
+    shouldSkipEmptyLines: boolean; // A line with nothing on it is left out, not read as a record of one empty value.
+    shouldSkipEmptyRecords: boolean; // A record whose values are all empty is left out.
+    skippedLineCount: number; // Lines left out at the start of the item, before its header or first record.
+    trimSpacesId: TrimSpacesId;
+    unevenRecordsId: UnevenRecordsId;
+}
+
+// The settings a parser can take. One id covers the settings that only make sense together: 'quotes' is the quote and
+// escape characters, and 'emptyLines' is skipping both empty lines and records with no values.
+export type DelimitedTextSettingId = (typeof DELIMITED_TEXT_SETTING_IDS)[number];
+
+// Which spaces around a value are left out.
+export type TrimSpacesId = 'both' | 'end' | 'none' | 'start';
+
+// What is done with a record that has fewer or more values than the first. 'keep' reads it and counts it as uneven.
+// The others leave out the shorter records, the longer ones or both, and report each as an issue.
+export type UnevenRecordsId = 'keep' | 'skipBoth' | 'skipLonger' | 'skipShorter';
 
 // How the data format was found.
 export type DataFormatSourceId =
@@ -98,6 +129,7 @@ export type OtherValueDelimiterId = `${typeof OTHER_VALUE_DELIMITER_PREFIX}${str
 // item the same way.
 export interface SampleConfig {
     dataFormatId?: DataFormatId | undefined; // The format the sample was read in: the chosen one, or the detected one when nothing was chosen.
+    delimitedTextReadingConfig?: DelimitedTextReadingConfig | undefined; // The settings the sample was read with, when the user chose any.
     decodedEncodingId?: string | undefined; // The encoding the text was decoded with: the chosen one, or the detected one when nothing was chosen. UTF-8 when that encoding cannot be decoded.
     hasHeaders?: boolean | undefined; // Whether the sample's first record is a header record.
     issues: SampleIssue[]; // Problems found while sampling, such as an empty file or parse errors.
@@ -401,6 +433,36 @@ export const DATA_TYPE_CONFIGS = [
 
 // ── Decimal Separators
 export const DECIMAL_SEPARATOR_IDS = [',', '.'] as const;
+
+// ── Delimited Text Reading
+export const DELIMITED_TEXT_SETTING_IDS = [
+    'commentCharacter',
+    'emptyLines',
+    'quotes',
+    'recordDelimiter',
+    'recordLength',
+    'recordLimit',
+    'relaxedQuotes',
+    'skippedLines',
+    'trimSpaces',
+    'unevenRecords'
+] as const;
+
+// How every parser reads delimited text when the user has chosen nothing.
+export const DEFAULT_DELIMITED_TEXT_READING_CONFIG: DelimitedTextReadingConfig = {
+    commentCharacter: '',
+    escapeCharacter: undefined,
+    hasRelaxedQuotes: false,
+    maxRecordLength: undefined,
+    quoteCharacter: '"',
+    recordDelimiter: undefined,
+    recordLimit: undefined,
+    shouldSkipEmptyLines: false,
+    shouldSkipEmptyRecords: false,
+    skippedLineCount: 0,
+    trimSpacesId: 'none',
+    unevenRecordsId: 'keep'
+};
 
 // ── Actions ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 

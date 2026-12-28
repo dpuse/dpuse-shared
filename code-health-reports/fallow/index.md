@@ -23,15 +23,15 @@
 
 | Metric | Value |
 |:-------|------:|
-| Total LOC | 5486 |
-| Avg Cyclomatic | 2.9 |
-| P90 Cyclomatic | 6 |
-| Cyclomatic units | Functions: 229, module scopes: 2, templates: 0 |
+| Total LOC | 5682 |
+| Avg Cyclomatic | 3.1 |
+| P90 Cyclomatic | 7 |
+| Cyclomatic units | Functions: 237, module scopes: 2, templates: 0 |
 | Module-scope max cyclomatic (aggregate only) | 8 |
 | Dead Files | 1.7% |
 | Dead Exports | 0.2% |
-| Maintainability (avg) | 92.0 |
-| Hotspots (since 12 months) | 0 |
+| Maintainability (avg) | 91.9 |
+| Hotspots (since 12 months) | 1 |
 | Circular Deps | 0 |
 | Unused Deps | 4 |
 
@@ -39,26 +39,26 @@
 
 | File | Function | Severity | Cyclomatic | Cognitive | CRAP | Lines |
 |:-----|:---------|:---------|:-----------|:----------|:-----|:------|
-| `src/component/module/connector/objectParsing.ts:60` | `buildPreviewObjectResult` | critical | 57 **!** | 26 **!** | 57.0 **!** | 197 |
+| `src/component/module/connector/objectParsing.ts:60` | `buildPreviewObjectResult` | critical | 64 **!** | 27 **!** | 64.0 **!** | 204 |
+| `src/component/module/connector/objectParsing.ts:690` | `<arrow>` | moderate | 15 | 20 **!** | - | 36 |
 | `src/component/module/tool/delimitedText.ts:58` | `determineValueDelimiter` | moderate | 15 | 17 **!** | - | 44 |
-| `src/component/module/connector/objectParsing.ts:642` | `<arrow>` | moderate | 10 | 17 **!** | - | 32 |
 | `scripts/documentEncodings.ts:17` | `rows` | moderate | 5 | 4 | 30.0 **!** | 2 |
 
 **!** marks the dimension that breached.
 
-**58** files, **229** functions analyzed (thresholds: cyclomatic > 20, cognitive > 15, CRAP >= 30.0)
+**58** files, **237** functions analyzed (thresholds: cyclomatic > 20, cognitive > 15, CRAP >= 30.0)
 
 ### File Health Scores (25 files)
 
 | File | Maintainability | Fan-in | Fan-out | Dead Code | Density | Risk |
 |:-----|:---------------|:-------|:--------|:----------|:--------|:-----|
-| `src/component/module/connector/objectParsing.ts` | 85.6 | 1 | 5 | 0% | 0.24 | 57.0 |
+| `src/component/module/connector/objectParsing.ts` | 85.0 | 1 | 5 | 0% | 0.26 | 64.0 |
 | `scripts/documentEncodings.ts` | 95.2 | 0 | 0 | 0% | 0.19 | 30.0 |
 | `src/utilities/index.ts` | 92.2 | 1 | 0 | 0% | 0.26 | 17.0 |
+| `src/component/module/tool/index.ts` | 81.1 | 7 | 11 | 0% | 0.30 | 16.0 |
 | `src/component/module/tool/delimitedText.ts` | 86.6 | 1 | 2 | 0% | 0.30 | 15.0 |
 | `src/errors/index.ts` | 91.0 | 8 | 0 | 0% | 0.30 | 13.8 |
 | `scripts/checkBrowserDecoding.ts` | 93.1 | 0 | 0 | 0% | 0.23 | 12.0 |
-| `src/component/module/tool/index.ts` | 83.2 | 7 | 11 | 0% | 0.23 | 11.0 |
 | `src/component/module/connector/objectFetching.ts` | 90.6 | 1 | 1 | 0% | 0.22 | 9.0 |
 | `src/component/module/connector/index.ts` | 87.2 | 6 | 17 | 0% | 0.04 | 8.0 |
 | `src/component/module/connector/tableSchema.ts` | 89.6 | 1 | 2 | 0% | 0.20 | 7.0 |
@@ -78,14 +78,14 @@
 | `vite.config.ts` | 99.5 | 0 | 0 | 0% | 0.02 | 2.0 |
 | `src/schema.ts` | 98.8 | 6 | 0 | 0% | 0.18 | 1.0 |
 
-**Average maintainability index:** 92.0/100
+**Average maintainability index:** 91.9/100
 
 ### Hotspots (18 files, since 12 months)
 
 | File | Score | Commits | Churn | Density | Fan-in | Trend |
 |:-----|:------|:--------|:------|:--------|:-------|:------|
-| `src/component/module/connector/objectParsing.ts` | 47.0 | 51 | 1937 | 0.24 | 1 | stable |
-| `src/component/module/tool/index.ts` | 25.1 | 33 | 340 | 0.23 | 7 | accelerating |
+| `src/component/module/connector/objectParsing.ts` | 50.9 | 51 | 1937 | 0.26 | 1 | stable |
+| `src/component/module/tool/index.ts` | 32.8 | 33 | 340 | 0.30 | 7 | accelerating |
 | `src/errors/index.ts` | 16.0 | 60 | 1193 | 0.30 | 8 | cooling |
 | `src/component/module/connector/index.ts` | 11.1 | 94 | 1770 | 0.04 | 6 | accelerating |
 | `src/utilities/index.ts` | 11.0 | 22 | 800 | 0.26 | 1 | stable |

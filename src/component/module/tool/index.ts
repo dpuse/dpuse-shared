@@ -6,6 +6,7 @@ import { AppError } from '@/errors';
 import type { ReaderSharedInterface } from './readerShared';
 import { type DataFormatId, MAX_KEPT_ISSUE_COUNT, type SampleIssue } from '@/component/dataView';
 import type { DecoderInterface, TextDecoderLike } from './decoder';
+import { DEFAULT_DELIMITED_TEXT_READING_CONFIG, type DelimitedTextReadingConfig, type DelimitedTextSettingId } from '@/component/dataView';
 import { ENCODING_TYPE_CONFIG_MAP, isEncodingTypeId, resolveDecoderId } from '@/encoding';
 import type { parserConfigSchema, toolConfigSchema } from './toolConfig.schema';
 
@@ -80,6 +81,41 @@ const DEFAULT_PARSER_TOOL_IDS: Partial<Record<DataFormatId, string>> = { dtv: 'd
 export const TOOL_NAME_PREFIX = 'dpuse-tool-'; // A tool's config id is this followed by the id 'loadTool' takes.
 
 // ── Actions ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+// Whether the parser takes a setting for delimited text, from the list in its config. A parser with no config takes none.
+export function canParserUseSetting(parserConfig: ParserConfig | undefined, settingId: DelimitedTextSettingId): boolean {
+    return parserConfig?.delimitedTextSettingIds?.includes(settingId) === true;
+}
+
+// The settings as the parser reads them, for a request or a saved data view: a setting the parser does not take is put
+// back to its default, so a choice made under another parser changes nothing. Undefined when every setting is then its
+// default, so an item read as it always was carries no settings.
+export function resolveDelimitedTextReadingConfig(parserConfig: ParserConfig | undefined, readingConfig: DelimitedTextReadingConfig): DelimitedTextReadingConfig | undefined {
+    const defaults = DEFAULT_DELIMITED_TEXT_READING_CONFIG;
+    const canUse = (settingId: DelimitedTextSettingId): boolean => canParserUseSetting(parserConfig, settingId);
+    const resolvedConfig: DelimitedTextReadingConfig = {
+        commentCharacter: canUse('commentCharacter') ? readingConfig.commentCharacter : defaults.commentCharacter,
+        escapeCharacter: canUse('quotes') && readingConfig.quoteCharacter !== '' ? readingConfig.escapeCharacter : defaults.escapeCharacter,
+        hasRelaxedQuotes: canUse('relaxedQuotes') && readingConfig.quoteCharacter !== '' ? readingConfig.hasRelaxedQuotes : defaults.hasRelaxedQuotes,
+        maxRecordLength: canUse('recordLength') ? readingConfig.maxRecordLength : defaults.maxRecordLength,
+        quoteCharacter: canUse('quotes') ? readingConfig.quoteCharacter : defaults.quoteCharacter,
+        recordDelimiter: canUse('recordDelimiter') ? readingConfig.recordDelimiter : defaults.recordDelimiter,
+        recordLimit: canUse('recordLimit') ? readingConfig.recordLimit : defaults.recordLimit,
+        shouldSkipEmptyLines: canUse('emptyLines') ? readingConfig.shouldSkipEmptyLines : defaults.shouldSkipEmptyLines,
+        shouldSkipEmptyRecords: canUse('emptyLines') ? readingConfig.shouldSkipEmptyRecords : defaults.shouldSkipEmptyRecords,
+        skippedLineCount: canUse('skippedLines') ? readingConfig.skippedLineCount : defaults.skippedLineCount,
+        trimSpacesId: canUse('trimSpaces') ? readingConfig.trimSpacesId : defaults.trimSpacesId,
+        unevenRecordsId: canUse('unevenRecords') ? readingConfig.unevenRecordsId : defaults.unevenRecordsId
+    };
+    const isDefault = (Object.keys(defaults) as (keyof DelimitedTextReadingConfig)[]).every((key) => resolvedConfig[key] === defaults[key]);
+    return isDefault ? undefined : resolvedConfig;
+}
+
+// Whether a quote, escape or comment character is longer than the parser reads, from the limit in its config.
+export function isCharacterTooLong(parserConfig: ParserConfig | undefined, character: string): boolean {
+    const maxByteLength = parserConfig?.maxCharacterByteLength;
+    return maxByteLength !== undefined && new TextEncoder().encode(character).length > maxByteLength;
+}
 
 // The tools that read the data format, sorted by id. The sort means the first is the same wherever the list came from.
 export function listParserToolConfigs(toolConfigs: ToolConfig[], dataFormatId: DataFormatId): ToolConfig[] {

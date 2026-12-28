@@ -109,6 +109,8 @@ Every export, grouped by import path. This file is updated each time `npm run do
 - **`DATA_FORMAT_CONFIGS`**`: readonly [{ readonly id: "arrow"; readonly isStructured: false; readonly isTable: false; readonly isText: false; readonly supportId: "planned"; }, { readonly id: "avro"; readonly isStructured: false; readonly isTable: false; readonly isText: false; readonly supportId: "planned"; }, ... 10 more ..., { ...; }]`
 - **`DATA_TYPE_CONFIGS`**`: readonly [{ readonly id: "string"; readonly defaultSubtypeId: "plain"; readonly isChoosable: true; readonly subtypeIds: readonly ["plain", "email", "url", "uuid", "ulid", "ipv4", "ipv6", "ipRange", "macAddress", ... 7 more ..., "languageCode"]; }, { ...; }, { ...; }, { ...; }, { ...; }]`
 - **`DECIMAL_SEPARATOR_IDS`**`: readonly [",", "."]`
+- **`DEFAULT_DELIMITED_TEXT_READING_CONFIG`**`: DelimitedTextReadingConfig`
+- **`DELIMITED_TEXT_SETTING_IDS`**`: readonly ["commentCharacter", "emptyLines", "quotes", "recordDelimiter", "recordLength", "recordLimit", "relaxedQuotes", "skippedLines", "trimSpaces", "unevenRecords"]`
 - **`MAX_KEPT_ISSUE_COUNT`**`: number`
 - **`VALUE_DELIMITER_CONFIGS`**`: readonly [{ readonly id: ","; readonly character: ","; }, { readonly id: ";"; readonly character: ";"; }, { readonly id: "\t"; readonly character: "\t"; }, { readonly id: "|"; readonly character: "|"; }, ... 4 more ..., { ...; }]`
 
@@ -129,6 +131,8 @@ Every export, grouped by import path. This file is updated each time `npm run do
 - **`DecimalSeparatorId`**
 - **`DeclaredColumnConfig`**
 - **`DeclaredReadingConfig`**
+- **`DelimitedTextReadingConfig`**
+- **`DelimitedTextSettingId`**
 - **`EncodingSourceId`**
 - **`FormatIssueId`**
 - **`NumericReadingConfig`**
@@ -145,6 +149,8 @@ Every export, grouped by import path. This file is updated each time `npm run do
 - **`SampleIssueSeverityId`**
 - **`StringSubtypeId`**
 - **`TemporalSubtypeId`**
+- **`TrimSpacesId`**
+- **`UnevenRecordsId`**
 - **`ValueBinConfig`**
 - **`ValueBinOutlierConfig`**
 - **`ValueBinScaleId`**
@@ -179,7 +185,7 @@ Every export, grouped by import path. This file is updated each time `npm run do
 - **`constructStoreError`**`(storeErrorId: StoreErrorId, message: string, locator: string, options?: ErrorOptions)`
 - **`convertStoreRecordToParsedRecord`**`(storeRecord: StoreRecord)`
 - **`convertStoreValueToText`**`(storeValue: StoreValue)`
-- **`countPreviewLines`**`(text: string, parsedRecords: ParsedRecord[], isComplete: boolean)`
+- **`countPreviewLines`**`(text: string, parsedRecords: ParsedRecord[], isComplete: boolean, commentCharacter?: string)`
 - **`determineConnectorUsageId`**`(actionNames: ConnectorActionName[])`
 - **`fetchObjectContentStream`**`(url: string, options: FetchObjectContentStreamOptions)`
 - **`findLocalFolder`**`(name: string)`
@@ -190,7 +196,7 @@ Every export, grouped by import path. This file is updated each time `npm run do
 - **`isLocalFolderAccessSupported`**`()`
 - **`listLocalFolders`**`()`
 - **`listObjectStructureEntriesWithParser`**`(input: { options: ListObjectStructureEntriesOptions; signal: AbortSignal; stream: ReadableStream<Uint8Array>; toolConfigs: ToolConfig[]; })`
-- **`parseSampleRecords`**`(input: { isComplete: boolean; sampleConfig: ParseSampleRecordsOptions['sampleConfig']; toolConfigs: ToolConfig[] })`
+- **`parseSampleRecords`**`(input: { isComplete: boolean; sampleConfig: ParseSampleRecordsOptions['sampleConfig']; toolConfigs: ToolConfig[]; })`
 - **`pickLocalFolder`**`()`
 - **`queryLocalFolderAccess`**`(handle: FileSystemDirectoryHandle)`
 - **`removeLocalFolder`**`(name: string)`
@@ -332,15 +338,18 @@ Every export, grouped by import path. This file is updated each time `npm run do
 
 #### Functions
 
+- **`canParserUseSetting`**`(parserConfig: ParserConfig | undefined, settingId: DelimitedTextSettingId)`
 - **`constructIssueCollector`**`()`
 - **`constructTextDecoder`**`(encodingId: string, toolConfigs: ToolConfig[])`
 - **`countReplacementCharacters`**`(text: string)`
 - **`findValueDelimiterIssue`**`(parserConfig: ParserConfig | undefined, delimiters: string[])`
+- **`isCharacterTooLong`**`(parserConfig: ParserConfig | undefined, character: string)`
 - **`listParserToolConfigs`**`(toolConfigs: ToolConfig[], dataFormatId: DataFormatId)`
 - **`loadReaderShared`**`(toolConfigs: ToolConfig[])`
 - **`loadTool`**`(toolConfigs: ToolConfig[], toolId: string)`
 - **`parseDelimitedPreview`**`(bytes: Uint8Array, options: ParsePreviewOptions, decoder: TextDecoderLike, parseWithDelimiter: ParsePreviewWithDelimiter)`
     > Reads delimited text for a preview: detects its record delimiter, and which of the candidate value delimiters splits it best. The value delimiter is undefined when the text is not delimited: the best one found does not split most records into the same number of values, more than one, as a table's rows would be. The records parsed with it are still returned, so the text can be shown as a table if the user chooses. A delimiter whose parse has issues is only used when every delimiter's does, because a wrong delimiter can itself cause a quote error. Then the one with the fewest issues is used, the first on a tie, and its issues are returned, so the user learns why the text cannot be read. The bytes are decoded once, with a decoder the parser builds as its 'parseStream' does, both to find the record delimiter and for a parser that reads text.
+- **`resolveDelimitedTextReadingConfig`**`(parserConfig: ParserConfig | undefined, readingConfig: DelimitedTextReadingConfig)`
 - **`resolveParserToolConfig`**`(toolConfigs: ToolConfig[], dataFormatId: DataFormatId, parserId?: string)`
 
 #### Constants

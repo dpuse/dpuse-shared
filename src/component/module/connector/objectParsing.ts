@@ -2,6 +2,7 @@
 import { constructTextDecoder } from '@/component/module/tool';
 import type { ConvertedColumnsChunk } from '@/component/module/connector';
 import type { ConvertedRecordsChunk } from '@/component/module/tool';
+import type { DelimitedTextReadingConfig } from '@/component/dataView';
 import type { InferenceSummary } from '@/component/module/connector';
 import type { ParseStreamOptions } from '@/component/module/tool';
 import { resolveDecoderId } from '@/encoding';
@@ -9,7 +10,7 @@ import type { RetrieveRecordsSummary } from '@/component/module/connector';
 import { AppError, ignoreErrors } from '@/errors';
 import type { AuditObjectContentOptions, AuditObjectContentResult, IndexObjectStructureOptions } from '@/component/module/connector';
 import type { ContentAuditConfig, DataFormatId, DeclaredColumnConfig, DeclaredReadingConfig, ParsedRecord } from '@/component/dataView';
-import { DATA_FORMAT_CONFIGS, MAX_KEPT_ISSUE_COUNT, VALUE_DELIMITER_CONFIGS } from '@/component/dataView';
+import { DATA_FORMAT_CONFIGS, DEFAULT_DELIMITED_TEXT_READING_CONFIG, MAX_KEPT_ISSUE_COUNT, VALUE_DELIMITER_CONFIGS } from '@/component/dataView';
 import type { FilePreviewResult, ListStructureEntriesResult, ParsePreviewResult, ParserInterface, ParseStreamSummary, StructuredParserInterface } from '@/component/module/tool';
 import type { ListObjectStructureEntriesOptions, ParsedRecordsChunk, ParseSampleRecordsOptions } from '@/component/module/connector';
 import { listParserToolConfigs, loadReaderShared, loadTool, resolveParserToolConfig, TOOL_NAME_PREFIX } from '@/component/module/tool';
@@ -36,12 +37,11 @@ const LINE_BREAK_PATTERN = /\r\n|\r|\n/gu; // A carriage return and line feed to
 
 const CARRIAGE_RETURN_BYTE = 0x0d;
 const LINE_FEED_BYTE = 0x0a;
-const QUOTE_BYTE = 0x22;
 
 // For finding the quotes in four bytes at once.
 const BYTES_PER_WORD = 4;
 const WORD_OF_LOW_BITS = 0x7f_7f_7f_7f;
-const WORD_OF_QUOTES = 0x22_22_22_22;
+const WORD_OF_ONES = 0x01_01_01_01;
 
 // The most an audit hands its parser at a time. WebKit reads an item in pieces of about 18 MB, against about 2 MB in
 // Chromium, and the bytes audited are counted as the parser takes them, so a whole piece at once made the progress jump
@@ -136,7 +136,7 @@ export async function buildPreviewObjectResult(input: {
     }
 
     // Detection parses with the detected or declared format and the format's default tool. The sample parses again only
-    // when the user chose a format, a tool or a value delimiter.
+    // when the user chose a format, a tool, a value delimiter or a setting for delimited text.
     // A nested format is mapped from the preview's bytes first, and its parser suggests the part to read as the table.
     const detectedDataFormatId = declaredReadingConfig?.dataFormatId ?? filePreview.dataFormatId;
     const declaredValueDelimiterId = declaredReadingConfig?.valueDelimiterId;
@@ -149,6 +149,7 @@ export async function buildPreviewObjectResult(input: {
     const detectedParse = await parsePreviewText({
         bytes: filePreview.bytes,
         dataFormatId: detectedDataFormatId,
+        delimitedTextReadingConfig: undefined,
         encodingId: previewEncodingId,
         isComplete,
         parserId: undefined,
@@ -162,7 +163,8 @@ export async function buildPreviewObjectResult(input: {
     });
     const sampleDataFormatId = readingChoiceConfig?.dataFormatId ?? detectedDataFormatId;
     const isFormatChosen = readingChoiceConfig?.dataFormatId != null || readingChoiceConfig?.parserId != null;
-    const isParseChosen = isFormatChosen || readingChoiceConfig?.valueDelimiterId != null || readingChoiceConfig?.structurePath != null;
+    const delimitedTextReadingConfig = readingChoiceConfig?.delimitedTextReadingConfig;
+    const isParseChosen = isFormatChosen || readingChoiceConfig?.valueDelimiterId != null || readingChoiceConfig?.structurePath != null || delimitedTextReadingConfig != null;
     const sampleStructureIndex = isFormatChosen
         ? await previewStructure({ dataFormatId: sampleDataFormatId, filePreview, parserId: readingChoiceConfig.parserId, parseTiming, startTiming, toolConfigs })
         : detectedStructureIndex;
@@ -170,16 +172,17 @@ export async function buildPreviewObjectResult(input: {
         ? await parsePreviewText({
               bytes: filePreview.bytes,
               dataFormatId: sampleDataFormatId,
+              delimitedTextReadingConfig,
               encodingId: previewEncodingId,
               isComplete,
-              parserId: readingChoiceConfig.parserId,
+              parserId: readingChoiceConfig?.parserId,
               parseTiming,
               startTiming,
               structureIndex: sampleStructureIndex,
-              structurePath: readingChoiceConfig.structurePath ?? sampleStructureIndex?.suggestedStructurePath,
+              structurePath: readingChoiceConfig?.structurePath ?? sampleStructureIndex?.suggestedStructurePath,
               text,
               toolConfigs,
-              valueDelimiterId: declaredValueDelimiterId ?? readingChoiceConfig.valueDelimiterId
+              valueDelimiterId: declaredValueDelimiterId ?? readingChoiceConfig?.valueDelimiterId
           })
         : detectedParse;
 
@@ -207,7 +210,10 @@ export async function buildPreviewObjectResult(input: {
     // Reading the preview's text and counting its lines are reading the item, so they count as parsing. Only delimited text
     // is counted in lines. A nested format's parser counts none.
     const lineCountStartedAt = performance.now();
-    const lineCounts = sampleParse != null && sampleDataFormatId === 'dtv' && text != null ? countPreviewLines(text, sampleRecords, isComplete) : undefined;
+    const lineCounts =
+        sampleParse != null && sampleDataFormatId === 'dtv' && text != null
+            ? countPreviewLines(text, sampleRecords, isComplete, delimitedTextReadingConfig?.commentCharacter)
+            : undefined;
     const parseDuration = parseTiming.duration + filePreview.readDuration + performance.now() - lineCountStartedAt;
 
     return {
@@ -229,6 +235,7 @@ export async function buildPreviewObjectResult(input: {
         sampleConfig: {
             ...sampleDecoding,
             dataFormatId: sampleDataFormatId ?? 'unknown',
+            delimitedTextReadingConfig: sampleDataFormatId === 'dtv' ? delimitedTextReadingConfig : undefined,
             hasHeaders: sampleInference?.hasHeaders,
             issues: sampleIssues,
             parsedRecords: sampleRecords,
@@ -259,29 +266,33 @@ export async function buildPreviewObjectResult(input: {
 // reports them too. Counted as the delimited-text parsers count them, so a preview that holds the whole item gives the
 // numbers a streamed audit of it would. Every line break ends a line, one inside quotes included, and the text after the
 // last break is a line too, even when empty. Only that last empty line counts as empty, because a blank line anywhere
-// else is read as a record. Comments are not read, so there are none. Records are uneven when their number of values
+// else is read as a record. A comment line is one that starts with the comment character, when there is one. Records are uneven when their number of values
 // differs from the first record's. A preview cut short stops part way through the item, so a break at its very end is
 // not the item's last and adds neither a line nor an empty line.
-export function countPreviewLines(text: string, parsedRecords: ParsedRecord[], isComplete: boolean): PreviewLineCounts {
+export function countPreviewLines(text: string, parsedRecords: ParsedRecord[], isComplete: boolean, commentCharacter = ''): PreviewLineCounts {
     const lineBreakCount = text.match(LINE_BREAK_PATTERN)?.length ?? 0;
     const hasFinalLineBreak = text.endsWith('\n') || text.endsWith('\r');
     const hasLastLine = text !== '' && (isComplete || !hasFinalLineBreak);
     const firstRecordLength = parsedRecords.at(0)?.length;
     return {
-        commentLineCount: 0,
+        commentLineCount: commentCharacter === '' ? 0 : text.split(LINE_BREAK_PATTERN).filter((line) => line.startsWith(commentCharacter)).length,
         emptyLineCount: isComplete && hasFinalLineBreak ? 1 : 0,
         invalidFieldLengthCount: parsedRecords.filter((parsedRecord) => parsedRecord.length !== firstRecordLength).length,
         lineCount: lineBreakCount + (hasLastLine ? 1 : 0)
     };
 }
 
-// Parses a saved sample's records again from its text, with the tool, format, part and delimiter the sample was read
+// Parses a saved sample's records again from its text, with the tool, format, part, delimiter and settings the sample was read
 // with, so a data view does not have to save them. The text is the sample already decoded, so it is read as UTF-8
 // whatever the item's own encoding. A sample that has its records, such as a table's, which has no text to parse, gives
 // those. One no tool read, or a nested one with no part chosen, has none.
-export async function parseSampleRecords(input: { isComplete: boolean; sampleConfig: ParseSampleRecordsOptions['sampleConfig']; toolConfigs: ToolConfig[] }): Promise<ParsedRecord[]> {
+export async function parseSampleRecords(input: {
+    isComplete: boolean;
+    sampleConfig: ParseSampleRecordsOptions['sampleConfig'];
+    toolConfigs: ToolConfig[];
+}): Promise<ParsedRecord[]> {
     const { isComplete, sampleConfig, toolConfigs } = input;
-    const { dataFormatId, parsedRecords, parserId, structurePath, text, valueDelimiterId = DEFAULT_VALUE_DELIMITER_ID } = sampleConfig;
+    const { dataFormatId, delimitedTextReadingConfig, parsedRecords, parserId, structurePath, text, valueDelimiterId = DEFAULT_VALUE_DELIMITER_ID } = sampleConfig;
     if (parsedRecords != null) return parsedRecords;
     if (text == null || dataFormatId == null || parserId == null || listParserToolConfigs(toolConfigs, dataFormatId).length === 0) return [];
 
@@ -291,7 +302,7 @@ export async function parseSampleRecords(input: { isComplete: boolean; sampleCon
     const bytes = new TextEncoder().encode(text);
     const options = isStructured
         ? { dataFormatId, encodingId: 'utf-8', isComplete, structurePath, valueDelimiterIds: [] }
-        : { dataFormatId, encodingId: 'utf-8', isComplete, valueDelimiterIds: [valueDelimiterId] };
+        : { dataFormatId, delimitedTextReadingConfig, encodingId: 'utf-8', isComplete, valueDelimiterIds: [valueDelimiterId] };
     const parsePreviewResult = await parser.parsePreview(bytes, options);
     return parsePreviewResult.parsedRecords;
 }
@@ -318,6 +329,7 @@ export async function* retrieveRecordsWithParser(input: {
         abortSignal: signal,
         chunkSize: options.chunkSize,
         dataFormatId: options.dataFormatId,
+        delimitedTextReadingConfig: options.delimitedTextReadingConfig,
         encodingId,
         structurePath: options.structurePath,
         valueDelimiterId
@@ -391,12 +403,20 @@ export async function auditObjectContentWithParser(input: {
     // Delimited text is cut at a record boundary here. A nested format can only be cut between its items, which only its
     // parser can find, so it is given the limit and the stop signal instead.
     const isStructured = STRUCTURED_DATA_FORMAT_IDS.has(options.dataFormatId);
-    const auditSource = isStructured ? countBytes(timedSource.stream) : endAtRecordBoundary(timedSource.stream, { byteLimit: options.byteLimit, encodingId, stopSignal: options.stopSignal });
+    const auditSource = isStructured
+        ? countBytes(timedSource.stream)
+        : endAtRecordBoundary(timedSource.stream, {
+              byteLimit: options.byteLimit,
+              delimitedTextReadingConfig: options.delimitedTextReadingConfig ?? DEFAULT_DELIMITED_TEXT_READING_CONFIG,
+              encodingId,
+              stopSignal: options.stopSignal
+          });
     const parseStreamOptions: ParseStreamOptions = {
         abortSignal: signal,
         byteLimit: isStructured ? options.byteLimit : undefined,
         chunkSize: options.chunkSize,
         dataFormatId: options.dataFormatId,
+        delimitedTextReadingConfig: options.delimitedTextReadingConfig,
         encodingId,
         stopSignal: isStructured ? options.stopSignal : undefined,
         structurePath: options.structurePath,
@@ -570,10 +590,10 @@ function constructFirstAuditConfig(input: {
 // time, the rest kept for the next read, so the byte count follows what the parser has taken.
 function endAtRecordBoundary(
     stream: ReadableStream<Uint8Array>,
-    options: Pick<AuditObjectContentOptions, 'byteLimit' | 'stopSignal'> & { encodingId: string }
+    options: Pick<AuditObjectContentOptions, 'byteLimit' | 'stopSignal'> & { delimitedTextReadingConfig: DelimitedTextReadingConfig; encodingId: string }
 ): { byteCount: () => number; isComplete: () => boolean; stream: ReadableStream<Uint8Array> } {
     const reader = stream.getReader();
-    const recordEndFinder = constructRecordEndFinder(options.encodingId);
+    const recordEndFinder = constructRecordEndFinder(options.encodingId, options.delimitedTextReadingConfig);
     let byteCount = 0;
     let isComplete = false;
     let pendingBytes: Uint8Array | undefined; // What is left of the last piece read, not yet handed over.
@@ -618,7 +638,12 @@ function endAtRecordBoundary(
 // whether a quote is open. Doubled quotes inside a value close and reopen it, which leaves the answer right. UTF-8 never
 // uses these byte values inside a longer character. UTF-16 and UTF-32 can, so they are read as two- and four-byte units,
 // in which every other byte of these characters is zero.
-function constructRecordEndFinder(encodingId: string): (bytes: Uint8Array, position: number, searchFrom: number) => number | undefined {
+// The quote character the user chose is looked for when it is one byte of UTF-8, and no quote when it is longer or
+// there is none. An escape character of its own hides the character after it, and a chosen record delimiter ends a
+// record in place of a line ending. Those two are only looked for in an encoding of one-byte units. UTF-16 and UTF-32
+// are searched for line endings and take no escape character, so a record there can be cut inside a value that holds
+// either.
+function constructRecordEndFinder(encodingId: string, readingConfig: DelimitedTextReadingConfig): (bytes: Uint8Array, position: number, searchFrom: number) => number | undefined {
     const decoderId = resolveDecoderId(encodingId);
     const unitByteCount = determineCodeUnitByteCount(decoderId);
     const lowByteOffset = decoderId === 'utf-16be' || decoderId === 'utf-32-be' ? unitByteCount - 1 : 0;
@@ -626,16 +651,39 @@ function constructRecordEndFinder(encodingId: string): (bytes: Uint8Array, posit
         for (let offset = 0; offset < unitByteCount; offset++) if (offset !== lowByteOffset && bytes[unitStart + offset] !== 0) return false;
         return true;
     };
+    const { escapeCharacter, quoteCharacter, recordDelimiter } = readingConfig;
+    const quoteByte = findSingleByte(quoteCharacter);
+    const escapeByte = unitByteCount === 1 && escapeCharacter !== undefined && escapeCharacter !== quoteCharacter ? findSingleByte(escapeCharacter) : undefined;
+    const recordEndBytes = unitByteCount === 1 && recordDelimiter !== undefined && recordDelimiter !== '' ? new TextEncoder().encode(recordDelimiter) : undefined;
+    const lastRecordEndByte = recordEndBytes?.at(-1);
     let quoteIsOpen = false;
+    let isNextByteEscaped = false;
+
+    // Whether a record ends at the byte at 'index', which is a line ending's or the last of the chosen delimiter's. A
+    // carriage return ends a record unless a line feed follows it, which ends it instead.
+    const isRecordEnd = (bytes: Uint8Array, index: number): boolean => {
+        if (recordEndBytes === undefined) return bytes[index] === LINE_FEED_BYTE || bytes[index + unitByteCount] !== LINE_FEED_BYTE;
+        const delimiterStart = index - recordEndBytes.length + 1;
+        if (delimiterStart < 0) return false;
+        for (let offset = 0; offset < recordEndBytes.length; offset++) if (bytes[delimiterStart + offset] !== recordEndBytes[offset]) return false;
+        return true;
+    };
 
     // Where the record ends if the byte at 'index' ends it, noting a quote that opens or closes on the way.
     const checkByte = (bytes: Uint8Array, index: number, position: number, searchFrom: number): number | undefined => {
+        if (isNextByteEscaped) {
+            isNextByteEscaped = false;
+            return undefined;
+        }
         const byte = bytes[index];
-        if (byte !== QUOTE_BYTE && byte !== LINE_FEED_BYTE && byte !== CARRIAGE_RETURN_BYTE) return undefined;
+        const isQuote = byte === quoteByte;
+        const isEscape = byte === escapeByte;
+        const isRecordEndByte = recordEndBytes === undefined ? byte === LINE_FEED_BYTE || byte === CARRIAGE_RETURN_BYTE : byte === lastRecordEndByte;
+        if (!isQuote && !isEscape && !isRecordEndByte) return undefined;
         if (unitByteCount > 1 && ((position + index) % unitByteCount !== lowByteOffset || !isOtherUnitByteZero(bytes, index - lowByteOffset))) return undefined;
-        if (byte === QUOTE_BYTE) quoteIsOpen = !quoteIsOpen;
-        else if (!quoteIsOpen && index >= searchFrom && (byte === LINE_FEED_BYTE || bytes[index + unitByteCount] !== LINE_FEED_BYTE))
-            return index + unitByteCount - lowByteOffset;
+        if (isEscape && quoteIsOpen) isNextByteEscaped = true;
+        else if (isQuote) quoteIsOpen = !quoteIsOpen;
+        else if (isRecordEndByte && !quoteIsOpen && index >= searchFrom && isRecordEnd(bytes, index)) return index + unitByteCount - lowByteOffset;
         return undefined;
     };
 
@@ -644,8 +692,10 @@ function constructRecordEndFinder(encodingId: string): (bytes: Uint8Array, posit
         // A whole item is checked even when it is read to its end, because a stop can come at any byte. Before
         // 'searchFrom' no record can end, so all that matters there is whether a quote is left open, which an encoding of
         // one-byte units lets be worked out four bytes at a time. The bytes before the first whole word of the buffer are
-        // checked one at a time, as are those from the word that holds 'searchFrom' on.
-        if (unitByteCount === 1) {
+        // checked one at a time, as are those from the word that holds 'searchFrom' on. An escape character of its own
+        // has every byte checked, because the byte after one does not count.
+        if (unitByteCount === 1 && quoteByte !== undefined && escapeByte === undefined) {
+            const wordOfQuotes = quoteByte * WORD_OF_ONES;
             const headByteCount = Math.min(bytes.length, (BYTES_PER_WORD - (bytes.byteOffset % BYTES_PER_WORD)) % BYTES_PER_WORD);
             for (; index < headByteCount; index++) {
                 const recordEnd = checkByte(bytes, index, position, searchFrom);
@@ -655,7 +705,7 @@ function constructRecordEndFinder(encodingId: string): (bytes: Uint8Array, posit
             const wordCount = Math.min(words.length, Math.max(0, Math.floor((searchFrom - headByteCount) / BYTES_PER_WORD)));
             let quoteParity = 0;
             for (let wordIndex = 0; wordIndex < wordCount; wordIndex++) {
-                const differences = (words[wordIndex] ?? 0) ^ WORD_OF_QUOTES; // A byte of zero where the word holds a quote.
+                const differences = (words[wordIndex] ?? 0) ^ wordOfQuotes; // A byte of zero where the word holds a quote.
                 // The high bit of each byte that is zero, and of no other.
                 const quoteMarks = ~(((differences & WORD_OF_LOW_BITS) + WORD_OF_LOW_BITS) | differences | WORD_OF_LOW_BITS);
                 if (quoteMarks === 0) continue;
@@ -664,6 +714,8 @@ function constructRecordEndFinder(encodingId: string): (bytes: Uint8Array, posit
             }
             if ((quoteParity & 1) === 1) quoteIsOpen = !quoteIsOpen;
             index += wordCount * BYTES_PER_WORD;
+        } else if (unitByteCount === 1 && quoteByte === undefined && escapeByte === undefined) {
+            index = Math.max(0, Math.min(bytes.length, searchFrom)); // With no quote to follow, nothing before 'searchFrom' matters.
         }
         for (; index < bytes.length; index++) {
             const recordEnd = checkByte(bytes, index, position, searchFrom);
@@ -671,6 +723,12 @@ function constructRecordEndFinder(encodingId: string): (bytes: Uint8Array, posit
         }
         return undefined;
     };
+}
+
+// The byte of a character that is one byte of UTF-8. Undefined for a longer character, and for no character.
+function findSingleByte(character: string): number | undefined {
+    const bytes = new TextEncoder().encode(character);
+    return bytes.length === 1 ? bytes[0] : undefined;
 }
 
 function determineCodeUnitByteCount(decoderId: string): number {
@@ -741,6 +799,7 @@ function timeSourceWaits(stream: ReadableStream<Uint8Array>): { stream: Readable
 async function parsePreviewText(input: {
     bytes: Uint8Array;
     dataFormatId: DataFormatId | undefined;
+    delimitedTextReadingConfig: DelimitedTextReadingConfig | undefined;
     encodingId: string;
     isComplete: boolean;
     parserId: string | undefined;
@@ -752,7 +811,8 @@ async function parsePreviewText(input: {
     toolConfigs: ToolConfig[];
     valueDelimiterId: ValueDelimiterId | undefined;
 }): Promise<{ parserId: string; parsePreviewResult: ParsePreviewResult; structurePath: StructurePath | undefined; valueDelimiterId: ValueDelimiterId | undefined } | undefined> {
-    const { bytes, dataFormatId, encodingId, isComplete, parserId, parseTiming, startTiming, structureIndex, structurePath, text, toolConfigs, valueDelimiterId } = input;
+    const { bytes, dataFormatId, delimitedTextReadingConfig, encodingId, isComplete, parserId, parseTiming, startTiming, structureIndex, structurePath, text, toolConfigs } = input;
+    const { valueDelimiterId } = input;
     if (dataFormatId == null || text == null || listParserToolConfigs(toolConfigs, dataFormatId).length === 0) return undefined;
 
     const { parser, parserId: usedParserId } = await addDuration(startTiming, () => loadParser(toolConfigs, dataFormatId, parserId));
@@ -760,19 +820,30 @@ async function parsePreviewText(input: {
         const isUnreadable = structureIndex.nodes.length === 0 && structureIndex.issues.length > 0;
         if (isUnreadable || structurePath == null) {
             const issues = isUnreadable ? structureIndex.issues : [];
-            return { parserId: usedParserId, parsePreviewResult: { issues, parsedRecords: [], recordDelimiterId: '\n', valueDelimiterId: undefined }, structurePath: undefined, valueDelimiterId: undefined };
+            return {
+                parserId: usedParserId,
+                parsePreviewResult: { issues, parsedRecords: [], recordDelimiterId: '\n', valueDelimiterId: undefined },
+                structurePath: undefined,
+                valueDelimiterId: undefined
+            };
         }
         const parsePreviewResult = await addDuration(parseTiming, () => parser.parsePreview(bytes, { dataFormatId, encodingId, isComplete, structurePath, valueDelimiterIds: [] }));
         return { parserId: usedParserId, parsePreviewResult, structurePath, valueDelimiterId: undefined };
     }
     const valueDelimiterIds = valueDelimiterId == null ? VALUE_DELIMITER_CONFIGS.map(({ id }) => id) : [valueDelimiterId];
-    const firstParsePreviewResult = await addDuration(parseTiming, () => parser.parsePreview(bytes, { dataFormatId, encodingId, isComplete, valueDelimiterIds }));
+    const firstParsePreviewResult = await addDuration(parseTiming, () =>
+        parser.parsePreview(bytes, { dataFormatId, delimitedTextReadingConfig, encodingId, isComplete, valueDelimiterIds })
+    );
     const isDelimitedText = dataFormatId === 'dtv';
     const parsePreviewResult =
         isDelimitedText && valueDelimiterId == null && firstParsePreviewResult.valueDelimiterId == null
-            ? await addDuration(parseTiming, () => parser.parsePreview(bytes, { dataFormatId, encodingId, isComplete, valueDelimiterIds: [DEFAULT_VALUE_DELIMITER_ID] }))
+            ? await addDuration(parseTiming, () =>
+                  parser.parsePreview(bytes, { dataFormatId, delimitedTextReadingConfig, encodingId, isComplete, valueDelimiterIds: [DEFAULT_VALUE_DELIMITER_ID] })
+              )
             : firstParsePreviewResult;
-    const reportedValueDelimiterId = isDelimitedText ? (valueDelimiterId ?? parsePreviewResult.valueDelimiterId ?? DEFAULT_VALUE_DELIMITER_ID) : parsePreviewResult.valueDelimiterId;
+    const reportedValueDelimiterId = isDelimitedText
+        ? (valueDelimiterId ?? parsePreviewResult.valueDelimiterId ?? DEFAULT_VALUE_DELIMITER_ID)
+        : parsePreviewResult.valueDelimiterId;
     return { parserId: usedParserId, parsePreviewResult, structurePath: undefined, valueDelimiterId: reportedValueDelimiterId };
 }
 
@@ -843,7 +914,10 @@ async function loadParser(toolConfigs: ToolConfig[], dataFormatId: DataFormatId,
 async function loadStructuredParser(toolConfigs: ToolConfig[], dataFormatId: DataFormatId, parserId: string | undefined): Promise<StructuredParserInterface> {
     const { parser, parserId: usedParserId } = await loadParser(toolConfigs, dataFormatId, parserId);
     if (!('buildStructureIndex' in parser)) {
-        throw new AppError(`Tool '${usedParserId}' does not map the structure of '${dataFormatId}' items.`, 'dpuse-shared.component.module.connector.objectParsing.loadStructuredParser');
+        throw new AppError(
+            `Tool '${usedParserId}' does not map the structure of '${dataFormatId}' items.`,
+            'dpuse-shared.component.module.connector.objectParsing.loadStructuredParser'
+        );
     }
     return parser as StructuredParserInterface;
 }

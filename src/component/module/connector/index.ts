@@ -4,6 +4,7 @@ import type { InferOutput } from 'valibot';
 // ── DPUse Framework
 import type { ArrowColumn } from '@/component/module/tool';
 import type { ConvertedRecordsChunk } from '@/component/module/tool';
+import type { DelimitedTextReadingConfig } from '@/component/dataView';
 import type { EncodingDetectionConfig } from '@/encoding';
 import type { EngineConnectorActionOptions } from '@/component/module/engine';
 import type { LocalisedConfig } from '@/locale';
@@ -113,6 +114,7 @@ export interface AuditObjectContentOptions extends EngineConnectorActionOptions 
     byteLimit: number | undefined; // Stops at the first record to end after this many bytes. Reads the whole item when undefined.
     chunkSize: number | undefined;
     dataFormatId: DataFormatId; // From the preview.
+    delimitedTextReadingConfig?: DelimitedTextReadingConfig | undefined; // From the preview. The settings the user chose for delimited text.
     encodingId: string | undefined; // Only a file has one.
     hasHeaders: boolean | undefined; // From the preview. A header record names the columns and is not audited as data. Undefined when it was detected as absent, so the audit checks again with more records.
     parserId: string | undefined; // From the preview. The tool that read it, so the audit reads the item the same way.
@@ -327,6 +329,7 @@ export interface PreviewObjectOptions extends EngineConnectorActionOptions {
     canReuseBytes: boolean; // The same object is being read again with another choice, such as a different encoding, so bytes held from its last fetch can be read in place of a new fetch. False for a first read or a retry, which must see the object as it is now.
     chunkSize: number | undefined;
     dataFormatId: DataFormatId | undefined; // A format the user chose, read in place of the one detected.
+    delimitedTextReadingConfig?: DelimitedTextReadingConfig | undefined; // The settings the user chose for delimited text, read in place of its defaults.
     encodingId: string | undefined; // An encoding the user chose, decoded in place of the one detected.
     extension: string | undefined;
     mimeType: string | undefined; // The type the connection's listing gave the item, if any.
@@ -388,7 +391,7 @@ export interface RecountPreviewColumnsOptions extends EngineConnectorActionOptio
 // Parses a saved sample's records again from its text, so a data view does not have to save them.
 export interface ParseSampleRecordsOptions extends EngineConnectorActionOptions {
     isComplete: boolean; // Whether the sample holds the whole item, so a quote left open at its end is an error and not a value cut off.
-    sampleConfig: Pick<SampleConfig, 'dataFormatId' | 'parsedRecords' | 'parserId' | 'structurePath' | 'text' | 'valueDelimiterId'>;
+    sampleConfig: Pick<SampleConfig, 'dataFormatId' | 'delimitedTextReadingConfig' | 'parsedRecords' | 'parserId' | 'structurePath' | 'text' | 'valueDelimiterId'>;
 }
 
 // Says what each value of the records shown is, so the table can mark the ones that do not fit their column.
@@ -418,6 +421,7 @@ export interface RenameNodeResult {
 export interface RetrieveRecordsOptions extends EngineConnectorActionOptions {
     chunkSize: number | undefined;
     dataFormatId: DataFormatId; // From the preview.
+    delimitedTextReadingConfig?: DelimitedTextReadingConfig | undefined; // From the preview. The settings the user chose for delimited text.
     encodingId: string | undefined; // Only a file has one.
     parserId: string | undefined; // From the preview. The tool that read it, so the records are read the same way.
     path: string;

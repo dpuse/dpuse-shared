@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 // ── DPUse Framework
 import { constructTextDecoder } from '@/component/module/tool';
+import { DEFAULT_DELIMITED_TEXT_READING_CONFIG } from '@/component/dataView';
+import type { DelimitedTextReadingConfig } from '@/component/dataView';
 import { loadTool } from '@/component/module/tool';
 import { parseSampleRecords } from '@/component/module/connector';
 import type { AuditObjectContentOptions, ParsedRecordsChunk, RetrieveRecordsSummary } from '@/component/module/connector';
@@ -234,6 +236,11 @@ describe('countPreviewLines', () => {
     it('counts the records whose number of values differs from the first record’s, and no comments', () => {
         expect(countPreviewLines('', [['a', 'b'], ['1'], ['1', '2'], ['1', '2', '3']], true)).toMatchObject({ commentLineCount: 0, invalidFieldLengthCount: 2 });
     });
+
+    it('counts the lines that start with the comment character, when there is one', () => {
+        expect(countPreviewLines('#x\na,b\r\n#y\n1,#2\n', [], true, '#').commentLineCount).toBe(2);
+        expect(countPreviewLines('#x\na,b\n', [], true).commentLineCount).toBe(0);
+    });
 });
 
 describe('parseSampleRecords', () => {
@@ -252,13 +259,36 @@ describe('parseSampleRecords', () => {
         expect(parsePreview).toHaveBeenCalledWith(new TextEncoder().encode('a|b\n'), { dataFormatId: 'dtv', encodingId: 'utf-8', isComplete: true, valueDelimiterIds: ['|'] });
     });
 
+    it('parses delimited text again with the settings the sample was read with', async () => {
+        const parsePreview = vi.fn().mockResolvedValue({ issues: [], parsedRecords: RECORDS, recordDelimiterId: '\n', valueDelimiterId: ',' });
+        tools.byName['adaltas-csv-parser'] = { parsePreview };
+        const delimitedTextReadingConfig = { ...DEFAULT_DELIMITED_TEXT_READING_CONFIG, skippedLineCount: 2 };
+        const sampleConfig = {
+            dataFormatId: 'dtv' as const,
+            delimitedTextReadingConfig,
+            parserId: 'dpuse-tool-adaltas-csv-parser',
+            text: 'x\ny\na,b\n',
+            valueDelimiterId: ',' as const
+        };
+
+        await parseSampleRecords({ isComplete: true, sampleConfig, toolConfigs: TOOL_CONFIGS });
+
+        expect(parsePreview).toHaveBeenCalledWith(expect.any(Uint8Array), expect.objectContaining({ delimitedTextReadingConfig }));
+    });
+
     it('parses a nested item again from the part the sample was read from, and has no records when no part was chosen', async () => {
         const parsePreview = vi.fn().mockResolvedValue({ issues: [], parsedRecords: RECORDS, recordDelimiterId: '\n', valueDelimiterId: undefined });
         tools.byName['json-parser'] = { parsePreview };
         const sampleConfig = { dataFormatId: 'json' as const, parserId: 'dpuse-tool-json-parser', structurePath: ['rows'], text: '{"rows":[1]}' };
 
         expect(await parseSampleRecords({ isComplete: false, sampleConfig, toolConfigs: TOOL_CONFIGS })).toBe(RECORDS);
-        expect(parsePreview).toHaveBeenCalledWith(expect.any(Uint8Array), { dataFormatId: 'json', encodingId: 'utf-8', isComplete: false, structurePath: ['rows'], valueDelimiterIds: [] });
+        expect(parsePreview).toHaveBeenCalledWith(expect.any(Uint8Array), {
+            dataFormatId: 'json',
+            encodingId: 'utf-8',
+            isComplete: false,
+            structurePath: ['rows'],
+            valueDelimiterIds: []
+        });
         expect(await parseSampleRecords({ isComplete: false, sampleConfig: { ...sampleConfig, structurePath: undefined }, toolConfigs: TOOL_CONFIGS })).toEqual([]);
     });
 
@@ -299,6 +329,20 @@ describe('objectParsing', () => {
                 sampleConfig: { parsedRecords: RECORDS, size: 10, text: 'a,b\n1,2\n' },
                 readingConfig: { dataFormatId: 'dtv', hasHeaders: true, parserId: 'dpuse-tool-rust-csv-core-parser', recordDelimiterId: '\n', valueDelimiterId: ';' }
             });
+        });
+
+        it('parses the sample again with the settings chosen for delimited text, detects without them, and keeps them with the sample', async () => {
+            const parsePreview = vi.fn().mockResolvedValue({ issues: [], parsedRecords: RECORDS, recordDelimiterId: '\n', valueDelimiterId: ',' });
+            tools.byName['rust-csv-core-parser'] = { parsePreview };
+            const delimitedTextReadingConfig = { ...DEFAULT_DELIMITED_TEXT_READING_CONFIG, commentCharacter: '#' };
+
+            const result = await buildPreviewObjectResult(buildPreviewInput(buildFilePreview({ text: '#x\na,b\n' }), { delimitedTextReadingConfig }));
+
+            expect(parsePreview).toHaveBeenCalledTimes(2);
+            expect(parsePreview.mock.calls[0]?.[1]).toMatchObject({ delimitedTextReadingConfig: undefined });
+            expect(parsePreview.mock.calls[1]?.[1]).toMatchObject({ delimitedTextReadingConfig });
+            expect(result.sampleConfig.delimitedTextReadingConfig).toBe(delimitedTextReadingConfig);
+            expect(result.contentAuditConfig.commentLineCount).toBe(1);
         });
 
         it.each([
@@ -496,7 +540,9 @@ describe('objectParsing', () => {
         });
 
         it('leaves the header record to detection when the source does not state it', async () => {
-            tools.byName['rust-csv-core-parser'] = { parsePreview: vi.fn().mockResolvedValue({ issues: [], parsedRecords: RECORDS, recordDelimiterId: '\n', valueDelimiterId: ',' }) };
+            tools.byName['rust-csv-core-parser'] = {
+                parsePreview: vi.fn().mockResolvedValue({ issues: [], parsedRecords: RECORDS, recordDelimiterId: '\n', valueDelimiterId: ',' })
+            };
 
             const result = await buildPreviewObjectResult(buildPreviewInput(buildFilePreview()));
 
@@ -574,7 +620,13 @@ describe('objectParsing', () => {
                 sourceWaitDuration: expect.any(Number) as number,
                 startDuration: expect.any(Number) as number
             });
-            expect(parseStream).toHaveBeenCalledWith(expect.any(ReadableStream), { abortSignal: signal, chunkSize: 500, dataFormatId: 'dtv', encodingId: 'utf-8', valueDelimiterId: ';' });
+            expect(parseStream).toHaveBeenCalledWith(expect.any(ReadableStream), {
+                abortSignal: signal,
+                chunkSize: 500,
+                dataFormatId: 'dtv',
+                encodingId: 'utf-8',
+                valueDelimiterId: ';'
+            });
         });
 
         it('hands a load its values typed when the parser can read them as their columns’ types', async () => {
@@ -805,7 +857,7 @@ describe('objectParsing', () => {
                     controller.close();
                 }
             }),
-            auditOptions: { byteLimit?: number; encodingId?: string; stopSignal?: AbortSignal } = {},
+            auditOptions: { byteLimit?: number; delimitedTextReadingConfig?: DelimitedTextReadingConfig; encodingId?: string; stopSignal?: AbortSignal } = {},
             auditedHasHeaders = hasHeaders === true // What the auditor finds. It checks again when the preview found no header.
         ) {
             readerShared.completeStreamAudit.mockReturnValue({ columnConfigs: [{ id: 'a' }], hasHeaders: auditedHasHeaders });
@@ -909,7 +961,15 @@ describe('objectParsing', () => {
             const audit = auditObjectContentWithParser({
                 declaredColumnConfigs: input.declaredColumnConfigs,
                 onProgress,
-                options: { chunkSize: undefined, dataFormatId: 'dtv', encodingId: 'utf-8', hasHeaders: undefined, parserId: undefined, path: '/a.csv', valueDelimiterId: ',' } as never,
+                options: {
+                    chunkSize: undefined,
+                    dataFormatId: 'dtv',
+                    encodingId: 'utf-8',
+                    hasHeaders: undefined,
+                    parserId: undefined,
+                    path: '/a.csv',
+                    valueDelimiterId: ','
+                } as never,
                 requestWaitDuration: 0,
                 signal: new AbortController().signal,
                 stream: new ReadableStream<Uint8Array>({
@@ -927,7 +987,10 @@ describe('objectParsing', () => {
 
             const { contentAuditConfig: auditConfig, hasHeaders } = await audit;
 
-            expect(auditStream).toHaveBeenCalledWith(expect.any(ReadableStream), expect.objectContaining({ dataFormatId: 'dtv', encodingId: 'utf-8', hasHeaders: undefined, valueDelimiterId: ',' }));
+            expect(auditStream).toHaveBeenCalledWith(
+                expect.any(ReadableStream),
+                expect.objectContaining({ dataFormatId: 'dtv', encodingId: 'utf-8', hasHeaders: undefined, valueDelimiterId: ',' })
+            );
             expect(completeStreamAudit).toHaveBeenCalledWith(streamAudit, undefined, true, undefined);
             expect(hasHeaders).toBe(true);
             expect(auditConfig).toMatchObject({ columns: [{ id: 'streamed' }], invalidFieldLengthCount: 3, isComplete: true, lineCount: 5, recordCount: 3 });
@@ -938,7 +1001,7 @@ describe('objectParsing', () => {
             expect(streamAudit.discard).not.toHaveBeenCalled();
         });
 
-        it('hands the parser\'s audit the columns the source declares', async () => {
+        it("hands the parser's audit the columns the source declares", async () => {
             const { audit, auditStream, completeStreamAudit, streamAudit } = runStreamAudit({ declaredColumnConfigs: [] });
 
             const { contentAuditConfig: auditConfig } = await audit;
@@ -1014,6 +1077,33 @@ describe('objectParsing', () => {
             await audit;
 
             expect(parsedText()).toBe('"a\nb",c\n');
+        });
+
+        it('hands its parser the settings chosen for delimited text', async () => {
+            const delimitedTextReadingConfig = { ...DEFAULT_DELIMITED_TEXT_READING_CONFIG, skippedLineCount: 1 };
+            const { audit } = runAudit(true, undefined, { delimitedTextReadingConfig });
+
+            await audit;
+
+            const auditStream = (tools.byName['rust-csv-core-parser'] as { auditStream: ReturnType<typeof vi.fn> }).auditStream;
+            expect(auditStream.mock.calls[0]?.[1]).toMatchObject({ delimitedTextReadingConfig });
+        });
+
+        it.each([
+            ['the chosen quote character', { quoteCharacter: "'" }, "'a\nb',\"c\n1,2\n", "'a\nb',\"c\n"],
+            ['no quote character', { quoteCharacter: '' }, '"a\nb",c\n', '"a\n'],
+            ['a quote character of more than one byte, as none', { quoteCharacter: '«' }, '«a\nb«,c\n', '«a\n'],
+            ['an escape character of its own', { escapeCharacter: '\\' }, '"a\\"\nb",c\n1,2\n', '"a\\"\nb",c\n'],
+            ['the chosen record delimiter', { recordDelimiter: '||' }, 'a\nb||c||', 'a\nb||'],
+            ['the chosen record delimiter outside quotes only', { recordDelimiter: ';' }, '"a;b",c;d;', '"a;b",c;']
+        ] as const)('ends a record by %s', async (_name, settings, text, expectedText) => {
+            const { stream } = buildStream(text);
+            const delimitedTextReadingConfig = { ...DEFAULT_DELIMITED_TEXT_READING_CONFIG, ...settings };
+            const { audit, parsedText } = runAudit(true, stream, { byteLimit: 1, delimitedTextReadingConfig });
+
+            await audit;
+
+            expect(parsedText()).toBe(expectedText);
         });
 
         it('keeps a Windows line break whole', async () => {
