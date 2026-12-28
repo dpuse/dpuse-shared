@@ -171,7 +171,7 @@ describe('loadReaderShared', () => {
 describe('listParserToolConfigs', () => {
     const adaltas = buildToolConfig('dpuse-tool-adaltas-csv-reader', '1.0.0', ['dtv']);
     const jsonTool = buildToolConfig('dpuse-tool-json-parser', '1.0.0', ['json', 'jsonl']);
-    const rust = buildToolConfig('dpuse-tool-rust-csv-core-parser', '1.0.0', ['dtv']);
+    const rust = buildToolConfig('dpuse-tool-rust-core-csv-reader', '1.0.0', ['dtv']);
     const visualiser = buildToolConfig('dpuse-tool-d3-visualiser', '1.0.0');
 
     it('lists the tools that read the format, sorted by id whatever order they arrive in', () => {
@@ -262,7 +262,7 @@ describe('findValueDelimiterIssue', () => {
 
 describe('resolveParserToolConfig', () => {
     const adaltas = buildToolConfig('dpuse-tool-adaltas-csv-reader', '1.0.0', ['dtv']);
-    const rust = buildToolConfig('dpuse-tool-rust-csv-core-parser', '1.0.0', ['dtv']);
+    const rust = buildToolConfig('dpuse-tool-rust-core-csv-reader', '1.0.0', ['dtv']);
     const jsonTool = buildToolConfig('dpuse-tool-json-parser', '1.0.0', ['json']);
 
     it('takes the format’s default tool when none is chosen', () => {
@@ -277,7 +277,7 @@ describe('resolveParserToolConfig', () => {
     });
 
     it('takes the chosen tool, even when it is not the first', () => {
-        expect(resolveParserToolConfig([adaltas, rust], 'dtv', 'dpuse-tool-rust-csv-core-parser')).toBe(rust);
+        expect(resolveParserToolConfig([adaltas, rust], 'dtv', 'dpuse-tool-rust-core-csv-reader')).toBe(rust);
     });
 
     it('takes the chosen tool over the default', () => {

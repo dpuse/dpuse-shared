@@ -50,13 +50,13 @@ function buildToolConfig(id: string, dataFormatIds: ('dtv' | 'json')[]): ToolCon
 }
 
 const ADALTAS = buildToolConfig('dpuse-tool-adaltas-csv-reader', ['dtv']);
-const RUST = buildToolConfig('dpuse-tool-rust-csv-core-parser', ['dtv']);
+const RUST = buildToolConfig('dpuse-tool-rust-core-csv-reader', ['dtv']);
 const JSON_TOOL = buildToolConfig('dpuse-tool-json-parser', ['json']);
 const TOOL_CONFIGS = [RUST, ADALTAS, JSON_TOOL];
 
 // A JSON tool that maps structure, as its config's action names say.
 const STRUCTURED_JSON_TOOL: ToolConfig = {
-    ...buildToolConfig('dpuse-tool-streamparser-json-parser', ['json']),
+    ...buildToolConfig('dpuse-tool-streamparser-json-reader', ['json']),
     actionNames: ['buildStructureIndex', 'listStructureEntries', 'parseStream', 'parsePreview']
 };
 const STRUCTURED_TOOL_CONFIGS = [RUST, STRUCTURED_JSON_TOOL];
@@ -126,7 +126,7 @@ async function* buildConverting(summary: ParseStreamSummary, chunks: ConvertedRe
 
 // The first chunk a retrieval hands over with the given tool as its parser.
 async function retrieveFirstChunk(tool: object, options: object): Promise<unknown> {
-    tools.byName['rust-csv-core-parser'] = tool;
+    tools.byName['rust-core-csv-reader'] = tool;
     const retrieval = retrieveRecordsWithParser({
         options: options as never,
         requestWaitDuration: 0,
@@ -317,7 +317,7 @@ describe('objectParsing', () => {
     describe('buildPreviewObjectResult', () => {
         it('parses the preview’s bytes with the format’s default tool, in the encoding they were decoded with, and infers its types', async () => {
             const parsePreview = vi.fn().mockResolvedValue({ issues: [], parsedRecords: RECORDS, recordDelimiterId: '\n', valueDelimiterId: ';' });
-            tools.byName['rust-csv-core-parser'] = { parsePreview };
+            tools.byName['rust-core-csv-reader'] = { parsePreview };
             const filePreview = buildFilePreview({ decodedEncodingId: 'windows-1252' });
 
             const result = await buildPreviewObjectResult(buildPreviewInput(filePreview));
@@ -327,13 +327,13 @@ describe('objectParsing', () => {
             expect(result).toMatchObject({
                 contentAuditConfig: { asAt: 1000, byteCount: 10, columns: INFERENCE_SUMMARY.columnConfigs, isComplete: true, recordCount: 0 },
                 sampleConfig: { parsedRecords: RECORDS, size: 10, text: 'a,b\n1,2\n' },
-                readingConfig: { dataFormatId: 'dtv', hasHeaders: true, parserId: 'dpuse-tool-rust-csv-core-parser', recordDelimiterId: '\n', valueDelimiterId: ';' }
+                readingConfig: { dataFormatId: 'dtv', hasHeaders: true, parserId: 'dpuse-tool-rust-core-csv-reader', recordDelimiterId: '\n', valueDelimiterId: ';' }
             });
         });
 
         it('parses the sample again with the settings chosen for delimited text, detects without them, and keeps them with the sample', async () => {
             const parsePreview = vi.fn().mockResolvedValue({ issues: [], parsedRecords: RECORDS, recordDelimiterId: '\n', valueDelimiterId: ',' });
-            tools.byName['rust-csv-core-parser'] = { parsePreview };
+            tools.byName['rust-core-csv-reader'] = { parsePreview };
             const delimitedTextReadingConfig = { ...DEFAULT_DELIMITED_TEXT_READING_CONFIG, commentCharacter: '#' };
 
             const result = await buildPreviewObjectResult(buildPreviewInput(buildFilePreview({ text: '#x\na,b\n' }), { delimitedTextReadingConfig }));
@@ -351,7 +351,7 @@ describe('objectParsing', () => {
         ] as const)(
             'keeps in the reading of %s how its format and encoding were found with every encoding detected, and in the sample how its text was decoded',
             async (_description, dataFormatId, text) => {
-                tools.byName['rust-csv-core-parser'] = {
+                tools.byName['rust-core-csv-reader'] = {
                     parsePreview: vi.fn().mockResolvedValue({ issues: [], parsedRecords: RECORDS, recordDelimiterId: '\n', valueDelimiterId: ',' })
                 };
                 const encodingCandidates = [
@@ -380,19 +380,19 @@ describe('objectParsing', () => {
             const adaltasParsePreview = vi.fn().mockResolvedValue({ issues: [], parsedRecords: chosenRecords, recordDelimiterId: '\n', valueDelimiterId: ',' });
             const rustParsePreview = vi.fn().mockResolvedValue({ issues: [], parsedRecords: RECORDS, recordDelimiterId: '\n', valueDelimiterId: ',' });
             tools.byName['adaltas-csv-reader'] = { parsePreview: adaltasParsePreview };
-            tools.byName['rust-csv-core-parser'] = { parsePreview: rustParsePreview };
+            tools.byName['rust-core-csv-reader'] = { parsePreview: rustParsePreview };
 
             const result = await buildPreviewObjectResult(buildPreviewInput(buildFilePreview(), { parserId: 'dpuse-tool-adaltas-csv-reader' }));
 
             expect(result.sampleConfig).toMatchObject({ parsedRecords: chosenRecords, parserId: 'dpuse-tool-adaltas-csv-reader' });
-            expect(result.readingConfig.parserId).toBe('dpuse-tool-rust-csv-core-parser');
+            expect(result.readingConfig.parserId).toBe('dpuse-tool-rust-core-csv-reader');
         });
 
         it('parses the sample in the format the user chose, but reports the detected format in the reading', async () => {
             const jsonParsePreview = vi.fn().mockResolvedValue({ issues: [], parsedRecords: RECORDS, recordDelimiterId: '\n', valueDelimiterId: undefined });
             const rustParsePreview = vi.fn().mockResolvedValue({ issues: [], parsedRecords: RECORDS, recordDelimiterId: '\n', valueDelimiterId: ',' });
             tools.byName['json-parser'] = { parsePreview: jsonParsePreview };
-            tools.byName['rust-csv-core-parser'] = { parsePreview: rustParsePreview };
+            tools.byName['rust-core-csv-reader'] = { parsePreview: rustParsePreview };
 
             const filePreview = buildFilePreview({ dataFormatId: 'json', text: '[1]' });
 
@@ -400,12 +400,12 @@ describe('objectParsing', () => {
 
             expect(rustParsePreview).toHaveBeenCalledWith(filePreview.bytes, expect.objectContaining({ dataFormatId: 'dtv' }));
             expect(result.readingConfig).toMatchObject({ dataFormatId: 'json', parserId: 'dpuse-tool-json-parser', valueDelimiterId: undefined });
-            expect(result.sampleConfig).toMatchObject({ dataFormatId: 'dtv', parserId: 'dpuse-tool-rust-csv-core-parser', recordDelimiterId: '\n', valueDelimiterId: ',' }); // How the sample was read, for audits and loads.
+            expect(result.sampleConfig).toMatchObject({ dataFormatId: 'dtv', parserId: 'dpuse-tool-rust-core-csv-reader', recordDelimiterId: '\n', valueDelimiterId: ',' }); // How the sample was read, for audits and loads.
         });
 
         it('parses once when nothing that affects parsing was chosen', async () => {
             const parsePreview = vi.fn().mockResolvedValue({ issues: [], parsedRecords: RECORDS, recordDelimiterId: '\n', valueDelimiterId: ',' });
-            tools.byName['rust-csv-core-parser'] = { parsePreview };
+            tools.byName['rust-core-csv-reader'] = { parsePreview };
 
             await buildPreviewObjectResult(buildPreviewInput(buildFilePreview(), { encodingId: 'windows-1252', hasHeaders: false }));
 
@@ -417,7 +417,7 @@ describe('objectParsing', () => {
                 .fn()
                 .mockResolvedValueOnce({ issues: [], parsedRecords: [], recordDelimiterId: '\n', valueDelimiterId: undefined })
                 .mockResolvedValueOnce({ issues: [], parsedRecords: RECORDS, recordDelimiterId: '\n', valueDelimiterId: undefined });
-            tools.byName['rust-csv-core-parser'] = { parsePreview };
+            tools.byName['rust-core-csv-reader'] = { parsePreview };
 
             const result = await buildPreviewObjectResult(buildPreviewInput(buildFilePreview({ text: 'Ada\nGrace\n' })));
 
@@ -431,7 +431,7 @@ describe('objectParsing', () => {
                 .fn()
                 .mockResolvedValueOnce({ issues: [], parsedRecords: RECORDS, recordDelimiterId: '\n', valueDelimiterId: ',' })
                 .mockResolvedValueOnce({ issues: [], parsedRecords: RECORDS, recordDelimiterId: '\n', valueDelimiterId: undefined });
-            tools.byName['rust-csv-core-parser'] = { parsePreview };
+            tools.byName['rust-core-csv-reader'] = { parsePreview };
 
             const result = await buildPreviewObjectResult(buildPreviewInput(buildFilePreview(), { valueDelimiterId: '|' }));
 
@@ -454,7 +454,7 @@ describe('objectParsing', () => {
 
         it('counts the lines, the empty line and the uneven records of delimited text, as a streamed audit does', async () => {
             const parsedRecords = [['a', 'b'], ['1', '2'], ['3']];
-            tools.byName['rust-csv-core-parser'] = { parsePreview: vi.fn().mockResolvedValue({ issues: [], parsedRecords, recordDelimiterId: '\n', valueDelimiterId: ',' }) };
+            tools.byName['rust-core-csv-reader'] = { parsePreview: vi.fn().mockResolvedValue({ issues: [], parsedRecords, recordDelimiterId: '\n', valueDelimiterId: ',' }) };
 
             const { contentAuditConfig } = await buildPreviewObjectResult(buildPreviewInput(buildFilePreview({ text: 'a,b\n1,2\n3\n' })));
 
@@ -463,7 +463,7 @@ describe('objectParsing', () => {
 
         it("reports the preview's issues and unreadable characters in the first audit, keeping the first 100 issues and counting them all", async () => {
             const issues = Array.from({ length: 120 }, (_value, index) => ({ id: 'CSV_QUOTE_NOT_CLOSED', lineNumber: index + 1, severityId: 'error' }));
-            tools.byName['rust-csv-core-parser'] = { parsePreview: vi.fn().mockResolvedValue({ issues, parsedRecords: RECORDS, recordDelimiterId: '\n', valueDelimiterId: ',' }) };
+            tools.byName['rust-core-csv-reader'] = { parsePreview: vi.fn().mockResolvedValue({ issues, parsedRecords: RECORDS, recordDelimiterId: '\n', valueDelimiterId: ',' }) };
 
             const { contentAuditConfig, sampleConfig } = await buildPreviewObjectResult(buildPreviewInput(buildFilePreview({ replacementCharacterCount: 7 })));
 
@@ -474,7 +474,7 @@ describe('objectParsing', () => {
 
         it('passes on whether the preview holds the whole item', async () => {
             const parsePreview = vi.fn().mockResolvedValue({ issues: [], parsedRecords: RECORDS, recordDelimiterId: '\n', valueDelimiterId: ',' });
-            tools.byName['rust-csv-core-parser'] = { parsePreview };
+            tools.byName['rust-core-csv-reader'] = { parsePreview };
 
             const { contentAuditConfig } = await buildPreviewObjectResult(buildPreviewInput(buildFilePreview({ isComplete: false })));
 
@@ -510,7 +510,7 @@ describe('objectParsing', () => {
 
         it('hands inference the columns and header record the source states, and marks the reading as declared', async () => {
             const parsePreview = vi.fn().mockResolvedValue({ issues: [], parsedRecords: RECORDS, recordDelimiterId: '\n', valueDelimiterId: undefined });
-            tools.byName['rust-csv-core-parser'] = { parsePreview };
+            tools.byName['rust-core-csv-reader'] = { parsePreview };
             const declaredColumnConfigs = [{ dataSubtypeId: undefined, dataTypeId: 'numeric' as const, label: 'Amount', name: 'amount' }];
             const declaredReadingConfig = { dataFormatId: 'dtv' as const, encodingId: 'utf-8', hasHeaders: true, valueDelimiterId: ';' as const };
 
@@ -540,7 +540,7 @@ describe('objectParsing', () => {
         });
 
         it('leaves the header record to detection when the source does not state it', async () => {
-            tools.byName['rust-csv-core-parser'] = {
+            tools.byName['rust-core-csv-reader'] = {
                 parsePreview: vi.fn().mockResolvedValue({ issues: [], parsedRecords: RECORDS, recordDelimiterId: '\n', valueDelimiterId: ',' })
             };
 
@@ -553,7 +553,7 @@ describe('objectParsing', () => {
         it('times getting ready, waiting for the item, the parser and the column audit apart in the first audit', async () => {
             vi.useFakeTimers();
             delayToolLoad();
-            tools.byName['rust-csv-core-parser'] = {
+            tools.byName['rust-core-csv-reader'] = {
                 parsePreview: vi.fn(() => {
                     vi.advanceTimersByTime(30); // The parser reads for 30 ms.
                     return Promise.resolve({ issues: [], parsedRecords: RECORDS, recordDelimiterId: '\n', valueDelimiterId: ',' });
@@ -576,7 +576,7 @@ describe('objectParsing', () => {
     });
 
     describe('retrieveRecordsWithParser', () => {
-        const RETRIEVE_OPTIONS = { chunkSize: 500, dataFormatId: 'dtv', encodingId: 'utf-8', parserId: 'dpuse-tool-rust-csv-core-parser', path: '/a.csv', valueDelimiterId: ';' };
+        const RETRIEVE_OPTIONS = { chunkSize: 500, dataFormatId: 'dtv', encodingId: 'utf-8', parserId: 'dpuse-tool-rust-core-csv-reader', path: '/a.csv', valueDelimiterId: ';' };
         const SUMMARY = {
             byteCount: 1,
             commentLineCount: 0,
@@ -595,7 +595,7 @@ describe('objectParsing', () => {
                 { records: [...RECORDS, ...RECORDS], typeId: 'parsingRecordArray' }
             ];
             const parseStream = vi.fn(() => buildParsing(SUMMARY, chunks));
-            tools.byName['rust-csv-core-parser'] = { parseStream };
+            tools.byName['rust-core-csv-reader'] = { parseStream };
             const stream = new ReadableStream<Uint8Array>();
             const signal = new AbortController().signal;
 
@@ -633,7 +633,7 @@ describe('objectParsing', () => {
             const convertedChunk: ConvertedRecordsChunk = { columns: [{ typeId: 'text', values: ['a'] }], headerRecord: ['Name'], invalidValueCounts: [0], recordCount: 1 };
             const convertStream = vi.fn(() => buildConverting(SUMMARY, [convertedChunk]));
             const parseStream = vi.fn(() => buildParsing(SUMMARY));
-            tools.byName['rust-csv-core-parser'] = { convertStream, parseStream };
+            tools.byName['rust-core-csv-reader'] = { convertStream, parseStream };
             const typedColumns = { columnConfigs: [], hasHeaders: true, requiresArrowColumns: true };
             const signal = new AbortController().signal;
 
@@ -692,7 +692,7 @@ describe('objectParsing', () => {
                 yield { records: RECORDS, typeId: 'parsingRecordArray' };
                 return SUMMARY;
             }
-            tools.byName['rust-csv-core-parser'] = { parseStream };
+            tools.byName['rust-core-csv-reader'] = { parseStream };
 
             const retrieval = retrieveRecordsWithParser({
                 options: RETRIEVE_OPTIONS as never,
@@ -721,7 +721,7 @@ describe('objectParsing', () => {
                     controller.close();
                 }
             });
-            tools.byName['rust-csv-core-parser'] = {
+            tools.byName['rust-core-csv-reader'] = {
                 parseStream: vi.fn(async function* (sourceStream: ReadableStream<Uint8Array>): AsyncGenerator<ParsedRecordsChunk, ParseStreamSummary> {
                     const reader = sourceStream.getReader();
                     let result = await reader.read();
@@ -754,7 +754,7 @@ describe('objectParsing', () => {
 
         it('times the values a parser converts apart from its parsing', async () => {
             vi.useFakeTimers();
-            tools.byName['rust-csv-core-parser'] = {
+            tools.byName['rust-core-csv-reader'] = {
                 parseStream: vi.fn(async function* (sourceStream: ReadableStream<Uint8Array>): AsyncGenerator<ParsedRecordsChunk, ParseStreamSummary> {
                     await sourceStream.getReader().read();
                     vi.advanceTimersByTime(30); // The parser reads for 30 ms, 10 ms of it converting the values.
@@ -785,7 +785,7 @@ describe('objectParsing', () => {
         it('loads the decoder for an encoding the browser cannot read while getting ready, so the parser does not wait for it', async () => {
             vi.useFakeTimers();
             delayDecoderLoad();
-            tools.byName['rust-csv-core-parser'] = { parseStream: vi.fn(() => buildParsing(SUMMARY)) };
+            tools.byName['rust-core-csv-reader'] = { parseStream: vi.fn(() => buildParsing(SUMMARY)) };
 
             const retrieval = retrieveRecordsWithParser({
                 options: { ...RETRIEVE_OPTIONS, encodingId: 'armscii-8' } as never,
@@ -819,7 +819,7 @@ describe('objectParsing', () => {
                 { records: RECORDS, typeId: 'parsingRecordArray' },
                 { records: RECORDS, typeId: 'parsingRecordArray' }
             ];
-            tools.byName['rust-csv-core-parser'] = { parseStream: vi.fn(() => buildParsing(SUMMARY, chunks, onStop)) };
+            tools.byName['rust-core-csv-reader'] = { parseStream: vi.fn(() => buildParsing(SUMMARY, chunks, onStop)) };
 
             const retrieval = retrieveRecordsWithParser({
                 options: RETRIEVE_OPTIONS as never,
@@ -874,7 +874,7 @@ describe('objectParsing', () => {
                 yield { recordCount: 2 };
                 return streamAudit;
             });
-            tools.byName['rust-csv-core-parser'] = { auditStream };
+            tools.byName['rust-core-csv-reader'] = { auditStream };
             const onProgress = vi.fn();
             const audit = auditObjectContentWithParser({
                 onProgress,
@@ -899,7 +899,7 @@ describe('objectParsing', () => {
         it('reports the issues and unreadable characters its parser found in all it read', async () => {
             const issue = { id: 'CSV_QUOTE_NOT_CLOSED', lineNumber: 250_113, severityId: 'error' };
             const summary = { ...SUMMARY, issueCount: 12, issues: [issue], replacementCharacterCount: 37 } as unknown as ParseStreamSummary;
-            tools.byName['rust-csv-core-parser'] = { auditStream: vi.fn(() => buildAuditing(buildStreamAudit(summary))) };
+            tools.byName['rust-core-csv-reader'] = { auditStream: vi.fn(() => buildAuditing(buildStreamAudit(summary))) };
 
             const { contentAuditConfig } = await auditObjectContentWithParser({
                 onProgress: vi.fn(),
@@ -954,7 +954,7 @@ describe('objectParsing', () => {
                 yield { recordCount: 3 };
                 return streamAudit;
             });
-            tools.byName['rust-csv-core-parser'] = { auditStream };
+            tools.byName['rust-core-csv-reader'] = { auditStream };
             const { completeStreamAudit } = readerShared;
             completeStreamAudit.mockReturnValue({ columnConfigs: [{ id: 'streamed' }], hasHeaders: true });
             const onProgress = vi.fn();
@@ -1085,7 +1085,7 @@ describe('objectParsing', () => {
 
             await audit;
 
-            const auditStream = (tools.byName['rust-csv-core-parser'] as { auditStream: ReturnType<typeof vi.fn> }).auditStream;
+            const auditStream = (tools.byName['rust-core-csv-reader'] as { auditStream: ReturnType<typeof vi.fn> }).auditStream;
             expect(auditStream.mock.calls[0]?.[1]).toMatchObject({ delimitedTextReadingConfig });
         });
 
@@ -1212,7 +1212,7 @@ describe('objectParsing', () => {
                 }
             });
             const readByteCounts: number[] = [];
-            tools.byName['rust-csv-core-parser'] = {
+            tools.byName['rust-core-csv-reader'] = {
                 auditStream: vi.fn(async function* (sourceStream: ReadableStream<Uint8Array>): AsyncGenerator<{ recordCount: number }, StreamAudit> {
                     const reader = sourceStream.getReader();
                     let result = await reader.read();
@@ -1251,7 +1251,7 @@ describe('objectParsing', () => {
                 }
             });
             let parsedByteCount = 0;
-            tools.byName['rust-csv-core-parser'] = {
+            tools.byName['rust-core-csv-reader'] = {
                 auditStream: vi.fn(async function* (sourceStream: ReadableStream<Uint8Array>): AsyncGenerator<{ recordCount: number }, StreamAudit> {
                     const reader = sourceStream.getReader();
                     let result = await reader.read();
@@ -1318,7 +1318,7 @@ describe('objectParsing', () => {
                 },
                 { highWaterMark: 0 }
             );
-            tools.byName['rust-csv-core-parser'] = {
+            tools.byName['rust-core-csv-reader'] = {
                 auditStream: vi.fn(async function* (sourceStream: ReadableStream<Uint8Array>): AsyncGenerator<{ recordCount: number }, StreamAudit> {
                     const reader = sourceStream.getReader();
                     let result = await reader.read();
@@ -1355,7 +1355,7 @@ describe('objectParsing', () => {
         it('loads the decoder for an encoding the browser cannot read while getting ready, so the parser does not wait for it', async () => {
             vi.useFakeTimers();
             delayDecoderLoad();
-            tools.byName['rust-csv-core-parser'] = { auditStream: vi.fn(() => buildAuditing(buildStreamAudit(SUMMARY))) };
+            tools.byName['rust-core-csv-reader'] = { auditStream: vi.fn(() => buildAuditing(buildStreamAudit(SUMMARY))) };
 
             const { contentAuditConfig: auditConfig } = await auditObjectContentWithParser({
                 onProgress: vi.fn(),
@@ -1381,7 +1381,7 @@ describe('objectParsing', () => {
 
         it('hands the shared reader library the columns the source states', async () => {
             const streamAudit = buildStreamAudit({ ...SUMMARY, recordCount: 0 });
-            tools.byName['rust-csv-core-parser'] = { auditStream: vi.fn(() => buildAuditing(streamAudit)) };
+            tools.byName['rust-core-csv-reader'] = { auditStream: vi.fn(() => buildAuditing(streamAudit)) };
             readerShared.completeStreamAudit.mockReturnValue({ columnConfigs: [], hasHeaders: true });
             const declaredColumnConfigs = [{ dataSubtypeId: 'date' as const, dataTypeId: 'temporal' as const, label: undefined, name: 'hireDate' }];
 
@@ -1410,7 +1410,7 @@ describe('objectParsing', () => {
             const index = buildStructureIndex();
             const buildStructureIndexMock = vi.fn().mockResolvedValue(index);
             const parsePreview = vi.fn().mockResolvedValue({ hasHeaders: true, issues: [], parsedRecords: HEADER_RECORDS, recordDelimiterId: '\n', valueDelimiterId: undefined });
-            tools.byName['streamparser-json-parser'] = { buildStructureIndex: buildStructureIndexMock, parsePreview };
+            tools.byName['streamparser-json-reader'] = { buildStructureIndex: buildStructureIndexMock, parsePreview };
             const bytes = new TextEncoder().encode('{"rows":[{"a":1}]}');
 
             const result = await buildPreviewObjectResult(
@@ -1430,7 +1430,7 @@ describe('objectParsing', () => {
         it('reads no records when the parser suggests no part, so the user chooses one', async () => {
             const parsePreview = vi.fn();
             const index = buildStructureIndex({ suggestedStructurePath: undefined, tableCandidateCount: 2 });
-            tools.byName['streamparser-json-parser'] = { buildStructureIndex: vi.fn().mockResolvedValue(index), parsePreview };
+            tools.byName['streamparser-json-reader'] = { buildStructureIndex: vi.fn().mockResolvedValue(index), parsePreview };
 
             const result = await buildPreviewObjectResult(buildPreviewInput(buildFilePreview({ dataFormatId: 'json', text: '{}' }), {}, STRUCTURED_TOOL_CONFIGS));
 
@@ -1441,7 +1441,7 @@ describe('objectParsing', () => {
 
         it('reads the part the user chose, but reports the suggested part in the reading', async () => {
             const parsePreview = vi.fn().mockResolvedValue({ hasHeaders: true, issues: [], parsedRecords: HEADER_RECORDS, recordDelimiterId: '\n', valueDelimiterId: undefined });
-            tools.byName['streamparser-json-parser'] = { buildStructureIndex: vi.fn().mockResolvedValue(buildStructureIndex()), parsePreview };
+            tools.byName['streamparser-json-reader'] = { buildStructureIndex: vi.fn().mockResolvedValue(buildStructureIndex()), parsePreview };
 
             const result = await buildPreviewObjectResult(
                 buildPreviewInput(buildFilePreview({ dataFormatId: 'json', text: '{}' }), { structurePath: ['other'] }, STRUCTURED_TOOL_CONFIGS)
@@ -1464,7 +1464,7 @@ describe('objectParsing', () => {
             };
             const parsePreview = vi.fn();
             const index = buildStructureIndex({ issues: [issue], nodes: [], suggestedStructurePath: undefined, tableCandidateCount: 0 });
-            tools.byName['streamparser-json-parser'] = { buildStructureIndex: vi.fn().mockResolvedValue(index), parsePreview };
+            tools.byName['streamparser-json-reader'] = { buildStructureIndex: vi.fn().mockResolvedValue(index), parsePreview };
 
             const result = await buildPreviewObjectResult(
                 buildPreviewInput(buildFilePreview({ dataFormatId: 'json', decodedEncodingId: 'utf-16le', text: '{}' }), {}, STRUCTURED_TOOL_CONFIGS)
@@ -1491,7 +1491,7 @@ describe('objectParsing', () => {
                     })
                 )
             );
-            tools.byName['streamparser-json-parser'] = { auditStream };
+            tools.byName['streamparser-json-reader'] = { auditStream };
             readerShared.completeStreamAudit.mockReturnValue({ columnConfigs: [], hasHeaders: true });
             const options = buildStructuredAuditOptions();
             const { stream } = buildStream('{"rows":[', '{"a":1}]}');
@@ -1526,7 +1526,7 @@ describe('objectParsing', () => {
                     replacementCharacterCount: 0
                 })
             );
-            tools.byName['streamparser-json-parser'] = { parseStream };
+            tools.byName['streamparser-json-reader'] = { parseStream };
             const { stream } = buildStream('[]');
             const options = {
                 chunkSize: undefined,
@@ -1547,7 +1547,7 @@ describe('objectParsing', () => {
         it('maps the whole item, reporting progress', async () => {
             const index = buildStructureIndex();
             const buildStructureIndexMock = vi.fn().mockResolvedValue(index);
-            tools.byName['streamparser-json-parser'] = { buildStructureIndex: buildStructureIndexMock };
+            tools.byName['streamparser-json-reader'] = { buildStructureIndex: buildStructureIndexMock };
             const { stream } = buildStream('[]');
             const onProgress = vi.fn();
 
@@ -1566,7 +1566,7 @@ describe('objectParsing', () => {
         it('lists a page of a part at the locator given', async () => {
             const page = { entries: [], issues: [], nextLocator: undefined };
             const listStructureEntries = vi.fn().mockResolvedValue(page);
-            tools.byName['streamparser-json-parser'] = { buildStructureIndex: vi.fn(), listStructureEntries };
+            tools.byName['streamparser-json-reader'] = { buildStructureIndex: vi.fn(), listStructureEntries };
             const { stream } = buildStream('[]');
 
             const result = await listObjectStructureEntriesWithParser({

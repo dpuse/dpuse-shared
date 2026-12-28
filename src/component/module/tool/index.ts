@@ -76,7 +76,7 @@ const READER_SHARED_FOLDER_NAME = 'reader-shared';
 
 const REPLACEMENT_CHARACTER = '\u{FFFD}';
 
-const DEFAULT_PARSER_TOOL_IDS: Partial<Record<DataFormatId, string>> = { dtv: 'dpuse-tool-rust-csv-core-parser' }; // The tool used for a format with several, when the user has not chosen one.
+const DEFAULT_PARSER_TOOL_IDS: Partial<Record<DataFormatId, string>> = { dtv: 'dpuse-tool-rust-core-csv-reader' }; // The tool used for a format with several, when the user has not chosen one.
 
 export const TOOL_NAME_PREFIX = 'dpuse-tool-'; // A tool's config id is this followed by the id 'loadTool' takes.
 
