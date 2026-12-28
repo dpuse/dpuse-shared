@@ -140,7 +140,7 @@ export function findValueDelimiterIssue(parserConfig: ParserConfig | undefined, 
 
 // The tool that reads the data format: the one the user chose, or the format's default when none is chosen or the chosen
 // one no longer reads it, or else the first that reads it. 'parserId' is the tool's config id, e.g.
-// 'dpuse-tool-adaltas-csv-parser'.
+// 'dpuse-tool-adaltas-csv-reader'.
 export function resolveParserToolConfig(toolConfigs: ToolConfig[], dataFormatId: DataFormatId, parserId?: string): ToolConfig {
     const parserToolConfigs = listParserToolConfigs(toolConfigs, dataFormatId);
     const [firstParserToolConfig] = parserToolConfigs;

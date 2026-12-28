@@ -169,7 +169,7 @@ describe('loadReaderShared', () => {
 });
 
 describe('listParserToolConfigs', () => {
-    const adaltas = buildToolConfig('dpuse-tool-adaltas-csv-parser', '1.0.0', ['dtv']);
+    const adaltas = buildToolConfig('dpuse-tool-adaltas-csv-reader', '1.0.0', ['dtv']);
     const jsonTool = buildToolConfig('dpuse-tool-json-parser', '1.0.0', ['json', 'jsonl']);
     const rust = buildToolConfig('dpuse-tool-rust-csv-core-parser', '1.0.0', ['dtv']);
     const visualiser = buildToolConfig('dpuse-tool-d3-visualiser', '1.0.0');
@@ -261,7 +261,7 @@ describe('findValueDelimiterIssue', () => {
 });
 
 describe('resolveParserToolConfig', () => {
-    const adaltas = buildToolConfig('dpuse-tool-adaltas-csv-parser', '1.0.0', ['dtv']);
+    const adaltas = buildToolConfig('dpuse-tool-adaltas-csv-reader', '1.0.0', ['dtv']);
     const rust = buildToolConfig('dpuse-tool-rust-csv-core-parser', '1.0.0', ['dtv']);
     const jsonTool = buildToolConfig('dpuse-tool-json-parser', '1.0.0', ['json']);
 
@@ -281,7 +281,7 @@ describe('resolveParserToolConfig', () => {
     });
 
     it('takes the chosen tool over the default', () => {
-        expect(resolveParserToolConfig([adaltas, rust], 'dtv', 'dpuse-tool-adaltas-csv-parser')).toBe(adaltas);
+        expect(resolveParserToolConfig([adaltas, rust], 'dtv', 'dpuse-tool-adaltas-csv-reader')).toBe(adaltas);
     });
 
     it('falls back to the default when the chosen one is no longer configured', () => {
@@ -298,7 +298,7 @@ describe('resolveParserToolConfig', () => {
         expect(() => resolveParserToolConfig(toolConfigs, 'xlsx')).toThrow(AppError);
         expect(() => resolveParserToolConfig(toolConfigs, 'xlsx')).toThrow(
             expect.objectContaining({
-                data: { availableToolIds: ['dpuse-tool-adaltas-csv-parser', 'dpuse-tool-json-parser'], dataFormatId: 'xlsx' },
+                data: { availableToolIds: ['dpuse-tool-adaltas-csv-reader', 'dpuse-tool-json-parser'], dataFormatId: 'xlsx' },
                 locator: 'dpuse-shared.component.module.tool.resolveParserToolConfig',
                 message: "No tool reads the 'xlsx' data format."
             }) as Error

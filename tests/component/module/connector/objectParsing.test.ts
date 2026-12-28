@@ -49,7 +49,7 @@ function buildToolConfig(id: string, dataFormatIds: ('dtv' | 'json')[]): ToolCon
     };
 }
 
-const ADALTAS = buildToolConfig('dpuse-tool-adaltas-csv-parser', ['dtv']);
+const ADALTAS = buildToolConfig('dpuse-tool-adaltas-csv-reader', ['dtv']);
 const RUST = buildToolConfig('dpuse-tool-rust-csv-core-parser', ['dtv']);
 const JSON_TOOL = buildToolConfig('dpuse-tool-json-parser', ['json']);
 const TOOL_CONFIGS = [RUST, ADALTAS, JSON_TOOL];
@@ -250,8 +250,8 @@ describe('parseSampleRecords', () => {
 
     it('parses delimited text again as UTF-8, with the tool and delimiter the sample was read with', async () => {
         const parsePreview = vi.fn().mockResolvedValue({ issues: [], parsedRecords: RECORDS, recordDelimiterId: '\n', valueDelimiterId: '|' });
-        tools.byName['adaltas-csv-parser'] = { parsePreview };
-        const sampleConfig = { dataFormatId: 'dtv' as const, parserId: 'dpuse-tool-adaltas-csv-parser', text: 'a|b\n', valueDelimiterId: '|' as const };
+        tools.byName['adaltas-csv-reader'] = { parsePreview };
+        const sampleConfig = { dataFormatId: 'dtv' as const, parserId: 'dpuse-tool-adaltas-csv-reader', text: 'a|b\n', valueDelimiterId: '|' as const };
 
         const parsedRecords = await parseSampleRecords({ isComplete: true, sampleConfig, toolConfigs: TOOL_CONFIGS });
 
@@ -261,12 +261,12 @@ describe('parseSampleRecords', () => {
 
     it('parses delimited text again with the settings the sample was read with', async () => {
         const parsePreview = vi.fn().mockResolvedValue({ issues: [], parsedRecords: RECORDS, recordDelimiterId: '\n', valueDelimiterId: ',' });
-        tools.byName['adaltas-csv-parser'] = { parsePreview };
+        tools.byName['adaltas-csv-reader'] = { parsePreview };
         const delimitedTextReadingConfig = { ...DEFAULT_DELIMITED_TEXT_READING_CONFIG, skippedLineCount: 2 };
         const sampleConfig = {
             dataFormatId: 'dtv' as const,
             delimitedTextReadingConfig,
-            parserId: 'dpuse-tool-adaltas-csv-parser',
+            parserId: 'dpuse-tool-adaltas-csv-reader',
             text: 'x\ny\na,b\n',
             valueDelimiterId: ',' as const
         };
@@ -379,12 +379,12 @@ describe('objectParsing', () => {
             const chosenRecords: ParsedRecord[] = [['chosen']];
             const adaltasParsePreview = vi.fn().mockResolvedValue({ issues: [], parsedRecords: chosenRecords, recordDelimiterId: '\n', valueDelimiterId: ',' });
             const rustParsePreview = vi.fn().mockResolvedValue({ issues: [], parsedRecords: RECORDS, recordDelimiterId: '\n', valueDelimiterId: ',' });
-            tools.byName['adaltas-csv-parser'] = { parsePreview: adaltasParsePreview };
+            tools.byName['adaltas-csv-reader'] = { parsePreview: adaltasParsePreview };
             tools.byName['rust-csv-core-parser'] = { parsePreview: rustParsePreview };
 
-            const result = await buildPreviewObjectResult(buildPreviewInput(buildFilePreview(), { parserId: 'dpuse-tool-adaltas-csv-parser' }));
+            const result = await buildPreviewObjectResult(buildPreviewInput(buildFilePreview(), { parserId: 'dpuse-tool-adaltas-csv-reader' }));
 
-            expect(result.sampleConfig).toMatchObject({ parsedRecords: chosenRecords, parserId: 'dpuse-tool-adaltas-csv-parser' });
+            expect(result.sampleConfig).toMatchObject({ parsedRecords: chosenRecords, parserId: 'dpuse-tool-adaltas-csv-reader' });
             expect(result.readingConfig.parserId).toBe('dpuse-tool-rust-csv-core-parser');
         });
 
