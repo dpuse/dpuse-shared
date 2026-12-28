@@ -1,7 +1,7 @@
 {
   "metadata": {
     "version": "0.15.0",
-    "generatedAt": "2026-12-28T09:43:12.794Z",
+    "generatedAt": "2026-12-28T13:46:09.344Z",
     "integration": "vite",
     "sources": false,
     "gzip": true,
@@ -31,7 +31,7 @@
       "name": "dist/dpuse-shared.es.js",
       "type": "script",
       "uncompressed": 88382,
-      "gzip": 21891,
+      "gzip": 21890,
       "brotli": 0
     },
     {
@@ -345,7 +345,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 186,
-      "gzip": 131,
+      "gzip": 132,
       "brotli": 0,
       "parent": "dist/dpuse-shared.es.js"
     },
@@ -512,7 +512,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 4077,
-      "gzip": 1266,
+      "gzip": 1264,
       "brotli": 0,
       "parent": "dist/dpuse-shared.es.js"
     },
@@ -553,7 +553,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 16595,
-      "gzip": 2235,
+      "gzip": 2236,
       "brotli": 0,
       "parent": "dist/dpuse-shared.es.js"
     },
@@ -570,7 +570,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 4529,
-      "gzip": 1430,
+      "gzip": 1431,
       "brotli": 0,
       "parent": "dist/dpuse-shared.es.js"
     },
