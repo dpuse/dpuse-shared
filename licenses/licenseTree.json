@@ -1,5 +1,5 @@
 {
-  "version": "1.0.304",
+  "version": "1.0.305",
   "name": "@dpuse/dpuse-shared",
   "dependencies": {
     "@dpuse/dpuse-development": {

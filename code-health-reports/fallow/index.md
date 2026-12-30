@@ -23,7 +23,7 @@
 
 | Metric | Value |
 |:-------|------:|
-| Total LOC | 5959 |
+| Total LOC | 5961 |
 | Avg Cyclomatic | 3.1 |
 | P90 Cyclomatic | 7 |
 | Cyclomatic units | Functions: 238, module scopes: 2, templates: 0 |
@@ -90,40 +90,39 @@
 | `src/component/module/connector/index.ts` | 12.9 | 95 | 1776 | 0.04 | 6 | accelerating |
 | `src/utilities/index.ts` | 12.5 | 22 | 800 | 0.26 | 1 | stable |
 | `src/component/module/tool/delimitedText.ts` | 9.6 | 8 | 185 | 0.30 | 1 | cooling |
-| `src/component/dataView/index.ts` | 8.3 | 116 | 3440 | 0.03 | 11 | stable |
-| `src/locale/index.ts` | 8.3 | 28 | 359 | 0.23 | 5 | cooling |
+| `src/locale/index.ts` | 9.6 | 29 | 360 | 0.23 | 5 | cooling |
+| `src/component/dataView/index.ts` | 8.2 | 111 | 3360 | 0.03 | 11 | stable |
 | `scripts/documentEncodings.ts` | 5.8 | 8 | 93 | 0.19 | 0 | cooling |
 | `src/component/module/connector/objectFetching.ts` | 5.6 | 5 | 222 | 0.22 | 1 | stable |
+| `src/locale/label.ts` | 4.1 | 4 | 54 | 0.24 | 11 | stable |
 | `src/component/module/connector/webLock.ts` | 3.8 | 3 | 70 | 0.31 | 1 | accelerating |
-| `src/component/index.ts` | 3.1 | 24 | 262 | 0.09 | 14 | stable |
-| `scripts/checkBrowserDecoding.ts` | 3.0 | 4 | 171 | 0.23 | 0 | cooling |
-| `src/locale/label.ts` | 2.7 | 3 | 52 | 0.24 | 11 | cooling |
-| `src/encoding/index.ts` | 2.6 | 16 | 972 | 0.06 | 7 | accelerating |
-| `vite.config.ts` | 1.2 | 35 | 228 | 0.02 | 0 | stable |
-| `src/component/module/engine/index.ts` | 1.0 | 12 | 109 | 0.03 | 2 | stable |
+| `src/component/index.ts` | 3.0 | 24 | 262 | 0.09 | 14 | stable |
+| `scripts/checkBrowserDecoding.ts` | 2.9 | 4 | 171 | 0.23 | 0 | cooling |
+| `src/encoding/index.ts` | 2.6 | 15 | 966 | 0.06 | 7 | accelerating |
+| `src/component/module/engine/index.ts` | 1.2 | 13 | 110 | 0.03 | 2 | stable |
+| `vite.config.ts` | 1.2 | 33 | 225 | 0.02 | 0 | stable |
 | `src/component/module/presenter/index.ts` | 1.0 | 18 | 171 | 0.03 | 1 | stable |
 | `src/schema.ts` | 0.8 | 5 | 24 | 0.18 | 6 | cooling |
 
 *6 files excluded (< 3 commits)*
 
-### Hidden Change Coupling (14 pairs, since 12 months)
+### Hidden Change Coupling (13 pairs, since 12 months)
 
 | File A | File B | Degree | Shared | Commits A | Commits B | Strong |
 |:-------|:-------|:-------|:-------|:----------|:----------|:-------|
 | `src/component/module/cookbook/index.ts` | `src/component/module/index.ts` | 71% | 5 | 6 | 8 | **strong** |
 | `src/component/module/index.ts` | `src/component/module/presenter/presenterConfig.schema.ts` | 60% | 6 | 8 | 12 | **strong** |
 | `src/component/module/cookbook/cookbookConfig.schema.ts` | `src/component/module/presenter/presenterConfig.schema.ts` | 56% | 5 | 6 | 12 | **strong** |
-| `scripts/documentEncodings.ts` | `src/encoding/index.ts` | 50% | 6 | 8 | 16 | **strong** |
+| `scripts/documentEncodings.ts` | `src/encoding/index.ts` | 52% | 6 | 8 | 15 | **strong** |
 | `src/component/module/index.ts` | `src/component/module/presenter/index.ts` | 46% | 6 | 8 | 18 |  |
 | `src/component/module/connector/connectorConfig.schema.ts` | `src/component/module/presenter/presenterConfig.schema.ts` | 45% | 9 | 28 | 12 |  |
 | `src/component/index.ts` | `src/component/module/index.ts` | 44% | 7 | 24 | 8 |  |
 | `src/component/index.ts` | `src/component/module/presenter/presenterConfig.schema.ts` | 39% | 7 | 24 | 12 |  |
-| `src/component/index.ts` | `src/locale/index.ts` | 38% | 10 | 24 | 28 |  |
+| `src/component/index.ts` | `src/locale/index.ts` | 38% | 10 | 24 | 29 |  |
 | `src/component/index.ts` | `src/component/module/moduleConfig.schema.ts` | 38% | 7 | 24 | 13 |  |
 | `src/component/eventQuery/index.ts` | `src/component/module/presenter/index.ts` | 36% | 5 | 10 | 18 |  |
 | `src/component/module/connector/connectorConfig.schema.ts` | `src/component/module/index.ts` | 33% | 6 | 28 | 8 |  |
 | `src/component/module/moduleConfig.schema.ts` | `src/component/module/presenter/index.ts` | 32% | 5 | 13 | 18 |  |
-| `src/index.ts` | `vite.config.ts` | 31% | 8 | 16 | 35 |  |
 
 *Files that change together in the commit history with no import between them.*
 
@@ -131,8 +130,8 @@
 
 | Efficiency | Category | Effort / Confidence | File | Recommendation |
 |:-----------|:---------|:--------------------|:-----|:---------------|
-| 7.2 | hidden coupling | low / medium | `scripts/documentEncodings.ts` | Changes with index.ts in 6 commits (50% coupling) without an import, make the dependency explicit or move the shared logic into one module |
-| 6.5 | hidden coupling | medium / medium | `src/encoding/index.ts` | Changes with documentEncodings.ts in 6 commits (50% coupling) without an import, make the dependency explicit or move the shared logic into one module |
+| 7.2 | hidden coupling | low / medium | `scripts/documentEncodings.ts` | Changes with index.ts in 6 commits (52% coupling) without an import, make the dependency explicit or move the shared logic into one module |
+| 6.5 | hidden coupling | medium / medium | `src/encoding/index.ts` | Changes with documentEncodings.ts in 6 commits (52% coupling) without an import, make the dependency explicit or move the shared logic into one module |
 
 ---
 
