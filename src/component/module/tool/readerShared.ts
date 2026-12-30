@@ -26,6 +26,7 @@ export interface ReaderSharedInterface {
     deriveValue: (parsedRecord: ParsedRecord, columnConfig: ColumnReadingConfig) => StoreValue; // The value of a column worked out from another, such as a number's unit.
     inferDataTypes: (parsedRecords: ParsedRecord[], hasHeaders?: boolean, declaredColumnConfigs?: DeclaredColumnConfig[], isComplete?: boolean) => InferenceSummary;
     isVoidValue: (trimmedValue: string) => boolean; // No value in a column of any type but text, such as nothing written or 'NA'.
+    setFormatLocale: (formatLocaleId: string) => void; // Set by the engine from each request, for every connector and tool, because all of them share the one module.
 }
 
 // Audits an item's columns inside a parser's 'auditStream', a record at a time as the parser reads it, so no chunk of

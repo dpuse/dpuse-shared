@@ -42,6 +42,7 @@ export interface EngineAuthActionOptions {
 export interface EngineConnectorActionOptions {
     accountId?: string;
     appCheckToken?: string;
+    formatLocaleId?: string; // How the user's region writes dates and numbers, such as 'en-GB'. It settles a column whose values do not show their date order or decimal separator.
     requestId?: string; // Names the request, so the app can stop it with an 'abort' request naming the same id.
     sessionAccessToken?: string;
     signal?: AbortSignal | undefined; // Stops the action when the app aborts its request. The engine adds it, because a signal cannot cross into the worker.
