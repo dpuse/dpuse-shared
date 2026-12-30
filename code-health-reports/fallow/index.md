@@ -23,14 +23,14 @@
 
 | Metric | Value |
 |:-------|------:|
-| Total LOC | 5699 |
+| Total LOC | 5959 |
 | Avg Cyclomatic | 3.1 |
 | P90 Cyclomatic | 7 |
 | Cyclomatic units | Functions: 238, module scopes: 2, templates: 0 |
 | Module-scope max cyclomatic (aggregate only) | 8 |
 | Dead Files | 1.7% |
 | Dead Exports | 0.2% |
-| Maintainability (avg) | 91.9 |
+| Maintainability (avg) | 91.8 |
 | Hotspots (since 12 months) | 1 |
 | Circular Deps | 0 |
 | Unused Deps | 4 |
@@ -46,7 +46,7 @@
 
 **!** marks the dimension that breached.
 
-**58** files, **238** functions analyzed (thresholds: cyclomatic > 20, cognitive > 15, CRAP >= 30.0)
+**59** files, **238** functions analyzed (thresholds: cyclomatic > 20, cognitive > 15, CRAP >= 30.0)
 
 ### File Health Scores (25 files)
 
@@ -70,7 +70,7 @@
 | `src/component/module/connector/nodeErrors.ts` | 93.7 | 1 | 1 | 0% | 0.18 | 5.0 |
 | `src/component/module/connector/localFolders.ts` | 92.2 | 1 | 0 | 0% | 0.26 | 4.0 |
 | `src/component/index.ts` | 92.9 | 14 | 2 | 0% | 0.09 | 4.0 |
-| `src/locale/index.ts` | 90.3 | 5 | 1 | 0% | 0.23 | 3.0 |
+| `src/locale/index.ts` | 88.7 | 5 | 2 | 0% | 0.23 | 3.0 |
 | `src/component/module/connector/storeValues.ts` | 92.6 | 1 | 2 | 0% | 0.28 | 3.0 |
 | `src/encoding/index.ts` | 95.4 | 7 | 1 | 0% | 0.06 | 3.0 |
 | `src/component/module/engine/index.ts` | 91.3 | 2 | 6 | 0% | 0.03 | 2.0 |
@@ -78,9 +78,9 @@
 | `vite.config.ts` | 99.5 | 0 | 0 | 0% | 0.02 | 2.0 |
 | `src/schema.ts` | 98.8 | 6 | 0 | 0% | 0.18 | 1.0 |
 
-**Average maintainability index:** 91.9/100
+**Average maintainability index:** 91.8/100
 
-### Hotspots (18 files, since 12 months)
+### Hotspots (19 files, since 12 months)
 
 | File | Score | Commits | Churn | Density | Fan-in | Trend |
 |:-----|:------|:--------|:------|:--------|:-------|:------|
@@ -90,20 +90,21 @@
 | `src/component/module/connector/index.ts` | 12.9 | 95 | 1776 | 0.04 | 6 | accelerating |
 | `src/utilities/index.ts` | 12.5 | 22 | 800 | 0.26 | 1 | stable |
 | `src/component/module/tool/delimitedText.ts` | 9.6 | 8 | 185 | 0.30 | 1 | cooling |
-| `src/component/dataView/index.ts` | 8.4 | 123 | 3482 | 0.03 | 11 | stable |
-| `src/locale/index.ts` | 6.9 | 27 | 341 | 0.23 | 5 | stable |
+| `src/component/dataView/index.ts` | 8.3 | 116 | 3440 | 0.03 | 11 | stable |
+| `src/locale/index.ts` | 8.3 | 28 | 359 | 0.23 | 5 | cooling |
 | `scripts/documentEncodings.ts` | 5.8 | 8 | 93 | 0.19 | 0 | cooling |
 | `src/component/module/connector/objectFetching.ts` | 5.6 | 5 | 222 | 0.22 | 1 | stable |
 | `src/component/module/connector/webLock.ts` | 3.8 | 3 | 70 | 0.31 | 1 | accelerating |
 | `src/component/index.ts` | 3.1 | 24 | 262 | 0.09 | 14 | stable |
-| `scripts/checkBrowserDecoding.ts` | 2.9 | 4 | 171 | 0.23 | 0 | cooling |
-| `src/encoding/index.ts` | 2.7 | 20 | 1040 | 0.06 | 7 | stable |
-| `vite.config.ts` | 1.2 | 36 | 229 | 0.02 | 0 | stable |
+| `scripts/checkBrowserDecoding.ts` | 3.0 | 4 | 171 | 0.23 | 0 | cooling |
+| `src/locale/label.ts` | 2.7 | 3 | 52 | 0.24 | 11 | cooling |
+| `src/encoding/index.ts` | 2.6 | 16 | 972 | 0.06 | 7 | accelerating |
+| `vite.config.ts` | 1.2 | 35 | 228 | 0.02 | 0 | stable |
 | `src/component/module/engine/index.ts` | 1.0 | 12 | 109 | 0.03 | 2 | stable |
 | `src/component/module/presenter/index.ts` | 1.0 | 18 | 171 | 0.03 | 1 | stable |
 | `src/schema.ts` | 0.8 | 5 | 24 | 0.18 | 6 | cooling |
 
-*7 files excluded (< 3 commits)*
+*6 files excluded (< 3 commits)*
 
 ### Hidden Change Coupling (14 pairs, since 12 months)
 
@@ -112,19 +113,26 @@
 | `src/component/module/cookbook/index.ts` | `src/component/module/index.ts` | 71% | 5 | 6 | 8 | **strong** |
 | `src/component/module/index.ts` | `src/component/module/presenter/presenterConfig.schema.ts` | 60% | 6 | 8 | 12 | **strong** |
 | `src/component/module/cookbook/cookbookConfig.schema.ts` | `src/component/module/presenter/presenterConfig.schema.ts` | 56% | 5 | 6 | 12 | **strong** |
+| `scripts/documentEncodings.ts` | `src/encoding/index.ts` | 50% | 6 | 8 | 16 | **strong** |
 | `src/component/module/index.ts` | `src/component/module/presenter/index.ts` | 46% | 6 | 8 | 18 |  |
 | `src/component/module/connector/connectorConfig.schema.ts` | `src/component/module/presenter/presenterConfig.schema.ts` | 45% | 9 | 28 | 12 |  |
 | `src/component/index.ts` | `src/component/module/index.ts` | 44% | 7 | 24 | 8 |  |
-| `scripts/documentEncodings.ts` | `src/encoding/index.ts` | 43% | 6 | 8 | 20 |  |
-| `src/component/index.ts` | `src/locale/index.ts` | 39% | 10 | 24 | 27 |  |
 | `src/component/index.ts` | `src/component/module/presenter/presenterConfig.schema.ts` | 39% | 7 | 24 | 12 |  |
+| `src/component/index.ts` | `src/locale/index.ts` | 38% | 10 | 24 | 28 |  |
 | `src/component/index.ts` | `src/component/module/moduleConfig.schema.ts` | 38% | 7 | 24 | 13 |  |
 | `src/component/eventQuery/index.ts` | `src/component/module/presenter/index.ts` | 36% | 5 | 10 | 18 |  |
-| `src/index.ts` | `vite.config.ts` | 33% | 9 | 19 | 36 |  |
 | `src/component/module/connector/connectorConfig.schema.ts` | `src/component/module/index.ts` | 33% | 6 | 28 | 8 |  |
 | `src/component/module/moduleConfig.schema.ts` | `src/component/module/presenter/index.ts` | 32% | 5 | 13 | 18 |  |
+| `src/index.ts` | `vite.config.ts` | 31% | 8 | 16 | 35 |  |
 
 *Files that change together in the commit history with no import between them.*
+
+### Refactoring Targets (2)
+
+| Efficiency | Category | Effort / Confidence | File | Recommendation |
+|:-----------|:---------|:--------------------|:-----|:---------------|
+| 7.2 | hidden coupling | low / medium | `scripts/documentEncodings.ts` | Changes with index.ts in 6 commits (50% coupling) without an import, make the dependency explicit or move the shared logic into one module |
+| 6.5 | hidden coupling | medium / medium | `src/encoding/index.ts` | Changes with documentEncodings.ts in 6 commits (50% coupling) without an import, make the dependency explicit or move the shared logic into one module |
 
 ---
 
@@ -141,6 +149,10 @@
 - **Commits**: commits in the analysis window
 - **Churn**: total lines added + deleted
 - **Trend**: accelerating / stable / cooling
+- **Efficiency**: priority / effort (higher = better quick-win value, default sort)
+- **Category**: recommendation type (churn+complexity, high impact, dead code, complexity, coupling, circular dep)
+- **Effort**: estimated effort (low / medium / high) based on file size, function count, and fan-in
+- **Confidence**: recommendation reliability (high = deterministic analysis, medium = heuristic, low = git-dependent)
 
 [Full metric reference](https://fallow.tools/docs/explanations/health/)
 

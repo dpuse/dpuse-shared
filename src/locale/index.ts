@@ -4,6 +4,7 @@ import type { LocaleDescription, LocaleId, LocaleLabel } from './label';
 
 // The label vocabulary is re-exported so that the published '@dpuse/dpuse-shared/locale' entry point stays one import
 // for consumers, while modules inside this package can depend on '@/locale/label' alone.
+export * from './countryCodes';
 export * from './label';
 
 // ── Types ────────────────────────────────────────────────────────────────────────────────────────────────────────────

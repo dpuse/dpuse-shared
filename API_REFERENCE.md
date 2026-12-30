@@ -538,6 +538,7 @@ Every export, grouped by import path. This file is updated each time `npm run do
 
 #### Constants
 
+- **`COUNTRY_CODE_PAIRS`**`: [alpha2Code: string, alpha3Code: string][]`
 - **`DEFAULT_LOCALE_ID`**`: LocaleId`
 - **`SUPPORTED_LANGUAGES`**`: { id: LocaleId; flag: FlagId; label: string }[]`
 

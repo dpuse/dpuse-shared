@@ -22,7 +22,7 @@ export const SUPPORTED_LANGUAGES: { id: LocaleId; flag: FlagId; label: string }[
     { id: 'en-IN', flag: 'in', label: 'English (India)' },
     { id: 'en', flag: 'gb', label: 'English (UK)' },
     { id: 'en-US', flag: 'us', label: 'English (US)' },
-    { id: 'es', flag: 'es', label: 'Español' }
+    { id: 'es', flag: 'es', label: 'Español (España)' }
 ];
 
 // ── Actions ──────────────────────────────────────────────────────────────────────────────────────────────────────────
