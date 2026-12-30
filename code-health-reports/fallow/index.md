@@ -23,10 +23,10 @@
 
 | Metric | Value |
 |:-------|------:|
-| Total LOC | 5682 |
+| Total LOC | 5699 |
 | Avg Cyclomatic | 3.1 |
 | P90 Cyclomatic | 7 |
-| Cyclomatic units | Functions: 237, module scopes: 2, templates: 0 |
+| Cyclomatic units | Functions: 238, module scopes: 2, templates: 0 |
 | Module-scope max cyclomatic (aggregate only) | 8 |
 | Dead Files | 1.7% |
 | Dead Exports | 0.2% |
@@ -46,7 +46,7 @@
 
 **!** marks the dimension that breached.
 
-**58** files, **237** functions analyzed (thresholds: cyclomatic > 20, cognitive > 15, CRAP >= 30.0)
+**58** files, **238** functions analyzed (thresholds: cyclomatic > 20, cognitive > 15, CRAP >= 30.0)
 
 ### File Health Scores (25 files)
 
@@ -63,16 +63,16 @@
 | `src/component/module/connector/index.ts` | 87.2 | 6 | 17 | 0% | 0.04 | 8.0 |
 | `src/component/module/connector/tableSchema.ts` | 89.6 | 1 | 2 | 0% | 0.20 | 7.0 |
 | `src/component/module/connector/webLock.ts` | 91.6 | 1 | 0 | 0% | 0.31 | 7.0 |
+| `src/locale/label.ts` | 93.5 | 11 | 0 | 0% | 0.24 | 7.0 |
 | `src/component/module/connector/storePath.ts` | 95.8 | 1 | 0 | 0% | 0.39 | 7.0 |
-| `src/locale/index.ts` | 86.4 | 5 | 1 | 0% | 0.36 | 6.0 |
 | `src/component/module/connector/storeErrors.ts` | 93.0 | 1 | 1 | 0% | 0.25 | 6.0 |
 | `src/component/dataView/index.ts` | 92.7 | 11 | 4 | 0% | 0.03 | 5.0 |
 | `src/component/module/connector/nodeErrors.ts` | 93.7 | 1 | 1 | 0% | 0.18 | 5.0 |
 | `src/component/module/connector/localFolders.ts` | 92.2 | 1 | 0 | 0% | 0.26 | 4.0 |
 | `src/component/index.ts` | 92.9 | 14 | 2 | 0% | 0.09 | 4.0 |
+| `src/locale/index.ts` | 90.3 | 5 | 1 | 0% | 0.23 | 3.0 |
 | `src/component/module/connector/storeValues.ts` | 92.6 | 1 | 2 | 0% | 0.28 | 3.0 |
 | `src/encoding/index.ts` | 95.4 | 7 | 1 | 0% | 0.06 | 3.0 |
-| `src/locale/label.ts` | 97.6 | 11 | 0 | 0% | 0.12 | 3.0 |
 | `src/component/module/engine/index.ts` | 91.3 | 2 | 6 | 0% | 0.03 | 2.0 |
 | `src/component/module/presenter/index.ts` | 91.9 | 1 | 5 | 0% | 0.03 | 2.0 |
 | `vite.config.ts` | 99.5 | 0 | 0 | 0% | 0.02 | 2.0 |
@@ -84,24 +84,24 @@
 
 | File | Score | Commits | Churn | Density | Fan-in | Trend |
 |:-----|:------|:--------|:------|:--------|:-------|:------|
-| `src/component/module/connector/objectParsing.ts` | 51.3 | 52 | 2077 | 0.26 | 1 | stable |
-| `src/component/module/tool/index.ts` | 36.6 | 36 | 380 | 0.30 | 7 | accelerating |
-| `src/errors/index.ts` | 15.7 | 60 | 1193 | 0.30 | 8 | cooling |
-| `src/component/module/connector/index.ts` | 11.1 | 95 | 1776 | 0.04 | 6 | accelerating |
-| `src/utilities/index.ts` | 10.8 | 22 | 800 | 0.26 | 1 | stable |
-| `src/locale/index.ts` | 9.3 | 27 | 341 | 0.36 | 5 | stable |
-| `src/component/module/tool/delimitedText.ts` | 8.2 | 8 | 185 | 0.30 | 1 | cooling |
-| `src/component/dataView/index.ts` | 7.2 | 123 | 3482 | 0.03 | 11 | stable |
-| `scripts/documentEncodings.ts` | 5.0 | 8 | 93 | 0.19 | 0 | cooling |
-| `src/component/module/connector/objectFetching.ts` | 4.8 | 5 | 222 | 0.22 | 1 | stable |
-| `src/component/module/connector/webLock.ts` | 3.3 | 3 | 70 | 0.31 | 1 | accelerating |
-| `src/component/index.ts` | 2.6 | 24 | 262 | 0.09 | 14 | stable |
-| `scripts/checkBrowserDecoding.ts` | 2.5 | 4 | 171 | 0.23 | 0 | cooling |
-| `src/encoding/index.ts` | 2.3 | 20 | 1040 | 0.06 | 7 | stable |
-| `vite.config.ts` | 1.1 | 36 | 229 | 0.02 | 0 | stable |
-| `src/component/module/engine/index.ts` | 0.9 | 12 | 109 | 0.03 | 2 | stable |
-| `src/component/module/presenter/index.ts` | 0.9 | 18 | 171 | 0.03 | 1 | stable |
-| `src/schema.ts` | 0.7 | 5 | 24 | 0.18 | 6 | cooling |
+| `src/component/module/connector/objectParsing.ts` | 59.6 | 52 | 2077 | 0.26 | 1 | stable |
+| `src/component/module/tool/index.ts` | 42.5 | 36 | 380 | 0.30 | 7 | accelerating |
+| `src/errors/index.ts` | 18.2 | 60 | 1193 | 0.30 | 8 | cooling |
+| `src/component/module/connector/index.ts` | 12.9 | 95 | 1776 | 0.04 | 6 | accelerating |
+| `src/utilities/index.ts` | 12.5 | 22 | 800 | 0.26 | 1 | stable |
+| `src/component/module/tool/delimitedText.ts` | 9.6 | 8 | 185 | 0.30 | 1 | cooling |
+| `src/component/dataView/index.ts` | 8.4 | 123 | 3482 | 0.03 | 11 | stable |
+| `src/locale/index.ts` | 6.9 | 27 | 341 | 0.23 | 5 | stable |
+| `scripts/documentEncodings.ts` | 5.8 | 8 | 93 | 0.19 | 0 | cooling |
+| `src/component/module/connector/objectFetching.ts` | 5.6 | 5 | 222 | 0.22 | 1 | stable |
+| `src/component/module/connector/webLock.ts` | 3.8 | 3 | 70 | 0.31 | 1 | accelerating |
+| `src/component/index.ts` | 3.1 | 24 | 262 | 0.09 | 14 | stable |
+| `scripts/checkBrowserDecoding.ts` | 2.9 | 4 | 171 | 0.23 | 0 | cooling |
+| `src/encoding/index.ts` | 2.7 | 20 | 1040 | 0.06 | 7 | stable |
+| `vite.config.ts` | 1.2 | 36 | 229 | 0.02 | 0 | stable |
+| `src/component/module/engine/index.ts` | 1.0 | 12 | 109 | 0.03 | 2 | stable |
+| `src/component/module/presenter/index.ts` | 1.0 | 18 | 171 | 0.03 | 1 | stable |
+| `src/schema.ts` | 0.8 | 5 | 24 | 0.18 | 6 | cooling |
 
 *7 files excluded (< 3 commits)*
 

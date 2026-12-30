@@ -29,6 +29,11 @@ describe('locale schemas', () => {
         expect(safeParse(localeLabelSchema, { en: 'English' }).success).toBe(false);
     });
 
+    it('accepts regional English, but never requires it', () => {
+        expect(safeParse(localeLabelSchema, { en: 'Colour', 'en-AU': 'Colour', 'en-CA': 'Colour', 'en-IN': 'Colour', 'en-US': 'Color', es: 'Color' }).success).toBe(true);
+        expect(safeParse(partialLocaleLabelSchema, { en: 'Colour', 'en-US': 'Color' }).success).toBe(true);
+    });
+
     it('allows partial locale objects for partialLocaleLabelSchema', () => {
         expect(safeParse(partialLocaleLabelSchema, { en: 'English' }).success).toBe(true);
         expect(safeParse(partialLocaleLabelSchema, {}).success).toBe(true);

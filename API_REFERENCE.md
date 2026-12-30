@@ -534,6 +534,7 @@ Every export, grouped by import path. This file is updated each time `npm run do
 - **`localiseConfigs`**`(configs: T[], localeId: LocaleId, isResultSorted?: boolean)`
 - **`localiseReference`**`(reference: T, localeId: LocaleId)`
 - **`resolveLabel`**`(labels: LocaleLabelMap, localeId: string, fallbackLocaleId?: LocaleId)`
+- **`resolveLocaleText`**`(text: LocaleLabel | undefined, localeId: LocaleId)`
 
 #### Constants
 

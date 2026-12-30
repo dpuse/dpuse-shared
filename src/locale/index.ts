@@ -1,5 +1,5 @@
 // ── DPUse Framework
-import { DEFAULT_LOCALE_ID } from './label';
+import { resolveLocaleText } from './label';
 import type { LocaleDescription, LocaleId, LocaleLabel } from './label';
 
 // The label vocabulary is re-exported so that the published '@dpuse/dpuse-shared/locale' entry point stays one import
@@ -30,18 +30,18 @@ interface UnlocalisedReference {
 export function localiseConfig<T extends UnlocalisedConfig>(config: T, localeId: LocaleId): LocalisedConfig<T> {
     return {
         ...config,
-        label: config.label[localeId] ?? config.id,
-        description: config.description[localeId] ?? config.description[DEFAULT_LOCALE_ID] ?? '',
-        verb: config.verb?.[localeId] ?? undefined
+        label: resolveLocaleText(config.label, localeId) ?? config.id,
+        description: resolveLocaleText(config.description, localeId) ?? '',
+        verb: resolveLocaleText(config.verb, localeId)
     };
 }
 
 export function localiseConfigs<T extends UnlocalisedConfig>(configs: T[], localeId: LocaleId, isResultSorted = false): LocalisedConfig<T>[] {
     const mapped = configs.map((config) => ({
         ...config,
-        label: config.label[localeId] ?? config.id,
-        description: config.description[localeId] ?? config.description[DEFAULT_LOCALE_ID] ?? '',
-        verb: config.verb?.[localeId] ?? undefined
+        label: resolveLocaleText(config.label, localeId) ?? config.id,
+        description: resolveLocaleText(config.description, localeId) ?? '',
+        verb: resolveLocaleText(config.verb, localeId)
     }));
     return isResultSorted ? mapped.toSorted((a, b) => a.label.localeCompare(b.label) || a.id.localeCompare(b.id)) : mapped;
 }
@@ -49,7 +49,7 @@ export function localiseConfigs<T extends UnlocalisedConfig>(configs: T[], local
 export function localiseReference<T extends UnlocalisedReference>(reference: T, localeId: LocaleId): LocalisedReference<T> {
     return {
         ...reference,
-        label: reference.label[localeId] ?? reference.id,
-        description: reference.description[localeId] ?? reference.description[DEFAULT_LOCALE_ID] ?? ''
+        label: resolveLocaleText(reference.label, localeId) ?? reference.id,
+        description: resolveLocaleText(reference.description, localeId) ?? ''
     };
 }
